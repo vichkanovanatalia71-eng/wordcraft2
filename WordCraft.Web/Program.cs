@@ -1,8 +1,17 @@
-var builder = WebApplication.CreateBuilder(args);
+using WordCraft.Web.Extensions;
 
-builder.Services.AddControllers();
-builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen();
+var builder = WebApplication.CreateBuilder(args);
+{
+    builder.Services.AddControllers();
+    builder.Services.AddEndpointsApiExplorer();
+    builder.Services.AddSwaggerGen();
+
+    // custom service extensions
+    
+    builder.Services.AddDI();
+    builder.Services.ApplySwaggerSettings();
+}
+
 
 var app = builder.Build();
 {
