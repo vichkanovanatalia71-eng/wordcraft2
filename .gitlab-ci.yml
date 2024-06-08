@@ -1,0 +1,26 @@
+variables:
+  DOCKER_REGISTRY: exo.container-registry.com
+  DEFAULT_REGION: bg-sof-1
+  PROJECT_REGISTRY: terrasoftware
+  APP_NAME: word-craft-backend
+  DOCKER_HOST: tcp://docker:2375
+
+build-and-publish:
+  stage: build
+  environment: $CI_COMMIT_BRANCH
+  only:
+    - feature/CI
+    - dev
+    - staging
+
+  image:
+    name: ubuntu:latest
+    entrypoint: [ "" ]
+  services:
+    - docker:dind
+  before_script:
+    - docker --version
+    - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $DOCKER_REGISTRY
+  script:
+    - docker build -t $DOCKER_REGISTRY/$PROJECT_REGISTRY/$APP_NAME:$CI_COMMIT_BRANCH .
+    - docker push $DOCKER_REGISTRY/$PROJECT_REGISTRY/$APP_NAME:$CI_COMMIT_BRANCH
