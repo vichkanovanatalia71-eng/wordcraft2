@@ -19,6 +19,8 @@ build-and-publish:
   services:
     - docker:dind
   before_script:
+    - apt-get update
+    - apt install docker.io -y
     - docker --version
     - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $DOCKER_REGISTRY
   script:
