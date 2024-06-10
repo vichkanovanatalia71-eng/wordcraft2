@@ -1,5 +1,5 @@
 ﻿using WordCraft.Auth.Services;
-using WordCraft.Interfaces.Services;
+using WordCraft.Data.Access.Repositories;
 
 namespace WordCraft.Web.Extensions;
 
@@ -9,5 +9,9 @@ public static class DIExtensions
     {
         // Services
         service.AddTransient<IAuthService, AuthService>();
+        
+        // Repositories
+        service.AddTransient<IUserRepository, UserRepository>();
+        service.AddTransient<IUserRoleRepository, UserRoleRepository>();
     }
 }

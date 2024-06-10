@@ -16,4 +16,8 @@
       <NoWarn>1701;1702;1591;8618</NoWarn>
     </PropertyGroup>
 
+    <ItemGroup>
+      <Folder Include="Services\" />
+    </ItemGroup>
+
 </Project>

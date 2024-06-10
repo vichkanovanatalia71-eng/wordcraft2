@@ -1,0 +1,56 @@
+﻿using Microsoft.EntityFrameworkCore;
+using WordCraft.Data.DbContexts;
+using WordCraft.Data.Models.Users;
+
+namespace WordCraft.Data.Access.Repositories;
+
+public class UserRepository : IUserRepository
+{
+    private readonly WordCraftDbContext _context;
+    public UserRepository(WordCraftDbContext context)
+    {
+        _context = context;
+    }
+    
+    public IQueryable<User> GetAllUsers()
+    {
+        return _context.Users;
+    }
+    
+    public IQueryable<User> GetAllUsersWithRolesAsync()
+    {
+        return _context.Users
+            .Include(u => u.UserRoles)
+            .ThenInclude(ur => ur.Roles);
+    }
+
+    public async Task<User?> GetUserByIdAsync(int id)
+    {
+        return await _context.Users
+            .Include(u => u.UserRoles)
+            .ThenInclude(ur => ur.Roles)
+            .FirstOrDefaultAsync(u => u.UserId == id);
+    }
+    
+    public async Task<User?> GetUserByGuidAsync(Guid id)
+    {
+        return await _context.Users.FirstOrDefaultAsync(u => u.Id == id);
+    }
+    
+    public async Task<User?> GetUserByEmailAsync(string email)
+    {
+        return await _context.Users.FirstOrDefaultAsync(u => u.Email == email);
+    }
+
+    public async Task AddUserAsync(User user)
+    {
+        await _context.AddAsync(user);
+        await _context.SaveChangesAsync();
+    }
+
+    public async Task UpdateUserAsync(User user)
+    {
+        _context.Update(user);
+        await _context.SaveChangesAsync();
+    }
+}

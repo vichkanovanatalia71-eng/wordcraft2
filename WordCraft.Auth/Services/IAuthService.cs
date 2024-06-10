@@ -1,0 +1,11 @@
+﻿using WordCraft.Data.Models.Users;
+using WordCraft.Models.Auth;
+
+namespace WordCraft.Auth.Services;
+
+public interface IAuthService
+{
+    Task<SignInResponse> SignIn(SignInRequest request);
+    Task<SignInResponse> RefreshToken(RefreshTokenModel model);
+    Task<User> SignUpUserAsync(SignUpUserRequest signUpUserRequest);
+}

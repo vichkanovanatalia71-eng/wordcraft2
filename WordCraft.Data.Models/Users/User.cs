@@ -1,0 +1,25 @@
+﻿using System.ComponentModel.DataAnnotations.Schema;
+
+namespace WordCraft.Data.Models.Users;
+
+public class User
+{
+    public Guid Id { get; set; }
+    public int UserId { get; set; }
+    public string FirstName { get; set; }
+    public string LastName { get; set; }
+    public string Email { get; set; }
+    public bool EmailConfirmed { get; set; }
+    public string Password { get; set; }
+    public DateTime CreatedAt { get; set; }
+    public bool Disabled { get; set; }
+    public DateTime? DisabledAt { get; set; }
+    public string Comment { get; set; }
+    public string Phone { get; set; }
+    public string RefreshToken { get; set; }
+    public string Otp { get; set; }
+    public DateTime? OtpExpiredAt { get; set; }
+    
+    [NotMapped]
+    public virtual ICollection<UserRole> UserRoles { get; set; }
+}

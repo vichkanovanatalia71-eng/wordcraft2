@@ -1,0 +1,75 @@
+﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using WordCraft.Data.Models.Users;
+
+namespace WordCraft.Data.Configurations;
+
+public class UserConfiguration : IEntityTypeConfiguration<User>
+{
+    public void Configure(EntityTypeBuilder<User> builder)
+    {
+        builder
+            .HasKey(u => u.Id);
+        builder
+            .Property(u => u.Id)
+            .HasDefaultValueSql("gen_random_uuid()");
+        builder
+            .Property(u => u.UserId)
+            .ValueGeneratedOnAdd();
+        builder
+            .HasAlternateKey(u => u.UserId);
+        builder
+            .HasIndex(u => u.Email)
+            .IsUnique();
+        builder
+            .Property(u => u.Email)
+            .IsRequired()
+            .HasMaxLength(256);
+        builder
+            .Property(u => u.CreatedAt)
+            .IsRequired()
+            .HasDefaultValueSql("current_timestamp");
+        builder
+            .Property(u => u.EmailConfirmed)
+            .IsRequired()
+            .HasDefaultValue(0);
+        builder
+            .Property(u => u.Disabled)
+            .IsRequired()
+            .HasDefaultValue(0);
+        builder
+            .Property(u => u.DisabledAt)
+            .IsRequired(false);
+        builder
+            .Property(u => u.FirstName)
+            .IsRequired()
+            .HasMaxLength(256);
+        builder
+            .Property(u => u.LastName)
+            .IsRequired()
+            .HasMaxLength(256);
+        builder
+            .Property(u => u.Password)
+            .IsRequired(false)
+            .HasMaxLength(1024);
+        builder
+            .Property(u => u.RefreshToken)
+            .IsRequired(false)
+            .HasMaxLength(1024);
+        builder
+            .Property(u => u.Phone)
+            .IsRequired(false)
+            .HasMaxLength(13);
+        builder
+            .Property(u => u.Otp)
+            .IsRequired(false)
+            .HasMaxLength(5);
+        builder
+            .Property(u => u.DisabledAt)
+            .IsRequired(false);
+        builder
+            .Property(u => u.Comment)
+            .IsRequired(false)
+            .HasMaxLength(1024);
+    }
+}

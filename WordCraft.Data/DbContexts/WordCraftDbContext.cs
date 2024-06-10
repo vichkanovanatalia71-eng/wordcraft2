@@ -1,0 +1,24 @@
+﻿using Microsoft.EntityFrameworkCore;
+using WordCraft.Data.DataSeeds;
+using WordCraft.Data.Models.Users;
+
+namespace WordCraft.Data.DbContexts;
+
+public class WordCraftDbContext : DbContext
+{
+    public DbSet<User> Users { get; set; }
+    public DbSet<UserRole> UserRoles { get; set; }
+    public DbSet<Role> Roles { get; set; }
+    
+    public WordCraftDbContext(DbContextOptions<WordCraftDbContext> options) : base(options)
+    {
+    }
+
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    {
+        base.OnModelCreating(modelBuilder);
+        modelBuilder.ApplyConfigurationsFromAssembly(typeof(WordCraftDbContext).Assembly);
+        
+        modelBuilder.SeedRoles();
+    }
+}
