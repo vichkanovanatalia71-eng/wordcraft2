@@ -55,7 +55,7 @@ public static class ServiceExtensions
     
     public static void UseCustomAuth(this IServiceCollection service, IConfiguration configuration)
     {
-        var secret = configuration.GetSection(AuthOptions.SectionName).Value;
+        var secret = configuration.GetSection(AuthOptions.SectionName).GetSection("TokenSecret").Value;
         
         service.AddAuthentication(options =>
         {
