@@ -9,7 +9,9 @@ using WordCraft.Constants;
 using WordCraft.Data.Access.Repositories;
 using WordCraft.Data.Models.Users;
 using WordCraft.Exceptions.Exceptions;
+using WordCraft.Mailer.Services;
 using WordCraft.Models.Auth;
+using WordCraft.Models.Mailer;
 
 namespace WordCraft.Auth.Services;
 using System.IdentityModel.Tokens.Jwt;
@@ -19,12 +21,14 @@ public class AuthService : IAuthService
     private readonly IUserRepository _userRepository;
     private readonly IUserRoleRepository _userRoleRepository;
     private readonly AuthOptions _authOptions;
+    private readonly IMailerService _mailerService;
     
-    public AuthService(IUserRepository userRepository, IUserRoleRepository userRoleRepository, IOptions<AuthOptions> authOptions)
+    public AuthService(IUserRepository userRepository, IUserRoleRepository userRoleRepository, IOptions<AuthOptions> authOptions, IMailerService mailerService)
     {
         _userRepository = userRepository;
         _userRoleRepository = userRoleRepository;
         _authOptions = authOptions.Value;
+        _mailerService = mailerService;
     }
     
     public async Task<SignInResponse> SignIn(SignInRequest request)
@@ -51,7 +55,7 @@ public class AuthService : IAuthService
             throw new BadRequestException("User already exists");
         }
 
-        // TODO generate OTP
+        var otpCode = new Random().Next(10000, 99999).ToString();
         
         var newUser = new User
         {
@@ -59,11 +63,51 @@ public class AuthService : IAuthService
             LastName = signUpUserRequest.LastName,
             Email = signUpUserRequest.Email,
             Password = HashPasswordGenerator.GenerateHash(signUpUserRequest.Password),
-            Phone = signUpUserRequest.Phone
+            Phone = signUpUserRequest.Phone,
+            Otp = otpCode,
+            OtpExpiredAt = DateTime.UtcNow.AddHours(1)
         };
         
         await CreateUserAsync(newUser);
+        // send otp email
+        await SendOtpToEmailAsync(newUser.Email, newUser.Otp);
         return newUser;
+    }
+
+    public async Task ConfirmEmailAsync(ConfirmEmailRequest confirmEmailRequest)
+    {
+        var user = await _userRepository.GetUserByEmailAsync(confirmEmailRequest.Email);
+        if (user == null || confirmEmailRequest.Otp != user.Otp || !(user.OtpExpiredAt > DateTime.UtcNow))
+        {
+            throw new BadRequestException("Wrong code or code expired");
+        }
+        if (user.EmailConfirmed)
+        {
+            throw new BadRequestException("Email already confirmed");
+        }
+
+        user.EmailConfirmed = true;
+        await _userRepository.UpdateUserAsync(user);
+    }
+
+    public async Task ResendEmailConfirmation(ResendConfirmEmailRequest request)
+    {
+        var user = await _userRepository.GetUserByEmailAsync(request.Email);
+        if (user == null)
+        {
+            throw new BadRequestException("Wrong user");
+        }
+        if (user.EmailConfirmed)
+        {
+            throw new BadRequestException("Email already confirmed");
+        }
+        
+        var otpCode = new Random().Next(10000, 99999).ToString();
+        user.Otp = otpCode;
+        user.OtpExpiredAt = DateTime.UtcNow.AddHours(1);
+        await SendOtpToEmailAsync(user.Email, user.Otp);
+
+        await _userRepository.UpdateUserAsync(user);
     }
     
     private string GenerateRefreshTokenString()
@@ -136,7 +180,7 @@ public class AuthService : IAuthService
 
         var securityToken = new JwtSecurityToken(
             claims: userClaims,
-            expires: DateTime.Now.AddDays(1),
+            expires: DateTime.UtcNow.AddDays(1),
             signingCredentials: signingCred
         );
 
@@ -155,5 +199,17 @@ public class AuthService : IAuthService
         };
 
         await _userRoleRepository.AssignRoleToUserAsync(userRole);
+    }
+
+    private async Task SendOtpToEmailAsync(string email, string code)
+    {
+        var res = await _mailerService.SendEmailAsync(new SendEmailModel()
+        {
+            MailTo = email,
+            Subject = "Your one time password",
+            Body = $"<h2>{code}</h2>"
+        });
+        
+        Console.WriteLine(res);
     }
 }

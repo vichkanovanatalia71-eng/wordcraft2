@@ -113,8 +113,10 @@ public static class ServiceExtensions
     
     public static void ConfigurationsSetUp(this IServiceCollection service, IConfiguration configuration)
     {
-        var mailSettingsSection = configuration.GetSection(AuthOptions.SectionName);
-        service.Configure<AuthOptions>(mailSettingsSection);
+        var mailSettingsSection = configuration.GetSection(MailSettings.SectionName);
+        service.Configure<MailSettings>(mailSettingsSection);
+        var authSettingsSection = configuration.GetSection(AuthOptions.SectionName);
+        service.Configure<AuthOptions>(authSettingsSection);
     }
     
     private static bool ValidateHost(string origin, string baseDomain)
