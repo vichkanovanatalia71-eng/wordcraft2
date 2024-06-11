@@ -24,5 +24,5 @@ build-and-publish:
     - docker --version
     - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $DOCKER_REGISTRY
   script:
-    - docker build -t $DOCKER_REGISTRY/$PROJECT_REGISTRY/$APP_NAME:latest .
+    - docker build -t $DOCKER_REGISTRY/$PROJECT_REGISTRY/$APP_NAME:latest  -f WordCraft.Web/Dockerfile .
     - docker push $DOCKER_REGISTRY/$PROJECT_REGISTRY/$APP_NAME:latest

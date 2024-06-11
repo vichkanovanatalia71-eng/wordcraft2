@@ -14,6 +14,13 @@ backend:
     http: 5003
     path: /
 
+env:
+  - name: "WordCraftConnection"
+    valueFrom:
+      secretKeyRef:
+        name: dev-connection-string
+        key: WordCraftConnection
+
 resources:
   limits:
     cpu: 500m
