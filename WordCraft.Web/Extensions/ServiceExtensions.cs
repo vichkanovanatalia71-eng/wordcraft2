@@ -6,6 +6,8 @@ using Microsoft.IdentityModel.Tokens;
 using Microsoft.Net.Http.Headers;
 using Microsoft.OpenApi.Models;
 using WordCraft.Constants;
+using WordCraft.Constants.Enums;
+using WordCraft.Extensions;
 
 namespace WordCraft.Web.Extensions;
 
@@ -51,8 +53,10 @@ public static class ServiceExtensions
         });
     }
     
-    public static void UseCustomAuth(this IServiceCollection service)
+    public static void UseCustomAuth(this IServiceCollection service, IConfiguration configuration)
     {
+        var secret = configuration.GetSection(AuthOptions.SectionName).Value;
+        
         service.AddAuthentication(options =>
         {
             options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
@@ -67,16 +71,57 @@ public static class ServiceExtensions
                 RequireExpirationTime = true,
                 ValidateIssuerSigningKey = true,
                 ClockSkew = TimeSpan.Zero,
-                IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes("6AD2EFDE-AB2C-4841-A05E-7045C855BA22")),
-
+                IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(secret)),
             };
         });
+    }
+    
+    public static void AddLocalhostCors(this IServiceCollection service, IConfiguration configuration, string environmentName)
+    {
+        var authOptionsSection = configuration.GetSection(AuthOptions.SectionName);
+        var authOptions = authOptionsSection.Get<AuthOptions>();
+        var environment = EnvironmentExtension.MapEnvironmentNameToEnum(environmentName);
+        
+        service.AddCors(options =>
+            options.AddPolicy("Dev", builder =>
+            {
+                // Allow multiple methods
+                builder.WithMethods("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS")
+                    .WithHeaders(
+                        HeaderNames.Accept,
+                        HeaderNames.ContentType,
+                        HeaderNames.Authorization,
+                        HeaderNames.Baggage,
+                        "sentry-trace")
+                    .AllowCredentials()
+                    .SetIsOriginAllowed(origin =>
+                    {
+                        if (environment is EnvironmentNames.Dev)
+                        {
+                            if (origin.Contains("wordcraft.com")) return true;
+                        }
+                        if (string.IsNullOrWhiteSpace(origin)) return false;
+                        // Allow testing for Local environment
+                        if (environment is EnvironmentNames.Local || (environment is EnvironmentNames.Dev && origin.StartsWith("https://localhost")))
+                            return true;
+                        // Check if it's correct for Dev, Stage and Prod environments
+                        return ValidateHost(origin, authOptions!.BaseDomain);
+                    });
+            })
+        );
     }
     
     public static void ConfigurationsSetUp(this IServiceCollection service, IConfiguration configuration)
     {
         var mailSettingsSection = configuration.GetSection(AuthOptions.SectionName);
         service.Configure<AuthOptions>(mailSettingsSection);
+    }
+    
+    private static bool ValidateHost(string origin, string baseDomain)
+    {
+        return Uri.TryCreate(origin, UriKind.Absolute, out Uri uri) &&
+               (uri.Host.ToLower() == baseDomain ||
+                uri.Host.ToLower() == ApiSettings.ApiSwaggerSeparatorValue + baseDomain);
     }
 
 }
