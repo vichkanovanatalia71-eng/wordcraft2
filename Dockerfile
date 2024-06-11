@@ -4,6 +4,9 @@ WORKDIR /App
 # Copy everything
 COPY . ./
 
+# Restore dependencies
+RUN dotnet restore
+
 # Build
 RUN dotnet build
 RUN dotnet publish -c Release -o ./publish
