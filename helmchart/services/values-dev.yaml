@@ -1,0 +1,32 @@
+# Declare variables to be passed into your templates.
+replicaCount: 1
+
+backend:
+  name: backend
+  image:
+    repository: exo.container-registry.com/terrasoftware/word-craft-backend
+#    tag: latest # This is a default value, which will be overridden by the CI
+    imagePullPolicy: IfNotPresent
+    imagePullSecrets:
+      - name: exoscale-registry-secret
+  service:
+    probe: true
+    http: 5003
+    path: /
+
+resources:
+  limits:
+    cpu: 500m
+    memory: 1024Mi
+  requests:
+    cpu: 500m
+    memory: 1024Mi
+
+namespace: backend-dev
+
+nodeSelector: [ ]
+
+tolerations: [ ]
+
+affinity: { }
+

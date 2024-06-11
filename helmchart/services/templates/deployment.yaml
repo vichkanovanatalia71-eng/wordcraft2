@@ -1,0 +1,48 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Values.backend.name }}
+  namespace: {{ .Values.namespace }}
+  labels:
+    app: {{ .Values.backend.name }}
+    release: {{ .Release.Name }}
+    heritage: {{ .Release.Service }}
+spec:
+  selector:
+    matchLabels:
+      app: {{ .Values.backend.name }}
+  replicas: {{ .Values.replicaCount }}
+  template:
+    metadata:
+      labels:
+        app: {{ .Values.backend.name }}
+        release: {{ .Release.Name }}
+    spec:
+      terminationGracePeriodSeconds: 30
+      imagePullSecrets:
+        - name: exoscale-registry-secret
+      containers:
+      - name: {{ .Values.backend.name }}
+        image: {{ .Values.backend.image.repository }}:{{ .Values.backend.image.tag }}
+        imagePullPolicy: {{ .Values.backend.image.imagePullPolicy }}
+        resources:
+{{ toYaml .Values.resources | indent 10 }}
+        ports:
+          - containerPort: {{ .Values.backend.service.http }}
+        readinessProbe:
+          tcpSocket:
+            port:  {{ .Values.backend.service.http }}
+          initialDelaySeconds: 30
+          periodSeconds: 40
+        livenessProbe:
+          tcpSocket:
+            port:  {{ .Values.backend.service.http }}
+          initialDelaySeconds: 15
+          periodSeconds: 20
+        env:
+            {{- range .Values.env }}
+          - name: {{ .name }}
+            value: {{ .value | quote}}
+            {{- end }}
+
+

@@ -3,7 +3,7 @@ WORKDIR /app
 EXPOSE 80
 EXPOSE 443
 
-FROM mcr.microsoft.com/dotnet/sdk:8.0 AS build
+FROM mcr.microsoft.com/dotnet/sdk:8.0.301-jammy-amd64 AS build
 WORKDIR /src
 COPY ["WordCraft.Web/WordCraft.Web.csproj", "WordCraft.Web/"]
 RUN dotnet restore "WordCraft.Web/WordCraft.Web.csproj"
