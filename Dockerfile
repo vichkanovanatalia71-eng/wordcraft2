@@ -1,4 +1,4 @@
-FROM mcr.microsoft.com/dotnet/sdk:8.0.301-jammy-amd64 as build-env
+FROM mcr.microsoft.com/dotnet/sdk:8.0.301 as build-env
 WORKDIR /App
 
 # Copy everything
