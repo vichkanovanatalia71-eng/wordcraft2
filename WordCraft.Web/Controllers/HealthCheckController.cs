@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace WordCraft.Web.Controllers;
@@ -10,5 +11,12 @@ public class HealthCheckController : ControllerBase
     public string Get()
     {
         return "It is alive";
+    }
+    
+    [HttpGet("[action]")]
+    [Authorize]
+    public string GetForAuthorized()
+    {
+        return "It is alive and authorized";
     }
 }

@@ -1,3 +1,4 @@
+using WordCraft.Exceptions.Middlewares;
 using WordCraft.Web.Extensions;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -10,6 +11,11 @@ var builder = WebApplication.CreateBuilder(args);
     
     builder.Services.AddDI();
     builder.Services.ApplySwaggerSettings();
+    builder.Services.AddDatabaseContexts(builder.Configuration);
+    builder.Services.UseCustomAuth(builder.Configuration);
+    builder.Services.AddLocalhostCors(builder.Configuration, builder.Environment.EnvironmentName);
+    builder.Services.ConfigurationsSetUp(builder.Configuration);
+    builder.Services.AddFluentValidator();
 }
 
 
@@ -24,9 +30,11 @@ var app = builder.Build();
         app.UseSwaggerUI(c =>
             c.SwaggerEndpoint("/swagger/v1/swagger.json", $"WordCraft {builder.Environment.EnvironmentName}"));
     }
-
+    app.UseCors("Dev");
+    app.UseMiddleware<ErrorHandlerMiddleware>();
     app.UseHttpsRedirection();
 
+    app.UseAuthentication();
     app.UseAuthorization();
 
     app.MapControllers();

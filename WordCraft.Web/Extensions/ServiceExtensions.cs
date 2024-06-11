@@ -1,7 +1,13 @@
 ﻿using System.Reflection;
+using System.Text;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.Extensions.PlatformAbstractions;
+using Microsoft.IdentityModel.Tokens;
 using Microsoft.Net.Http.Headers;
 using Microsoft.OpenApi.Models;
+using WordCraft.Constants;
+using WordCraft.Constants.Enums;
+using WordCraft.Extensions;
 
 namespace WordCraft.Web.Extensions;
 
@@ -20,8 +26,102 @@ public static class ServiceExtensions
         service.AddSwaggerGen(c =>
         {
             c.IncludeXmlComments(XmlCommentsFilePathContentShare());
-            c.SwaggerDoc("v1", new OpenApiInfo {Title = "Swagger", Version = "v1"});
+            c.SwaggerDoc("v1", new OpenApiInfo { Title = "Swagger", Version = "v1" });
+            c.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme()
+            {
+                Description = @"JWT Authorization header using the Bearer scheme. 
+                      Enter 'Bearer' [space] and then your token in the text input below. Example: 'Bearer 12345abcdef'",
+                Name = "Authorization",
+                In = ParameterLocation.Header,
+                BearerFormat = "JWT",
+                Scheme = "Bearer"
+            });
+            c.AddSecurityRequirement(new OpenApiSecurityRequirement
+            {
+                {
+                    new OpenApiSecurityScheme
+                    {
+                        Reference = new OpenApiReference
+                        {
+                            Type = ReferenceType.SecurityScheme,
+                            Id = "Bearer"
+                        }
+                    },
+                    new string[] { }
+                }
+            });
         });
+    }
+    
+    public static void UseCustomAuth(this IServiceCollection service, IConfiguration configuration)
+    {
+        var secret = configuration.GetSection(AuthOptions.SectionName).GetSection("TokenSecret").Value;
+        
+        service.AddAuthentication(options =>
+        {
+            options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
+            options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
+        }).AddJwtBearer(options =>
+        {
+            options.TokenValidationParameters = new TokenValidationParameters()
+            {
+                ValidateActor = false,
+                ValidateIssuer = false,
+                ValidateAudience = false,
+                RequireExpirationTime = true,
+                ValidateIssuerSigningKey = true,
+                ClockSkew = TimeSpan.Zero,
+                IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(secret)),
+            };
+        });
+    }
+    
+    public static void AddLocalhostCors(this IServiceCollection service, IConfiguration configuration, string environmentName)
+    {
+        var authOptionsSection = configuration.GetSection(AuthOptions.SectionName);
+        var authOptions = authOptionsSection.Get<AuthOptions>();
+        var environment = EnvironmentExtension.MapEnvironmentNameToEnum(environmentName);
+        
+        service.AddCors(options =>
+            options.AddPolicy("Dev", builder =>
+            {
+                // Allow multiple methods
+                builder.WithMethods("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS")
+                    .WithHeaders(
+                        HeaderNames.Accept,
+                        HeaderNames.ContentType,
+                        HeaderNames.Authorization,
+                        HeaderNames.Baggage,
+                        "sentry-trace")
+                    .AllowCredentials()
+                    .SetIsOriginAllowed(origin =>
+                    {
+                        if (environment is EnvironmentNames.Dev)
+                        {
+                            if (origin.Contains("wordcraft.com")) return true;
+                        }
+                        if (string.IsNullOrWhiteSpace(origin)) return false;
+                        // Allow testing for Local environment
+                        if (environment is EnvironmentNames.Local || (environment is EnvironmentNames.Dev && origin.StartsWith("https://localhost")))
+                            return true;
+                        // Check if it's correct for Dev, Stage and Prod environments
+                        return ValidateHost(origin, authOptions!.BaseDomain);
+                    });
+            })
+        );
+    }
+    
+    public static void ConfigurationsSetUp(this IServiceCollection service, IConfiguration configuration)
+    {
+        var mailSettingsSection = configuration.GetSection(AuthOptions.SectionName);
+        service.Configure<AuthOptions>(mailSettingsSection);
+    }
+    
+    private static bool ValidateHost(string origin, string baseDomain)
+    {
+        return Uri.TryCreate(origin, UriKind.Absolute, out Uri uri) &&
+               (uri.Host.ToLower() == baseDomain ||
+                uri.Host.ToLower() == ApiSettings.ApiSwaggerSeparatorValue + baseDomain);
     }
 
 }
