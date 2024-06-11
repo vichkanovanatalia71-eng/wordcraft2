@@ -5,8 +5,8 @@ WORKDIR /App
 COPY . ./
 
 # Build
-RUN dotnet build
-RUN dotnet publish -c Release -o ./publish
+#RUN dotnet build
+#RUN dotnet publish -c Release -o ./publish
 
 # install dotnet-ef
 RUN dotnet tool install --global dotnet-ef --version 8.0.0-preview.4.23259.3
