@@ -8,4 +8,6 @@ public interface IAuthService
     Task<SignInResponse> SignIn(SignInRequest request);
     Task<SignInResponse> RefreshToken(RefreshTokenModel model);
     Task<User> SignUpUserAsync(SignUpUserRequest signUpUserRequest);
+    Task ConfirmEmailAsync(ConfirmEmailRequest confirmEmailRequest);
+    Task ResendEmailConfirmation(ResendConfirmEmailRequest request);
 }
