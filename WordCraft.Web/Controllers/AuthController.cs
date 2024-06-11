@@ -1,7 +1,7 @@
 ﻿using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Identity.Data;
 using Microsoft.AspNetCore.Mvc;
 using WordCraft.Auth.Services;
+using WordCraft.Models;
 using WordCraft.Models.Auth;
 
 namespace WordCraft.Web.Controllers;
@@ -31,7 +31,9 @@ public class AuthController : ControllerBase
     /// <response code="200">Returns if the user sign-in using email and password is successful.</response>
     /// <response code="400">Returns an error response if there's a problem with the sign-in process.</response>
     [HttpPost]
-    public async Task<IActionResult> SignIn(SignInRequest request)
+    [ProducesResponseType(typeof(SignInResponse),StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ErrorHandlerResponse) ,StatusCodes.Status400BadRequest)]
+    public async Task<IActionResult> SignIn([FromBody] SignInRequest request)
     {
         return Ok(await _authService.SignIn(request));
     }
@@ -46,12 +48,46 @@ public class AuthController : ControllerBase
     /// </returns>
     /// <response code="200">Returns if the user sign-up is successful.</response>
     /// <response code="400">Returns an error response if there's a problem with the sign-up process.</response>
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ErrorHandlerResponse) ,StatusCodes.Status400BadRequest)]
     [HttpPost]
-    public async Task<IActionResult> SignUp(SignUpUserRequest signUpUserRequest)
+    public async Task<IActionResult> SignUp([FromBody] SignUpUserRequest signUpUserRequest)
     {
         var createdUser = await _authService.SignUpUserAsync(signUpUserRequest);
         
-        return Created();
+        return Ok();
+    }
+
+    /// <summary>
+    /// Confirms the user's email address.
+    /// </summary>
+    /// <param name="confirmEmailRequest">The request containing the email confirmation details.</param>
+    /// <returns>An <see cref="IActionResult"/> indicating the result of the operation.</returns>
+    /// <response code="200">If the email confirmation is successful.</response>
+    /// <response code="400">If the email confirmation request is invalid.</response>
+    [HttpPost]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ErrorHandlerResponse) ,StatusCodes.Status400BadRequest)]
+    public async Task<IActionResult> ConfirmEmail([FromBody] ConfirmEmailRequest confirmEmailRequest)
+    {
+        await _authService.ConfirmEmailAsync(confirmEmailRequest);
+        return Ok();
+    }
+
+    /// <summary>
+    /// Resends the email confirmation.
+    /// </summary>
+    /// <param name="request">The request containing the details needed to resend the email confirmation.</param>
+    /// <returns>An <see cref="IActionResult"/> indicating the result of the operation.</returns>
+    /// <response code="200">If the email confirmation resend is successful.</response>
+    /// <response code="400">If the email confirmation resend request is invalid.</response>
+    [HttpPost]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ErrorHandlerResponse) ,StatusCodes.Status400BadRequest)]
+    public async Task<IActionResult> ResendEmailConfirmation([FromBody] ResendConfirmEmailRequest request)
+    {
+        await _authService.ResendEmailConfirmation(request);
+        return Ok();
     }
     
     /*[HttpPost]
@@ -60,12 +96,6 @@ public class AuthController : ControllerBase
     {
         var dd = await _authService.RefreshToken(model);
         return Ok("DA?");
-    }
-
-    [HttpPost]
-    public async Task<IActionResult> ConfirmEmail(string token)
-    {
-        return Ok();
     }
 
     [HttpPost]
