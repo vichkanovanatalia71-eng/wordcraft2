@@ -5,6 +5,7 @@ WORKDIR /App
 COPY . ./
 
 # Restore dependencies
+RUN dotnet clean
 RUN dotnet restore
 
 # Build
