@@ -1,15 +1,18 @@
-FROM mcr.microsoft.com/dotnet/sdk:8.0.100-preview.7-jammy-amd64 as build-env
+FROM mcr.microsoft.com/dotnet/sdk:8.0.301 as build-env
 WORKDIR /App
 
 # Copy everything
 COPY . ./
 
+# Restore dependencies
+RUN dotnet restore
+
 # Build
-#RUN dotnet build
-#RUN dotnet publish -c Release -o ./publish
+RUN dotnet build
+RUN dotnet publish -c Release -o ./publish
 
 # install dotnet-ef
-RUN dotnet tool install --global dotnet-ef --version 8.0.0-preview.4.23259.3
+RUN dotnet tool install --global dotnet-ef --9.0.0-preview.4.24267.1
 
 # Update PATH to include dotnet tools
 ENV PATH="$PATH:/root/.dotnet/tools"

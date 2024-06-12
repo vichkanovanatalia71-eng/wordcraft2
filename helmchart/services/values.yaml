@@ -6,7 +6,7 @@ backend:
   image:
     repository: exo.container-registry.com/terrasoftware/word-craft-backend
     tag: latest # This is a default value, which will be overridden by the CI
-    imagePullPolicy: IfNotPresent
+    imagePullPolicy: Always
     imagePullSecrets:
       - name: exoscale-registry-secret
   service:
