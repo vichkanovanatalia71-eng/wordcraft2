@@ -7,4 +7,4 @@ cd /App/WordCraft.Web
 
 # Start the application
 cd /App/publish
-# dotnet WordCraft.Web.dll
+dotnet WordCraft.Web.dll
