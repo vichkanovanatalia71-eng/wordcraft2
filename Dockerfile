@@ -12,7 +12,7 @@ RUN dotnet build
 RUN dotnet publish -c Release -o ./publish
 
 # install dotnet-ef
-RUN dotnet tool install --global dotnet-ef --9.0.0-preview.4.24267.1
+RUN dotnet tool install --global dotnet-ef --version 9.0.0-preview.4.24267.1
 
 # Update PATH to include dotnet tools
 ENV PATH="$PATH:/root/.dotnet/tools"
