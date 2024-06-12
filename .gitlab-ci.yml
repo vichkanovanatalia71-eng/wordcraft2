@@ -48,8 +48,10 @@ deploy-dev:
     - kubectl version --client
     - helm version
 #    - export KUBECONFIG=$KUBECONFIG_FILE
-    - echo $KUBECONFIG_CONTENT | > /tmp/kubeconfig
+    - echo "$KUBECONFIG_FILE" > /tmp/kubeconfig
+    - chmod 600 /tmp/kubeconfig
     - export KUBECONFIG=/tmp/kubeconfig
+    - echo "Contents of kubeconfig:"
     - cat /tmp/kubeconfig
 
   script:
