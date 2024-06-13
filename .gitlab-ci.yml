@@ -47,4 +47,5 @@ deploy-dev:
   script:
     - printf "%s" "$ENV_ASPNET_SECRETS" > /tmp/env_aspnet_secrets.yaml
     - cat /tmp/env_aspnet_secrets.yaml
-    - helm upgrade --wait --install $RELEASE_NAME ./helmchart/services/ --values /tmp/env_aspnet_secrets.yaml --values ./helmchart/services/values-$CI_COMMIT_BRANCH.yaml --set backend.image.tag=$CI_COMMIT_BRANCH-$CI_COMMIT_SHA
+    - echo "helm upgrade --wait --install $RELEASE_NAME ./helmchart/services/ --values /tmp/env_aspnet_secrets.yaml --values ./helmchart/services/values-$CI_COMMIT_BRANCH.yaml --set backend.image.tag=$CI_COMMIT_BRANCH-$CI_COMMIT_SHA --set env. ConnectionStrings__WordCraftConnection=$DB_CONNECTION"
+    - helm upgrade --wait --install $RELEASE_NAME ./helmchart/services/ --values /tmp/env_aspnet_secrets.yaml --values ./helmchart/services/values-$CI_COMMIT_BRANCH.yaml --set backend.image.tag=$CI_COMMIT_BRANCH-$CI_COMMIT_SHA --set env.ConnectionStrings__WordCraftConnection=$DB_CONNECTION
