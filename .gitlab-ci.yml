@@ -55,5 +55,5 @@ deploy-dev:
     - name: ConnectionStrings__WordCraftConnection
       value: \"Host=wc-pg-exoscale-ab9b4faf-dd09-4be0-8a24-865e9294f899.i.aivencloud.com;Username=admin;Password=UfM4ZJMjrj4xBi;Port=21699;Database=defaultdb\"
   " > /tmp/env_aspnet_secrets.yaml
-
+  cat /tmp/env_aspnet_secrets.yaml
   helm upgrade --wait --install $RELEASE_NAME ./helmchart/services/ --values /tmp/env_aspnet_secrets.yaml --values ./helmchart/services/values-$CI_COMMIT_BRANCH.yaml
