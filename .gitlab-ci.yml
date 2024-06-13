@@ -45,6 +45,6 @@ deploy-dev:
     - chmod 600 ./kubeconfig
 
   script:
-    - echo "helm upgrade --wait --install $RELEASE_NAME ./helmchart/services/ --values $ENV_ASPNET_SECRETS --values ./helmchart/services/values-$CI_COMMIT_BRANCH.yaml  --namespace $RELEASE_NAME-$CI_COMMIT_BRANCH --set backend.image.tag=$CI_COMMIT_BRANCH-$CI_COMMIT_SHA"
-    - echo "helm upgrade --wait --install $RELEASE_NAME ./helmchart/services/ --values ./helmchart/services/values-$CI_COMMIT_BRANCH.yaml  --namespace $RELEASE_NAME-$CI_COMMIT_BRANCH --set backend.image.tag=$CI_COMMIT_BRANCH-$CI_COMMIT_SHA --set env.ConnectionStrings__WordCraftConnection=$ENV_ASPNET_SECRETS"
-    - helm upgrade --wait --install $RELEASE_NAME ./helmchart/services/ --values ./helmchart/services/values-$CI_COMMIT_BRANCH.yaml  --namespace $RELEASE_NAME-$CI_COMMIT_BRANCH --set backend.image.tag=$CI_COMMIT_BRANCH-$CI_COMMIT_SHA --set env.ConnectionStrings__WordCraftConnection=$ENV_ASPNET_SECRETS
+#    - echo "helm upgrade --wait --install $RELEASE_NAME ./helmchart/services/ --values $ENV_ASPNET_SECRETS --values ./helmchart/services/values-$CI_COMMIT_BRANCH.yaml  --namespace $RELEASE_NAME-$CI_COMMIT_BRANCH --set backend.image.tag=$CI_COMMIT_BRANCH-$CI_COMMIT_SHA"
+    - echo "helm upgrade --wait --install $RELEASE_NAME ./helmchart/services/ --values ./helmchart/services/values-$CI_COMMIT_BRANCH.yaml  --namespace $RELEASE_NAME-$CI_COMMIT_BRANCH --set backend.image.tag=$CI_COMMIT_BRANCH-$CI_COMMIT_SHA"
+    - helm upgrade --wait --install $RELEASE_NAME ./helmchart/services/ --values ./helmchart/services/values-$CI_COMMIT_BRANCH.yaml  --namespace $RELEASE_NAME-$CI_COMMIT_BRANCH --set backend.image.tag=$CI_COMMIT_BRANCH-$CI_COMMIT_SHA

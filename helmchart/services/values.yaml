@@ -18,6 +18,10 @@ env:
   - name: ASPNETCORE_ENVIRONMENT
     value: Dev
   - name: ConnectionStrings__WordCraftConnection
+      valueFrom:
+        secretKeyRef:
+          name: connectionstring
+          key: ConnectionStrings__WordCraftConnection
 
 resources:
   limits:

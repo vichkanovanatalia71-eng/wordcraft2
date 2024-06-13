@@ -40,9 +40,14 @@ spec:
           initialDelaySeconds: 15
           periodSeconds: 20
         env:
-            {{- range .Values.env }}
+          {{- range .Values.env }}
           - name: {{ .name }}
-            value: {{ .value | quote}}
+            {{- if .value }}
+            value: {{ .value | quote }}
+            {{- else if .valueFrom }}
+            valueFrom:
+              secretKeyRef:
+                name: {{ .valueFrom.secretKeyRef.name }}
+                key: {{ .valueFrom.secretKeyRef.key }}
             {{- end }}
-
-
+          {{- end }}
