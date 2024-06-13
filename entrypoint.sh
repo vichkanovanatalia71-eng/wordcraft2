@@ -7,6 +7,9 @@ cd /App/WordCraft.Web
 
 # Start the application
 cd /App/publish
-dotnet list package
-dotnet clean
-dotnet WordCraft.Web.dll
+dotnet list package --project /App/WordCraft.Web/WordCraft.Web.csproj
+# Clean the project
+dotnet clean /App/WordCraft.Web/WordCraft.Web.csproj
+
+# Start the application
+dotnet /App/publish/WordCraft.Web.dll
