@@ -5,7 +5,7 @@ backend:
   name: backend
   image:
     repository: exo.container-registry.com/terrasoftware/word-craft-backend
-    tag: CI_COMMIT_BRANCH-eb86752a95b26b28578805750b6d3a83bdbe996d
+    tag: CI_COMMIT_BRANCH-b1650baf1d8c05c724bcdfd4934187e1b103b47d
     imagePullPolicy: IfNotPresent
     imagePullSecrets:
       - name: exoscale-registry-secret

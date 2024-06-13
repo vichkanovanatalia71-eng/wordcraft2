@@ -42,7 +42,7 @@ deploy-dev:
     - curl https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-3 | bash
     - helm version
     - kubectl version --client
-    - echo -e $KUBECONFIG_FILE > ./kubeconfig
+    - printf "%s" "$KUBECONFIG_FILE" > ./kubeconfig
     - export KUBECONFIG=./kubeconfig
     - cat ./kubeconfig
     - kubectl get po -n backend-dev
