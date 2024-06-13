@@ -49,8 +49,8 @@ deploy-dev:
     - helm version
 #    - export KUBECONFIG=$KUBECONFIG_FILE
     - echo "Base64 Content:"
-    - echo $KUBECONFIG_CONTENT
-    - echo $KUBECONFIG_CONTENT | base64 --decode > /tmp/kubeconfig
+    - echo $KUBECONFIG_FILE
+    - echo $KUBECONFIG_FILE | base64 --decode > /tmp/kubeconfig
     - chmod 600 /tmp/kubeconfig
     - export KUBECONFIG=/tmp/kubeconfig
     - echo "Contents of /tmp/kubeconfig:"
