@@ -15,8 +15,6 @@ backend:
     path: /
 
 env:
-  - name: ASPNETCORE_ENVIRONMENT
-    value: Dev
   - name: ConnectionStrings__WordCraftConnection
     value: temp
 
