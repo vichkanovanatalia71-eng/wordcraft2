@@ -46,5 +46,5 @@ deploy-dev:
 
   script:
 
-    - echo "helm upgrade --wait --install $RELEASE_NAME ./helmchart/services/ --values ./helmchart/services/values-$CI_COMMIT_BRANCH.yaml --set backend.image.tag=$CI_COMMIT_BRANCH-$CI_COMMIT_SHA --set env.ConnectionStrings__WordCraftConnection=$DB_CONNECTION"
-    - helm upgrade --wait --install $RELEASE_NAME ./helmchart/services/ --values ./helmchart/services/values-$CI_COMMIT_BRANCH.yaml --set backend.image.tag=$CI_COMMIT_BRANCH-$CI_COMMIT_SHA --set env.ConnectionStrings__WordCraftConnection="$DB_CONNECTION"
+    - echo "helm upgrade --wait --install $RELEASE_NAME ./helmchart/services/ --values ./helmchart/services/values-$CI_COMMIT_BRANCH.yaml --set backend.image.tag=$CI_COMMIT_BRANCH-$CI_COMMIT_SHA --set env.ConnectionStrings__WordCraftConnection="$DB_CONNECTION""
+    - helm upgrade --wait --install $RELEASE_NAME ./helmchart/services/ --values ./helmchart/services/values-$CI_COMMIT_BRANCH.yaml --set backend.image.tag=$CI_COMMIT_BRANCH-$CI_COMMIT_SHA
