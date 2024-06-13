@@ -16,7 +16,7 @@ backend:
 
 env:
   - name: ConnectionStrings__WordCraftConnection
-    value: 'Host=wc-pg-exoscale-ab9b4faf-dd09-4be0-8a24-865e9294f899.i.aivencloud.com port=21699 dbname=defaultdb user=admin'
+    value: 'Host=wc-pg-exoscale-ab9b4faf-dd09-4be0-8a24-865e9294f899.i.aivencloud.com;Username=admin;Password=UfM4ZJMjrj4xBi;Port=21699;Database=defaultdb'
 
 
 resources:
