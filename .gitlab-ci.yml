@@ -42,10 +42,9 @@ deploy-dev:
     - curl https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-3 | bash
     - helm version
     - kubectl version --client
-    - export KUBECONFIG=$KUBECONFIG_FILE
+    - echo $KUBECONFIG_FILE > ./kubeconfig
+    - export KUBECONFIG=./kubeconfig
     - kubectl get po -n backend-dev
-
-
 
   script:
     - helm upgrade --wait --install $RELEASE_NAME ./helmchart/services/ --values ./helmchart/services/values-dev.yaml --namespace backend-dev --set backend.image.tag=$CI_COMMIT_BRANCH-$CI_COMMIT_SHA
