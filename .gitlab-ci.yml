@@ -48,11 +48,14 @@ deploy-dev:
     - kubectl version --client
     - helm version
 #    - export KUBECONFIG=$KUBECONFIG_FILE
-    - echo "$KUBECONFIG_FILE" > /tmp/kubeconfig
+    - echo "Base64 Content:"
+    - echo $KUBECONFIG_CONTENT
+    - echo $KUBECONFIG_CONTENT | base64 --decode > /tmp/kubeconfig
     - chmod 600 /tmp/kubeconfig
     - export KUBECONFIG=/tmp/kubeconfig
-    - echo "Contents of kubeconfig:"
+    - echo "Contents of /tmp/kubeconfig:"
     - cat /tmp/kubeconfig
+
 
   script:
     - helm upgrade --wait --install $RELEASE_NAME ./helmchart/services/ --values ./helmchart/services/values-dev.yaml --namespace backend-dev --set backend.image.tag=$CI_COMMIT_BRANCH-$CI_COMMIT_SHA
