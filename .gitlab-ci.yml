@@ -46,4 +46,4 @@ deploy-dev:
     - kubectl get po -n backend-dev
 
   script:
-    - helm upgrade --wait --install $RELEASE_NAME ./helmchart/services/ --values ./helmchart/services/values-dev.yaml --namespace backend-dev --set backend.image.tag=$CI_COMMIT_BRANCH-$CI_COMMIT_SHA
+    - helm upgrade --wait --install $RELEASE_NAME ./helmchart/services/ --values $ENV_ASPNET_SECRETS --values ./helmchart/services/values-dev.yaml --namespace backend-dev --set backend.image.tag=$CI_COMMIT_BRANCH-$CI_COMMIT_SHA

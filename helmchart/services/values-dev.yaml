@@ -15,11 +15,9 @@ backend:
     path: /
 
 env:
-  - name: "WordCraftConnection"
-    valueFrom:
-      secretKeyRef:
-        name: dev-connection-string
-        key: WordCraftConnection
+  - name: ASPNETCORE_ENVIRONMENT
+    value: Dev
+
 
 resources:
   limits:
