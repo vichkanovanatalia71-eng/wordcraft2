@@ -10,9 +10,7 @@ build-and-publish:
   stage: build
   environment: $CI_COMMIT_BRANCH
   only:
-    - feature/CI
     - dev
-    - staging
   image:
     name: ubuntu:latest
     entrypoint: [ "" ]
@@ -24,14 +22,14 @@ build-and-publish:
     - docker --version
     - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $DOCKER_REGISTRY
   script:
-    - docker build -t $DOCKER_REGISTRY/$PROJECT_REGISTRY/$APP_NAME:CI_COMMIT_BRANCH-$CI_COMMIT_SHA  .
-    - docker push $DOCKER_REGISTRY/$PROJECT_REGISTRY/$APP_NAME:CI_COMMIT_BRANCH-$CI_COMMIT_SHA
+    - docker build -t $DOCKER_REGISTRY/$PROJECT_REGISTRY/$APP_NAME:$CI_COMMIT_BRANCH-$CI_COMMIT_SHA  .
+    - docker push $DOCKER_REGISTRY/$PROJECT_REGISTRY/$APP_NAME:$CI_COMMIT_BRANCH-$CI_COMMIT_SHA
 
 deploy-dev:
   stage: deploy
   environment: $CI_COMMIT_BRANCH
   only:
-    - feature/CI
+    - dev
   needs: ["build-and-publish"]
   image: ubuntu:latest
   before_script:
