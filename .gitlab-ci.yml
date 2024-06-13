@@ -41,20 +41,10 @@ deploy-dev:
     - install -o root -g root -m 0755 kubectl /usr/local/bin/kubectl
     - curl https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-3 | bash
     - helm version
-#    - curl "https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip" -o "awscliv2.zip"
-#    - unzip awscliv2.zip
-#    - ./aws/install
-#    - aws --version
     - kubectl version --client
-    - helm version
-#    - export KUBECONFIG=$KUBECONFIG_FILE
-    - echo "Base64 Content:"
-    - echo $KUBECONFIG_FILE
-    - echo $KUBECONFIG_FILE | base64 --decode > /tmp/kubeconfig
-    - chmod 600 /tmp/kubeconfig
-    - export KUBECONFIG=/tmp/kubeconfig
-    - echo "Contents of /tmp/kubeconfig:"
-    - cat /tmp/kubeconfig
+    - export KUBECONFIG=$KUBECONFIG_FILE
+    - kubectl get po -n backend-dev
+
 
 
   script:
