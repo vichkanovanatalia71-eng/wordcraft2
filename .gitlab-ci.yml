@@ -4,6 +4,7 @@ variables:
   PROJECT_REGISTRY: terrasoftware
   APP_NAME: word-craft-backend
   DOCKER_HOST: tcp://docker:2375
+  RELEASE_NAME: backend
 
 build-and-publish:
   stage: build
@@ -12,7 +13,6 @@ build-and-publish:
     - feature/CI
     - dev
     - staging
-
   image:
     name: ubuntu:latest
     entrypoint: [ "" ]
@@ -24,5 +24,28 @@ build-and-publish:
     - docker --version
     - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $DOCKER_REGISTRY
   script:
-    - docker build -t $DOCKER_REGISTRY/$PROJECT_REGISTRY/$APP_NAME:latest  .
-    - docker push $DOCKER_REGISTRY/$PROJECT_REGISTRY/$APP_NAME:latest
+    - docker build -t $DOCKER_REGISTRY/$PROJECT_REGISTRY/$APP_NAME:CI_COMMIT_BRANCH-$CI_COMMIT_SHA  .
+    - docker push $DOCKER_REGISTRY/$PROJECT_REGISTRY/$APP_NAME:CI_COMMIT_BRANCH-$CI_COMMIT_SHA
+
+deploy-dev:
+  stage: deploy
+  environment: $CI_COMMIT_BRANCH
+  only:
+    - feature/CI
+  needs: ["build-and-publish"]
+  image: ubuntu:latest
+  before_script:
+    - apt update
+    - apt install -y curl unzip jq
+    - curl -LO "https://dl.k8s.io/release/$(curl -L -s https://dl.k8s.io/release/stable.txt)/bin/linux/amd64/kubectl"
+    - install -o root -g root -m 0755 kubectl /usr/local/bin/kubectl
+    - curl https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-3 | bash
+    - helm version
+    - kubectl version --client
+    - echo -e $KUBECONFIG_FILE > ./kubeconfig
+    - export KUBECONFIG=./kubeconfig
+    - cat ./kubeconfig
+    - kubectl get po -n backend-dev
+
+  script:
+    - helm upgrade --wait --install $RELEASE_NAME ./helmchart/services/ --values ./helmchart/services/values-dev.yaml --namespace backend-dev --set backend.image.tag=$CI_COMMIT_BRANCH-$CI_COMMIT_SHA
