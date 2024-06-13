@@ -17,6 +17,7 @@ backend:
 env:
   - name: ASPNETCORE_ENVIRONMENT
     value: Dev
+  - name: ConnectionStrings__WordCraftConnection
 
 resources:
   limits:
