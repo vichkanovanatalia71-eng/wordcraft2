@@ -40,7 +40,7 @@ spec:
           initialDelaySeconds: 15
           periodSeconds: 20
         env:
-          {{- range .Values.env }}
+            {{- range .Values.env }}
           - name: {{ .name }}
             {{- if .value }}
             value: {{ .value | quote }}
