@@ -15,7 +15,7 @@ backend:
     path: /
 
 env:
-  name: ConnectionStrings__WordCraftConnection
+  - name: ConnectionStrings__WordCraftConnection
     # value: host
 
 
