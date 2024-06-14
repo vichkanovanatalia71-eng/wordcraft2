@@ -8,23 +8,15 @@ public class SignUpUserRequestValidator : AbstractValidator<SignUpUserRequest>
 
     public SignUpUserRequestValidator()
     {
-        RuleFor(x => x.FirstName)
+        RuleFor(x => x.UserName)
             .NotEmpty()
-            .WithMessage("First name is required.")
-            .Length(1, 32)
-            .WithMessage("First name length must be between 1 and 32 characters.")
+            .WithMessage("UserName is required.")
+            .Length(1, 256)
+            .WithMessage("UserName name length must be between 1 and 256 characters.")
             .Matches(@"^[^\d]*$")
-            .WithMessage("First name cannot contain digits.")
-            .Matches("^[^\"\"!@$%^&*(){}: ;<>,.?/+_=|~\\\\]*$")
-            .WithMessage("First name cannot contain characters instead of ', ` and -.");
-
-        RuleFor(x => x.LastName)
-            .Length(1, 32).When(x => !string.IsNullOrEmpty(x.LastName))
-            .WithMessage("Last name length must be between 1 and 32 characters.")
-            .Matches(@"^[^\d]*$").When(x => !string.IsNullOrEmpty(x.LastName))
-            .WithMessage("Last name cannot contain digits.")
-            .Matches("^[^\"\"!@$%^&*(){}: ;<>,.?/+_=|~\\\\]*$").When(x => !string.IsNullOrEmpty(x.LastName))
-            .WithMessage("Last name cannot contain characters instead of ', ` and -.");
+            .WithMessage("UserName cannot contain digits.")
+            .Matches("^[^\"\"!@$%^&*(){}:;<>,.?/+_=|~\\\\]*$")
+            .WithMessage("UserName cannot contain characters instead of ',-` and whitespace.");
     
         RuleFor(x => x.Email)
             .NotEmpty()

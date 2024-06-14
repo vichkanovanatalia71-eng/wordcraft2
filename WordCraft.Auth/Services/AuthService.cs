@@ -41,8 +41,15 @@ public class AuthService : IAuthService
             throw new BadRequestException("Invalid email or password");
         }
 
+        
+        
+        var refreshToken = GenerateRefreshTokenString();
+        user.RefreshToken = HashPasswordGenerator.GenerateHash(refreshToken);
+        user.RefreshTokenExpiredAt = DateTime.UtcNow.AddMonths(1);
+        await _userRepository.UpdateUserAsync(user);
+        
         response.JwtToken = GenerateTokenStringByUser(user);
-        response.RefreshToken = GenerateRefreshTokenString();
+        response.RefreshToken = refreshToken;
 
         return response;
     }
@@ -57,15 +64,18 @@ public class AuthService : IAuthService
 
         var otpCode = new Random().Next(10000, 99999).ToString();
         
+        var refreshToken = GenerateRefreshTokenString();
+        
         var newUser = new User
         {
-            FirstName = signUpUserRequest.FirstName,
-            LastName = signUpUserRequest.LastName,
+            UserName = signUpUserRequest.UserName,
             Email = signUpUserRequest.Email,
             Password = HashPasswordGenerator.GenerateHash(signUpUserRequest.Password),
             Phone = signUpUserRequest.Phone,
             Otp = otpCode,
-            OtpExpiredAt = DateTime.UtcNow.AddHours(1)
+            OtpExpiredAt = DateTime.UtcNow.AddHours(1),
+            RefreshToken = HashPasswordGenerator.GenerateHash(refreshToken),
+            RefreshTokenExpiredAt = DateTime.UtcNow.AddMonths(1)
         };
         
         await CreateUserAsync(newUser);
@@ -126,21 +136,28 @@ public class AuthService : IAuthService
     {
         var principal = GetTokenPrincipal(model.JwtToken);
 
-        var response = new SignInResponse();
-        if (principal?.Identity?.Name is null)
-            return response;
+        var email = principal.Claims.Where(s => s.Type == ClaimTypes.Email).Select(s => s.Value).FirstOrDefault();
+        
+        var user = await _userRepository.GetAllUsersWithRolesAsync().Where(u => u.Email == email).FirstOrDefaultAsync();
+        if (user == null)
+        {
+            throw new BadRequestException("Wrong token");
+        }
+        
+        if (!HashPasswordGenerator.VerifyHash(user.RefreshToken, model.RefreshToken) || !(user.RefreshTokenExpiredAt > DateTime.UtcNow))
+        {
+            throw new BadRequestException("Wrong refresh token or refresh token expired");
+        }
 
-        /*var identityUser = await _userManager.FindByNameAsync(principal.Identity.Name);
+        var response = new SignInResponse()
+        {
+            JwtToken = GenerateTokenStringByUser(user),
+            RefreshToken = GenerateRefreshTokenString()
+        };
 
-        if (identityUser is null || identityUser.RefreshToken != model.RefreshToken || identityUser.RefreshTokenExpiry < DateTime.Now)
-            return response;*/
-
-        //response.JwtToken = GenerateTokenStringByUser("dsad@asd.cd");
-        response.RefreshToken = GenerateRefreshTokenString();
-
-        /*identityUser.RefreshToken = response.RefreshToken;
-        identityUser.RefreshTokenExpiry = DateTime.Now.AddHours(12);
-        await _userManager.UpdateAsync(identityUser);*/
+        user.RefreshToken = HashPasswordGenerator.GenerateHash(response.RefreshToken);
+        user.RefreshTokenExpiredAt = DateTime.UtcNow.AddMonths(1);
+        await _userRepository.UpdateUserAsync(user);
 
         return response;
     }
