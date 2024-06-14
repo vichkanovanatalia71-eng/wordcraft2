@@ -90,14 +90,27 @@ public class AuthController : ControllerBase
         return Ok();
     }
     
-    /*[HttpPost]
-    [Authorize(Roles = "Admin")]
+    /// <summary>
+    /// Endpoint for refreshing a JWT access token.
+    /// </summary>
+    /// <remarks>
+    /// This endpoint accepts a `RefreshTokenModel` object in the request body.
+    /// - If the refresh token is valid, a new access token will be generated and returned in the response.
+    /// - If the refresh token is invalid or there's an error processing the request, a `BadRequest` response with an `ErrorHandlerResponse` object will be returned.
+    /// </remarks>
+    /// <param name="model">The `RefreshTokenModel` containing the refresh token.</param>
+    /// <returns>An `OkObjectResult` containing the new access token on success, or a `BadRequestObjectResult` containing an error message on failure.</returns>
+    /// <response code="200">Returns the new access and refresh token.</response>
+    /// <response code="400">Returns an `ErrorHandlerResponse` if the refresh token is invalid or there's an error processing the request.</response>
+    [HttpPost]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ErrorHandlerResponse) ,StatusCodes.Status400BadRequest)]
     public async Task<IActionResult> Refresh(RefreshTokenModel model)
     {
-        var dd = await _authService.RefreshToken(model);
-        return Ok("DA?");
+        return Ok(await _authService.RefreshToken(model));
     }
 
+    /*
     [HttpPost]
     public async Task<IActionResult> ResendEmailConfirmation([FromBody] ResendConfirmationEmailRequest request)
     {
