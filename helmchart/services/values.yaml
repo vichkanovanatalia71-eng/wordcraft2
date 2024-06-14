@@ -1,6 +1,11 @@
 # Declare variables to be passed into your templates.
 replicaCount: 1
 
+ingress:
+  name: ingress-backend
+  host: api.surdo.org.ua
+#  acm_arn: arn:aws:acm:eu-west-1:261990183663:certificate/b1e39676-9b5f-4c1c-93aa-1f108cf5037b
+
 backend:
   name: backend
   image:
