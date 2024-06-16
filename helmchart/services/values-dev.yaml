@@ -3,7 +3,7 @@ replicaCount: 1
 
 ingress:
   name: ingress-backend
-  host: dev.api.surdo.org.ua
+  host: dev-api.surdo.org.ua
 #  acm_arn: arn:aws:acm:eu-west-1:261990183663:certificate/b1e39676-9b5f-4c1c-93aa-1f108cf5037b
 
 backend:
