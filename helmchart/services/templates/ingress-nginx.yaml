@@ -10,9 +10,9 @@ metadata:
 spec:
   ingressClassName: nginx
   rules:
-    - http:
-#    - host: {{ .Values.ingress.host }}
-#      http:
+#    - http:
+    - host: {{ .Values.ingress.host }}
+      http:
         paths:
           - path: /
             pathType: Prefix
