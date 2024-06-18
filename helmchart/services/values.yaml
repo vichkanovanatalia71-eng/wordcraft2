@@ -1,10 +1,12 @@
-# Declare variables to be passed into your templates.
 replicaCount: 1
 
 ingress:
   name: ingress-backend
-  host: dev-api.surdo.org.ua
-#  acm_arn: arn:aws:acm:eu-west-1:261990183663:certificate/b1e39676-9b5f-4c1c-93aa-1f108cf5037b
+  host: dev-api.word-craft.surdo.org.ua
+  tls:
+    - hosts:
+        - dev-api.word-craft.surdo.org.ua
+      secretName: subdomain-certificate-tls
 
 backend:
   name: backend
@@ -32,7 +34,7 @@ resources:
     cpu: 500m
     memory: 1024Mi
 
-namespace: recruitment-dev
+namespace: backend-dev
 
 nodeSelector: [ ]
 

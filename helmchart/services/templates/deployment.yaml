@@ -44,6 +44,10 @@ spec:
           - name: {{ .name }}
             {{- if .value }}
             value: {{ .value | quote }}
-            {{- else if .valueFrom }}
+            {{- else if .valueFrom.secretKeyRef }}
+            valueFrom:
+              secretKeyRef:
+                name: {{ .valueFrom.secretKeyRef.name }}
+                key: {{ .valueFrom.secretKeyRef.key }}
             {{- end }}
           {{- end }}
