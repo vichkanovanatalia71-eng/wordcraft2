@@ -11,6 +11,8 @@ build-and-publish:
   environment: $CI_COMMIT_BRANCH
   only:
     - dev
+    - staging
+    - prod
   image:
     name: ubuntu:latest
     entrypoint: [ "" ]
@@ -30,6 +32,50 @@ deploy-dev:
   environment: $CI_COMMIT_BRANCH
   only:
     - dev
+  needs: ["build-and-publish"]
+  image: ubuntu:latest
+  before_script:
+    - apt update
+    - apt install -y curl unzip jq
+    - curl -LO "https://dl.k8s.io/release/$(curl -L -s https://dl.k8s.io/release/stable.txt)/bin/linux/amd64/kubectl"
+    - install -o root -g root -m 0755 kubectl /usr/local/bin/kubectl
+    - curl https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-3 | bash
+    - helm version
+    - kubectl version --client
+    - printf "%s" "$KUBECONFIG_FILE" > ./kubeconfig
+    - export KUBECONFIG=./kubeconfig
+    - chmod 600 ./kubeconfig
+
+  script:
+    - helm upgrade --wait --install $RELEASE_NAME ./helmchart/services/ --values ./helmchart/services/values-$CI_COMMIT_BRANCH.yaml --set backend.image.tag=$CI_COMMIT_BRANCH-$CI_COMMIT_SHA  --namespace word-craft-$CI_COMMIT_BRANCH
+
+deploy-staging:
+  stage: deploy
+  environment: $CI_COMMIT_BRANCH
+  only:
+    - staging
+  needs: ["build-and-publish"]
+  image: ubuntu:latest
+  before_script:
+    - apt update
+    - apt install -y curl unzip jq
+    - curl -LO "https://dl.k8s.io/release/$(curl -L -s https://dl.k8s.io/release/stable.txt)/bin/linux/amd64/kubectl"
+    - install -o root -g root -m 0755 kubectl /usr/local/bin/kubectl
+    - curl https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-3 | bash
+    - helm version
+    - kubectl version --client
+    - printf "%s" "$KUBECONFIG_FILE" > ./kubeconfig
+    - export KUBECONFIG=./kubeconfig
+    - chmod 600 ./kubeconfig
+
+  script:
+    - helm upgrade --wait --install $RELEASE_NAME ./helmchart/services/ --values ./helmchart/services/values-$CI_COMMIT_BRANCH.yaml --set backend.image.tag=$CI_COMMIT_BRANCH-$CI_COMMIT_SHA  --namespace word-craft-$CI_COMMIT_BRANCH
+
+deploy-prod:
+  stage: deploy
+  environment: $CI_COMMIT_BRANCH
+  only:
+    - prod
   needs: ["build-and-publish"]
   image: ubuntu:latest
   before_script:
