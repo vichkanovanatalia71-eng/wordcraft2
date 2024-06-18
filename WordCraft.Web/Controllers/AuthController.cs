@@ -158,6 +158,22 @@ public class AuthController : ControllerBase
         return Ok();
     }
     
+    /// <summary>
+    /// Validates a One-Time Password (OTP) provided by the user.
+    /// </summary>
+    /// <param name="request">The object containing the user's information and the OTP.</param>
+    /// <returns>An IActionResult object with a 200 OK status code if the OTP is valid, 
+    /// or a 400 Bad Request status code with an ErrorHandlerResponse object containing 
+    /// error details if the OTP is invalid.</returns>
+    [HttpPost]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ErrorHandlerResponse) ,StatusCodes.Status400BadRequest)]
+    public async Task<IActionResult> CheckOtp([FromBody] CheckOtpRequest request)
+    {
+        await _authService.CheckOtpAsync(request);
+        return Ok();
+    }
+    
     /*
     [HttpPost]
     public async Task<IActionResult> LogOut()

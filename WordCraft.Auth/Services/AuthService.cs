@@ -62,6 +62,8 @@ public class AuthService : IAuthService
             user.OtpExpiredAt = DateTime.UtcNow.AddHours(1);
             
             await SendOtpToEmailAsync(user.Email, user.Otp);
+
+            await _userRepository.UpdateUserAsync(user);
         }
     }
     
@@ -106,6 +108,15 @@ public class AuthService : IAuthService
         user.Password = HashPasswordGenerator.GenerateHash(request.Password);
         user.OtpExpiredAt = DateTime.UtcNow.AddHours(-1);
         await _userRepository.UpdateUserAsync(user);
+    }
+    
+    public async Task CheckOtpAsync(CheckOtpRequest request)
+    {
+        var user = await _userRepository.GetUserByEmailAsync(request.Email);
+        if (user == null || request.Otp != user.Otp || !(user.OtpExpiredAt > DateTime.UtcNow))
+        {
+            throw new BadRequestException("Wrong code or code expired");
+        }
     }
 
     public async Task ConfirmEmailAsync(ConfirmEmailRequest confirmEmailRequest)
