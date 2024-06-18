@@ -86,7 +86,7 @@ public class AuthController : ControllerBase
     [ProducesResponseType(typeof(ErrorHandlerResponse) ,StatusCodes.Status400BadRequest)]
     public async Task<IActionResult> ResendEmailConfirmation([FromBody] ResendConfirmEmailRequest request)
     {
-        await _authService.ResendEmailConfirmation(request);
+        await _authService.ResendEmailConfirmationAsync(request);
         return Ok();
     }
     
@@ -110,25 +110,71 @@ public class AuthController : ControllerBase
         return Ok(await _authService.RefreshToken(model));
     }
 
+    /// <summary>
+    /// Resends a password reset request to the user's email address.
+    /// </summary>
+    /// <param name="request">The object containing the user's email address.</param>
+    /// <returns>An IActionResult object with a 200 OK status code if successful, 
+    /// or a 400 Bad Request status code with an ErrorHandlerResponse object containing 
+    /// error details if the request fails.</returns>
+    [HttpPost]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ErrorHandlerResponse) ,StatusCodes.Status400BadRequest)]
+    public async Task<IActionResult> ResendPasswordResetRequest([FromBody] ResendPasswordResetRequest request)
+    {
+        await _authService.ResendPasswordResetAsync(request);
+        return Ok();
+    }
+    
+    /// <summary>
+    /// Initiates a password reset request for the provided email address.
+    /// </summary>
+    /// <param name="email">The user's email address.</param>
+    /// <returns>An IActionResult object with a 200 OK status code if successful, 
+    /// or a 400 Bad Request status code with an ErrorHandlerResponse object containing 
+    /// error details if the request fails.</returns>
+    [HttpPost]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ErrorHandlerResponse) ,StatusCodes.Status400BadRequest)]
+    public async Task<IActionResult> PasswordResetRequest([FromBody] PasswordResetRequest request)
+    {
+        await _authService.RequestResetPasswordAsync(request.Email);
+        return Ok();
+    }
+    
+    /// <summary>
+    /// Resets the user's password using the provided password reset request information.
+    /// </summary>
+    /// <param name="request">The object containing the password reset token and new password.</param>
+    /// <returns>An IActionResult object with a 200 OK status code if successful, 
+    /// or a 400 Bad Request status code with an ErrorHandlerResponse object containing 
+    /// error details if the request fails.</returns>
+    [HttpPost]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ErrorHandlerResponse) ,StatusCodes.Status400BadRequest)]
+    public async Task<IActionResult> ResetPassword([FromBody] ResetPasswordRequest request)
+    {
+        await _authService.ChangePasswordAsync(request);
+        return Ok();
+    }
+    
+    /// <summary>
+    /// Validates a One-Time Password (OTP) provided by the user.
+    /// </summary>
+    /// <param name="request">The object containing the user's information and the OTP.</param>
+    /// <returns>An IActionResult object with a 200 OK status code if the OTP is valid, 
+    /// or a 400 Bad Request status code with an ErrorHandlerResponse object containing 
+    /// error details if the OTP is invalid.</returns>
+    [HttpPost]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ErrorHandlerResponse) ,StatusCodes.Status400BadRequest)]
+    public async Task<IActionResult> CheckOtp([FromBody] CheckOtpRequest request)
+    {
+        await _authService.CheckOtpAsync(request);
+        return Ok();
+    }
+    
     /*
-    [HttpPost]
-    public async Task<IActionResult> ResendEmailConfirmation([FromBody] ResendConfirmationEmailRequest request)
-    {
-        return Ok();
-    }
-
-    [HttpPost]
-    public async Task<IActionResult> RequestResetPassword([FromBody] ResetPasswordRequest request)
-    {
-        return Ok();
-    }
-
-    [HttpPost]
-    public async Task<IActionResult> ResetPassword(string email)
-    {
-        return Ok();
-    }
-
     [HttpPost]
     public async Task<IActionResult> LogOut()
     {

@@ -40,8 +40,6 @@ public class AuthService : IAuthService
         {
             throw new BadRequestException("Invalid email or password");
         }
-
-        
         
         var refreshToken = GenerateRefreshTokenString();
         user.RefreshToken = HashPasswordGenerator.GenerateHash(refreshToken);
@@ -52,6 +50,21 @@ public class AuthService : IAuthService
         response.RefreshToken = refreshToken;
 
         return response;
+    }
+
+    public async Task RequestResetPasswordAsync(string email)
+    {
+        var user = await _userRepository.GetUserByEmailAsync(email);
+        if (user != null)
+        {
+            var otpCode = new Random().Next(10000, 99999).ToString();
+            user.Otp = otpCode;
+            user.OtpExpiredAt = DateTime.UtcNow.AddHours(1);
+            
+            await SendOtpToEmailAsync(user.Email, user.Otp);
+
+            await _userRepository.UpdateUserAsync(user);
+        }
     }
     
     public async Task<User> SignUpUserAsync(SignUpUserRequest signUpUserRequest)
@@ -83,6 +96,28 @@ public class AuthService : IAuthService
         await SendOtpToEmailAsync(newUser.Email, newUser.Otp);
         return newUser;
     }
+    
+    public async Task ChangePasswordAsync(ResetPasswordRequest request)
+    {
+        var user = await _userRepository.GetUserByEmailAsync(request.Email);
+        if (user == null || request.Otp != user.Otp || !(user.OtpExpiredAt > DateTime.UtcNow))
+        {
+            throw new BadRequestException("Wrong code or code expired");
+        }
+
+        user.Password = HashPasswordGenerator.GenerateHash(request.Password);
+        user.OtpExpiredAt = DateTime.UtcNow.AddHours(-1);
+        await _userRepository.UpdateUserAsync(user);
+    }
+    
+    public async Task CheckOtpAsync(CheckOtpRequest request)
+    {
+        var user = await _userRepository.GetUserByEmailAsync(request.Email);
+        if (user == null || request.Otp != user.Otp || !(user.OtpExpiredAt > DateTime.UtcNow))
+        {
+            throw new BadRequestException("Wrong code or code expired");
+        }
+    }
 
     public async Task ConfirmEmailAsync(ConfirmEmailRequest confirmEmailRequest)
     {
@@ -97,10 +132,11 @@ public class AuthService : IAuthService
         }
 
         user.EmailConfirmed = true;
+        user.OtpExpiredAt = DateTime.UtcNow.AddHours(-1);
         await _userRepository.UpdateUserAsync(user);
     }
 
-    public async Task ResendEmailConfirmation(ResendConfirmEmailRequest request)
+    public async Task ResendEmailConfirmationAsync(ResendConfirmEmailRequest request)
     {
         var user = await _userRepository.GetUserByEmailAsync(request.Email);
         if (user == null)
@@ -111,7 +147,23 @@ public class AuthService : IAuthService
         {
             throw new BadRequestException("Email already confirmed");
         }
-        
+
+        await ResendOtpAsync(user);
+    }
+
+    public async Task ResendPasswordResetAsync(ResendPasswordResetRequest request)
+    {
+        var user = await _userRepository.GetUserByEmailAsync(request.Email);
+        if (user == null)
+        {
+            throw new BadRequestException("Wrong user");
+        }
+
+        await ResendOtpAsync(user);
+    }
+
+    private async Task ResendOtpAsync(User user)
+    {
         var otpCode = new Random().Next(10000, 99999).ToString();
         user.Otp = otpCode;
         user.OtpExpiredAt = DateTime.UtcNow.AddHours(1);

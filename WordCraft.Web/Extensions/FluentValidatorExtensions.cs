@@ -13,5 +13,6 @@ public static class FluentValidatorExtensions
         service.AddFluentValidationClientsideAdapters();
         
         service.AddScoped<IValidator<SignUpUserRequest>, SignUpUserRequestValidator>();
+        service.AddScoped<IValidator<ResetPasswordRequest>, ResetPasswordValidator>();
     }
 }
