@@ -136,6 +136,20 @@ public class AuthService : IAuthService
         await _userRepository.UpdateUserAsync(user);
     }
 
+    public async Task RevokeRefreshTokenAsync(string accessToken)
+    {
+        var handler = new JwtSecurityTokenHandler();
+        var jwtToken = handler.ReadJwtToken(accessToken);
+
+        var email = jwtToken.Claims.FirstOrDefault(c => c.Type == ClaimTypes.Email)?.Value;
+        var user = await _userRepository.GetUserByEmailAsync(email);
+        if (user != null)
+        {
+            user.RefreshTokenExpiredAt = DateTime.UtcNow.AddHours(-1);
+            await _userRepository.UpdateUserAsync(user);
+        }
+    }
+
     public async Task ResendEmailConfirmationAsync(ResendConfirmEmailRequest request)
     {
         var user = await _userRepository.GetUserByEmailAsync(request.Email);
