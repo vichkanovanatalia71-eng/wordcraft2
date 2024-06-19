@@ -14,5 +14,5 @@ public interface IAuthService
     Task ResendPasswordResetAsync(ResendPasswordResetRequest request);
     Task ChangePasswordAsync(ResetPasswordRequest request);
     Task CheckOtpAsync(CheckOtpRequest request);
-    Task RevokeRefreshTokenAsync(string accessToken);
+    Task RevokeRefreshTokenAsync(string email);
 }

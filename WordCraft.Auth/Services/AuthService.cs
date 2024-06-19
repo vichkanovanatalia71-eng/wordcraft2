@@ -136,12 +136,8 @@ public class AuthService : IAuthService
         await _userRepository.UpdateUserAsync(user);
     }
 
-    public async Task RevokeRefreshTokenAsync(string accessToken)
+    public async Task RevokeRefreshTokenAsync(string email)
     {
-        var handler = new JwtSecurityTokenHandler();
-        var jwtToken = handler.ReadJwtToken(accessToken);
-
-        var email = jwtToken.Claims.FirstOrDefault(c => c.Type == ClaimTypes.Email)?.Value;
         var user = await _userRepository.GetUserByEmailAsync(email);
         if (user != null)
         {

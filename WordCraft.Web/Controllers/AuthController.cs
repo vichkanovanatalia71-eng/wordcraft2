@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using WordCraft.Auth.Services;
+using WordCraft.Extensions;
 using WordCraft.Models;
 using WordCraft.Models.Auth;
 
@@ -8,7 +9,7 @@ namespace WordCraft.Web.Controllers;
 
 [ApiController]
 [Route("[controller]/[action]")]
-public class AuthController : ControllerBase
+public class AuthController : ControllerBaseExtended
 {
     private readonly IAuthService _authService;
     
@@ -190,8 +191,8 @@ public class AuthController : ControllerBase
     [Authorize]
     public async Task<IActionResult> LogOut()
     {
-        string accessToken = Request.Headers["Authorization"].ToString().Replace("Bearer ", "");
-        await _authService.RevokeRefreshTokenAsync(accessToken);
+        var email = this.GetUserEmailOrDefaultFromHttpContext();
+        await _authService.RevokeRefreshTokenAsync(email);
         return Ok();
     }
 }

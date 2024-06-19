@@ -1,5 +1,6 @@
 ﻿using System.Reflection;
 using System.Text;
+using Amazon.S3;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.Extensions.PlatformAbstractions;
 using Microsoft.IdentityModel.Tokens;
@@ -117,6 +118,23 @@ public static class ServiceExtensions
         service.Configure<MailSettings>(mailSettingsSection);
         var authSettingsSection = configuration.GetSection(AuthOptions.SectionName);
         service.Configure<AuthOptions>(authSettingsSection);
+    }
+    
+    public static void ConfigureStorage(this IServiceCollection service, IConfiguration configuration)
+    {
+        var optionsSection = configuration.GetSection(BucketOptions.SectionName);
+        service.Configure<BucketOptions>(optionsSection);
+        
+        var options = optionsSection.Get<BucketOptions>();
+        
+        service.AddTransient(_ => new AmazonS3Client(options.AccessKey, options.SecretKey,
+                new AmazonS3Config
+                {
+                    ServiceURL = options.S3ServerUrl,
+                    ForcePathStyle = true
+                }
+            )
+        );
     }
     
     private static bool ValidateHost(string origin, string baseDomain)
