@@ -174,10 +174,24 @@ public class AuthController : ControllerBase
         return Ok();
     }
     
-    /*
+    /// <summary>
+    /// Logs out the currently authenticated user.
+    /// </summary>
+    /// <remarks>
+    /// This endpoint requires authorization (user must be signed in). Upon successful 
+    /// logout, the user's refresh token associated with the access token will be revoked.
+    /// </remarks>
+    /// <returns>
+    /// On success:
+    ///   - Status code: 200 OK
+    ///   - No response body (empty).
+    /// </returns>
     [HttpPost]
+    [Authorize]
     public async Task<IActionResult> LogOut()
     {
+        string accessToken = Request.Headers["Authorization"].ToString().Replace("Bearer ", "");
+        await _authService.RevokeRefreshTokenAsync(accessToken);
         return Ok();
-    }*/
+    }
 }
