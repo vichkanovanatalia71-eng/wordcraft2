@@ -16,6 +16,7 @@ var builder = WebApplication.CreateBuilder(args);
     builder.Services.AddLocalhostCors(builder.Configuration, builder.Environment.EnvironmentName);
     builder.Services.ConfigurationsSetUp(builder.Configuration);
     builder.Services.AddFluentValidator();
+    builder.Services.ConfigureStorage(builder.Configuration);
 }
 
 

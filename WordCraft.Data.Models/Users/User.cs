@@ -1,4 +1,5 @@
 ﻿using System.ComponentModel.DataAnnotations.Schema;
+using WordCraft.Data.Models.Files;
 
 namespace WordCraft.Data.Models.Users;
 
@@ -14,6 +15,7 @@ public class User
     public bool Disabled { get; set; }
     public DateTime? DisabledAt { get; set; }
     public string Comment { get; set; }
+    public string AvatarUrl { get; set; }
     public string Phone { get; set; }
     public string RefreshToken { get; set; }
     public string Otp { get; set; }
@@ -22,4 +24,6 @@ public class User
     
     [NotMapped]
     public virtual ICollection<UserRole> UserRoles { get; set; }
+    [NotMapped]
+    public virtual ICollection<UserFile> UserFiles { get; set; }
 }

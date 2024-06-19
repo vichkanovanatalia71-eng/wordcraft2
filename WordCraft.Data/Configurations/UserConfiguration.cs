@@ -30,6 +30,10 @@ public class UserConfiguration : IEntityTypeConfiguration<User>
             .IsRequired()
             .HasDefaultValueSql("current_timestamp");
         builder
+            .Property(u => u.AvatarUrl)
+            .IsRequired(false)
+            .HasMaxLength(256);
+        builder
             .Property(u => u.EmailConfirmed)
             .IsRequired()
             .HasDefaultValue(0);

@@ -8,6 +8,11 @@
 
     <ItemGroup>
       <ProjectReference Include="..\WordCraft.Constants\WordCraft.Constants.csproj" />
+      <ProjectReference Include="..\WordCraft.Exceptions\WordCraft.Exceptions.csproj" />
+    </ItemGroup>
+
+    <ItemGroup>
+      <PackageReference Include="Microsoft.AspNetCore.Mvc.Core" Version="2.2.5" />
     </ItemGroup>
 
 </Project>
