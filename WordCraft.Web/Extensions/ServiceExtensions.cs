@@ -101,6 +101,7 @@ public static class ServiceExtensions
                         {
                             if (origin.Contains("wordcraft.com")) return true;
                             if (origin.Contains("web-dev.word-craft.surdo.org.ua")) return true;
+                            if (origin.Contains("web-staging.word-craft.surdo.org.ua/")) return true;
                         }
                         if (string.IsNullOrWhiteSpace(origin)) return false;
                         // Allow testing for Local environment
