@@ -136,6 +136,16 @@ public class AuthService : IAuthService
         await _userRepository.UpdateUserAsync(user);
     }
 
+    public async Task RevokeRefreshTokenAsync(string email)
+    {
+        var user = await _userRepository.GetUserByEmailAsync(email);
+        if (user != null)
+        {
+            user.RefreshTokenExpiredAt = DateTime.UtcNow.AddHours(-1);
+            await _userRepository.UpdateUserAsync(user);
+        }
+    }
+
     public async Task ResendEmailConfirmationAsync(ResendConfirmEmailRequest request)
     {
         var user = await _userRepository.GetUserByEmailAsync(request.Email);

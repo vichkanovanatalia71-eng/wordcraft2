@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using WordCraft.Auth.Services;
+using WordCraft.Extensions;
 using WordCraft.Models;
 using WordCraft.Models.Auth;
 
@@ -8,7 +9,7 @@ namespace WordCraft.Web.Controllers;
 
 [ApiController]
 [Route("[controller]/[action]")]
-public class AuthController : ControllerBase
+public class AuthController : ControllerBaseExtended
 {
     private readonly IAuthService _authService;
     
@@ -174,10 +175,24 @@ public class AuthController : ControllerBase
         return Ok();
     }
     
-    /*
+    /// <summary>
+    /// Logs out the currently authenticated user.
+    /// </summary>
+    /// <remarks>
+    /// This endpoint requires authorization (user must be signed in). Upon successful 
+    /// logout, the user's refresh token associated with the access token will be revoked.
+    /// </remarks>
+    /// <returns>
+    /// On success:
+    ///   - Status code: 200 OK
+    ///   - No response body (empty).
+    /// </returns>
     [HttpPost]
+    [Authorize]
     public async Task<IActionResult> LogOut()
     {
+        var email = this.GetUserEmailOrDefaultFromHttpContext();
+        await _authService.RevokeRefreshTokenAsync(email);
         return Ok();
-    }*/
+    }
 }

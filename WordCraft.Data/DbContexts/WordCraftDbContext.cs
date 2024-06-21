@@ -1,5 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using WordCraft.Data.DataSeeds;
+using WordCraft.Data.Models.Files;
 using WordCraft.Data.Models.Users;
 
 namespace WordCraft.Data.DbContexts;
@@ -9,6 +10,7 @@ public class WordCraftDbContext : DbContext
     public DbSet<User> Users { get; set; }
     public DbSet<UserRole> UserRoles { get; set; }
     public DbSet<Role> Roles { get; set; }
+    public DbSet<UserFile> UserFiles { get; set; }
     
     public WordCraftDbContext(DbContextOptions<WordCraftDbContext> options) : base(options)
     {

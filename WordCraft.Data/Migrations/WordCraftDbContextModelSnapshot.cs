@@ -22,6 +22,44 @@ namespace WordCraft.Data.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("WordCraft.Data.Models.Files.UserFile", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("ContentType")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasDefaultValueSql("current_timestamp");
+
+                    b.Property<string>("FileType")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("Key")
+                        .IsRequired()
+                        .HasMaxLength(512)
+                        .HasColumnType("character varying(512)");
+
+                    b.Property<int?>("UserId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("UserFiles");
+                });
+
             modelBuilder.Entity("WordCraft.Data.Models.Users.Role", b =>
                 {
                     b.Property<int>("Id")
@@ -70,6 +108,10 @@ namespace WordCraft.Data.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid")
                         .HasDefaultValueSql("gen_random_uuid()");
+
+                    b.Property<string>("AvatarUrl")
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
 
                     b.Property<string>("Comment")
                         .HasMaxLength(1024)
@@ -133,8 +175,6 @@ namespace WordCraft.Data.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasAlternateKey("UserId");
-
                     b.HasIndex("Email")
                         .IsUnique();
 
@@ -157,6 +197,16 @@ namespace WordCraft.Data.Migrations
                         .IsUnique();
 
                     b.ToTable("UserRoles");
+                });
+
+            modelBuilder.Entity("WordCraft.Data.Models.Files.UserFile", b =>
+                {
+                    b.HasOne("WordCraft.Data.Models.Users.User", "User")
+                        .WithMany("UserFiles")
+                        .HasForeignKey("UserId")
+                        .HasPrincipalKey("UserId");
+
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("WordCraft.Data.Models.Users.UserRole", b =>
@@ -185,6 +235,8 @@ namespace WordCraft.Data.Migrations
 
             modelBuilder.Entity("WordCraft.Data.Models.Users.User", b =>
                 {
+                    b.Navigation("UserFiles");
+
                     b.Navigation("UserRoles");
                 });
 #pragma warning restore 612, 618
