@@ -49,6 +49,8 @@ public interface IUserRepository
     /// <param name="user">The user entity to add.</param>
     Task AddUserAsync(User user);
 
+    Task AddUsersAsync(List<User> user);
+
     /// <summary>
     /// Updates an existing user in the data store.
     /// </summary>

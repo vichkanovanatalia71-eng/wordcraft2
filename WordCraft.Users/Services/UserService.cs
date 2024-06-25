@@ -1,6 +1,7 @@
 ﻿using AutoMapper;
 using WordCraft.Constants.Enums;
 using WordCraft.Data.Access.Repositories.Users;
+using WordCraft.Data.Models.Users;
 using WordCraft.Exceptions.Exceptions;
 using WordCraft.Extensions.Pagination;
 using WordCraft.Models.Pagination;
@@ -35,6 +36,69 @@ public class UserService : IUserService
     public async Task<PaginatedList<TranslatorDto>> GetTranslatorsListAsync(PaginatedListSearchRequest request)
     {
         return await GetUserListByRoleAsync(request, Roles.Translator);
+    }
+
+    public async Task Insert1000TranslatorsAsync()
+    {
+        const int amountOfUsersToAdd = 5;
+        const string fakeAvatarUrl = "https://i.pravatar.cc/150?img=";
+        int fakeAvatarCounter = 0;
+        const int fakeAvatarMaxCounter = 70;
+        var listOfUsers = new List<User>();
+        var firstNames = new List<string>
+        {
+            "John", "Jane", "Alex", "Emily", "Chris", "Katie", "Michael", "Sarah",
+            "David", "Laura", "Robert", "Anna", "James", "Megan", "Daniel", "Sophia",
+            "Joseph", "Olivia", "Thomas", "Isabella", "Matthew", "Ava", "Andrew", "Mia"
+        };
+
+        var lastNames = new List<string>
+        {
+            "Smith", "Johnson", "Williams", "Brown", "Jones", "Garcia", "Miller", "Davis",
+            "Rodriguez", "Martinez", "Hernandez", "Lopez", "Gonzalez", "Wilson", "Anderson",
+            "Thomas", "Taylor", "Moore", "Jackson", "Martin", "Lee", "Perez", "Thompson",
+            "White", "Harris", "Sanchez", "Clark", "Ramirez", "Lewis", "Robinson"
+        };
+        
+        
+        for (var i = 0; i < amountOfUsersToAdd; i++)
+        {
+            var random = new Random();
+            string randomFirstName = firstNames[random.Next(firstNames.Count)];
+            string randomLastName = lastNames[random.Next(lastNames.Count)];
+
+            string randomFullName = $"{randomFirstName} {randomLastName}";
+            
+            var user = new User()
+            {
+                AvatarUrl = fakeAvatarUrl + fakeAvatarCounter,
+                Email = randomFirstName + "@gmail.com",
+                UserName = randomFullName,
+                Password = "random",
+                Phone = GenerateRandomPhoneNumber(random)
+            };
+            
+            listOfUsers.Add(user);
+            if (fakeAvatarCounter < fakeAvatarMaxCounter)
+            {
+                fakeAvatarCounter++;
+            }
+            else
+            {
+                fakeAvatarCounter = 0;
+            }
+        }
+
+        await _userRepository.AddUsersAsync(listOfUsers);
+        
+    }
+    
+    static string GenerateRandomPhoneNumber(Random random)
+    {
+        var areaCode = random.Next(10, 99);
+        var centralOfficeCode = random.Next(10, 99);
+        var lineNumber = random.Next(10000, 99999);
+        return $"+380{areaCode}{centralOfficeCode}-{lineNumber}";
     }
 
     private async Task<PaginatedList<TranslatorDto>> GetUserListByRoleAsync(PaginatedListSearchRequest request, Roles role)

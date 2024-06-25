@@ -29,4 +29,11 @@ public class AdminController : ControllerBaseExtended
         var translatorsList = await _userService.GetTranslatorsListAsync(request);
         return Ok(translatorsList);
     }
+
+    [HttpPut]
+    [Authorize(Roles = nameof(Roles.SuperAdmin))]
+    public async Task<IActionResult> Insert1000Translators()
+    {
+        return Ok();
+    }
 }

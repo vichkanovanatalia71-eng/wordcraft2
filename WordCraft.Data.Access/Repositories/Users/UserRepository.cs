@@ -56,6 +56,12 @@ public class UserRepository : IUserRepository
         await _context.SaveChangesAsync();
     }
 
+    public async Task AddUsersAsync(List<User> user)
+    {
+        await _context.AddRangeAsync(user);
+        await _context.SaveChangesAsync();
+    }
+
     public async Task UpdateUserAsync(User user)
     {
         _context.Update(user);
