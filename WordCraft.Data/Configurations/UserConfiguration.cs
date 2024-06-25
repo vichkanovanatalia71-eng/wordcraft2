@@ -48,9 +48,6 @@ public class UserConfiguration : IEntityTypeConfiguration<User>
             .Property(u => u.OtpExpiredAt)
             .IsRequired(false);
         builder
-            .Property(u => u.RefreshTokenExpiredAt)
-            .IsRequired(false);
-        builder
             .Property(u => u.UserName)
             .IsRequired()
             .HasMaxLength(256);
@@ -77,5 +74,11 @@ public class UserConfiguration : IEntityTypeConfiguration<User>
             .Property(u => u.Comment)
             .IsRequired(false)
             .HasMaxLength(1024);
+        
+        builder
+            .HasMany(u => u.UserWorkSchedule)
+            .WithOne(u => u.User)
+            .HasForeignKey(u => u.UserId)
+            .HasPrincipalKey(r => r.UserId);
     }
 }

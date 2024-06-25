@@ -8,6 +8,8 @@ using WordCraft.Users.Services;
 
 namespace WordCraft.Web.Controllers;
 
+[ApiController]
+[Route("[controller]/[action]")]
 public class FileController : ControllerBaseExtended
 {
     private readonly IUserFilesService _userFilesService;

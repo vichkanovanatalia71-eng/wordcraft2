@@ -99,6 +99,12 @@ namespace WordCraft.Data.Migrations
                             Id = 3,
                             Description = "Default user",
                             Name = "User"
+                        },
+                        new
+                        {
+                            Id = 4,
+                            Description = "Translator",
+                            Name = "Translator"
                         });
                 });
 
@@ -159,9 +165,6 @@ namespace WordCraft.Data.Migrations
                         .HasMaxLength(1024)
                         .HasColumnType("character varying(1024)");
 
-                    b.Property<DateTime?>("RefreshTokenExpiredAt")
-                        .HasColumnType("timestamp with time zone");
-
                     b.Property<int>("UserId")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("integer");
@@ -199,6 +202,30 @@ namespace WordCraft.Data.Migrations
                     b.ToTable("UserRoles");
                 });
 
+            modelBuilder.Entity("WordCraft.Data.Models.WorkSchedule.UserWorkSchedule", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("FinishAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime>("StartAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("UserWorkSchedules");
+                });
+
             modelBuilder.Entity("WordCraft.Data.Models.Files.UserFile", b =>
                 {
                     b.HasOne("WordCraft.Data.Models.Users.User", "User")
@@ -228,6 +255,18 @@ namespace WordCraft.Data.Migrations
                     b.Navigation("Users");
                 });
 
+            modelBuilder.Entity("WordCraft.Data.Models.WorkSchedule.UserWorkSchedule", b =>
+                {
+                    b.HasOne("WordCraft.Data.Models.Users.User", "User")
+                        .WithMany("UserWorkSchedule")
+                        .HasForeignKey("UserId")
+                        .HasPrincipalKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("WordCraft.Data.Models.Users.Role", b =>
                 {
                     b.Navigation("UserRoles");
@@ -238,6 +277,8 @@ namespace WordCraft.Data.Migrations
                     b.Navigation("UserFiles");
 
                     b.Navigation("UserRoles");
+
+                    b.Navigation("UserWorkSchedule");
                 });
 #pragma warning restore 612, 618
         }

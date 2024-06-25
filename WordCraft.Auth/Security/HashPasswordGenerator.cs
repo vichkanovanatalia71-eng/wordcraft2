@@ -4,7 +4,7 @@ using WordCraft.Constants;
 
 namespace WordCraft.Auth.Security;
 
-public class HashPasswordGenerator
+public static class HashPasswordGenerator
 {
     /// <summary>
     /// Function generates hash from password and returns it as String. To verify use VerifyHash function.

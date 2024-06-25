@@ -6,6 +6,7 @@
         <ImplicitUsings>enable</ImplicitUsings>
         <InvariantGlobalization>true</InvariantGlobalization>
         <DockerDefaultTargetOS>Linux</DockerDefaultTargetOS>
+        <UserSecretsId>2d5a65cc-d841-45bc-82d5-b0f650145888</UserSecretsId>
     </PropertyGroup>
 
     <PropertyGroup Condition=" '$(Configuration)' == 'Debug' ">
@@ -19,6 +20,7 @@
     </PropertyGroup>
 
     <ItemGroup>
+        <PackageReference Include="AutoMapper.Extensions.Microsoft.DependencyInjection" Version="12.0.1" />
         <PackageReference Include="FluentValidation" Version="11.9.2" />
         <PackageReference Include="FluentValidation.AspNetCore" Version="11.3.0" />
         <PackageReference Include="FluentValidation.DependencyInjectionExtensions" Version="11.9.2" />
@@ -47,6 +49,7 @@
 
     <ItemGroup>
       <ProjectReference Include="..\WordCraft.Auth\WordCraft.Auth.csproj" />
+      <ProjectReference Include="..\WordCraft.Automapper\WordCraft.Automapper.csproj" />
       <ProjectReference Include="..\WordCraft.Data.Access\WordCraft.Data.Access.csproj" />
       <ProjectReference Include="..\WordCraft.Data\WordCraft.Data.csproj" />
       <ProjectReference Include="..\WordCraft.Exceptions\WordCraft.Exceptions.csproj" />

@@ -2,6 +2,7 @@
 using WordCraft.Data.DataSeeds;
 using WordCraft.Data.Models.Files;
 using WordCraft.Data.Models.Users;
+using WordCraft.Data.Models.WorkSchedule;
 
 namespace WordCraft.Data.DbContexts;
 
@@ -11,6 +12,7 @@ public class WordCraftDbContext : DbContext
     public DbSet<UserRole> UserRoles { get; set; }
     public DbSet<Role> Roles { get; set; }
     public DbSet<UserFile> UserFiles { get; set; }
+    public DbSet<UserWorkSchedule> UserWorkSchedules { get; set; }
     
     public WordCraftDbContext(DbContextOptions<WordCraftDbContext> options) : base(options)
     {
