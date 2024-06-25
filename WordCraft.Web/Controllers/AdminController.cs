@@ -4,7 +4,8 @@ using WordCraft.Constants.Enums;
 using WordCraft.Extensions;
 using WordCraft.Extensions.Pagination;
 using WordCraft.Models;
-using WordCraft.Models.Users;
+using WordCraft.Models.Pagination;
+using WordCraft.Models.Users.Dto;
 using WordCraft.Users.Services;
 
 namespace WordCraft.Web.Controllers;
@@ -20,11 +21,12 @@ public class AdminController : ControllerBaseExtended
 
     [HttpPost]
     [Authorize(Roles = nameof(Roles.SuperAdmin) + "," + nameof(Roles.Admin))]
-    [ProducesResponseType(typeof(PaginatedList<UsersListResponse>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(PaginatedList<TranslatorDto>), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ErrorHandlerResponse), StatusCodes.Status404NotFound)]
     [ProducesResponseType(typeof(ErrorHandlerResponse), StatusCodes.Status400BadRequest)]
-    public async Task<IActionResult> GetTranslatorList()
+    public async Task<IActionResult> GetTranslatorsList([FromBody] PaginatedListSearchRequest request)
     {
-        return Ok();
+        var translatorsList = await _userService.GetTranslatorsListAsync(request);
+        return Ok(translatorsList);
     }
 }

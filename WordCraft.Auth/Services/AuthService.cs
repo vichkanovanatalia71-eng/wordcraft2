@@ -35,29 +35,18 @@ public partial class AuthService : IAuthService
         {
             throw new BadRequestException("Invalid email or password");
         }
-        
-        var refreshToken = GenerateRefreshTokenString();
-        user.RefreshToken = HashPasswordGenerator.GenerateHash(refreshToken);
+
+        if (user.RefreshToken == null)
+        {
+            var refreshToken = GenerateRefreshTokenString();
+            user.RefreshToken = HashPasswordGenerator.GenerateHash(refreshToken);
+        }
         await _userRepository.UpdateUserAsync(user);
         
         response.JwtToken = GenerateTokenStringByUser(user);
-        response.RefreshToken = refreshToken;
+        response.RefreshToken = user.RefreshToken;
 
         return response;
-    }
-
-    public async Task RequestResetPasswordAsync(string email)
-    {
-        var user = await _userRepository.GetUserByEmailAsync(email);
-        if (user != null)
-        {
-            user.Otp = await GetOtpCodeAsync();
-            user.OtpExpiredAt = DateTime.UtcNow.AddHours(1);
-            
-            await SendOtpToEmailAsync(user.Email, user.Otp);
-
-            await _userRepository.UpdateUserAsync(user);
-        }
     }
     
     public async Task<User> SignUpUserAsync(SignUpUserRequest signUpUserRequest)
@@ -68,7 +57,7 @@ public partial class AuthService : IAuthService
             throw new BadRequestException("User already exists");
         }
 
-        var otpCode = new Random().Next(10000, 99999).ToString();
+        var otpCode = await GetOtpCodeAsync();
         
         var refreshToken = GenerateRefreshTokenString();
         
@@ -87,6 +76,20 @@ public partial class AuthService : IAuthService
         // send otp email
         await SendOtpToEmailAsync(newUser.Email, newUser.Otp);
         return newUser;
+    }
+
+    public async Task RequestResetPasswordAsync(string email)
+    {
+        var user = await _userRepository.GetUserByEmailAsync(email);
+        if (user != null)
+        {
+            user.Otp = await GetOtpCodeAsync();
+            user.OtpExpiredAt = DateTime.UtcNow.AddHours(1);
+            
+            await SendOtpToEmailAsync(user.Email, user.Otp);
+
+            await _userRepository.UpdateUserAsync(user);
+        }
     }
     
     public async Task ChangePasswordAsync(ResetPasswordRequest request)

@@ -20,8 +20,13 @@
       <ProjectReference Include="..\WordCraft.Data.Access\WordCraft.Data.Access.csproj" />
       <ProjectReference Include="..\WordCraft.Data.Models\WordCraft.Data.Models.csproj" />
       <ProjectReference Include="..\WordCraft.Exceptions\WordCraft.Exceptions.csproj" />
+      <ProjectReference Include="..\WordCraft.Extensions\WordCraft.Extensions.csproj" />
       <ProjectReference Include="..\WordCraft.Models\WordCraft.Models.csproj" />
       <ProjectReference Include="..\WordCraft.Storage\WordCraft.Storage.csproj" />
+    </ItemGroup>
+
+    <ItemGroup>
+      <PackageReference Include="AutoMapper" Version="12.0.1" />
     </ItemGroup>
 
 </Project>

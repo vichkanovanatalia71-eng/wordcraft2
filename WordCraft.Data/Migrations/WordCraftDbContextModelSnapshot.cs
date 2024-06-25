@@ -99,6 +99,12 @@ namespace WordCraft.Data.Migrations
                             Id = 3,
                             Description = "Default user",
                             Name = "User"
+                        },
+                        new
+                        {
+                            Id = 4,
+                            Description = "Translator",
+                            Name = "Translator"
                         });
                 });
 
@@ -158,9 +164,6 @@ namespace WordCraft.Data.Migrations
                     b.Property<string>("RefreshToken")
                         .HasMaxLength(1024)
                         .HasColumnType("character varying(1024)");
-
-                    b.Property<DateTime?>("RefreshTokenExpiredAt")
-                        .HasColumnType("timestamp with time zone");
 
                     b.Property<int>("UserId")
                         .ValueGeneratedOnAdd()
