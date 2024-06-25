@@ -8,4 +8,5 @@ public interface IUserService
 {
     Task UpdateUserAvatarAsync(string url, Guid userGuid);
     Task<PaginatedList<TranslatorDto>> GetTranslatorsListAsync(PaginatedListSearchRequest request);
+    Task Insert1000TranslatorsAsync();
 }

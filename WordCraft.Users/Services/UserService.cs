@@ -112,7 +112,7 @@ public class UserService : IUserService
     {
         var areaCode = random.Next(10, 99);
         var centralOfficeCode = random.Next(10, 99);
-        var lineNumber = random.Next(10000, 99999);
+        var lineNumber = random.Next(1000, 9999);
         return $"+380{areaCode}{centralOfficeCode}-{lineNumber}";
     }
 

@@ -34,6 +34,7 @@ public class AdminController : ControllerBaseExtended
     [Authorize(Roles = nameof(Roles.SuperAdmin))]
     public async Task<IActionResult> Insert1000Translators()
     {
+        await _userService.Insert1000TranslatorsAsync();
         return Ok();
     }
 }
