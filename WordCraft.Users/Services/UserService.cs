@@ -1,7 +1,9 @@
 ﻿using AutoMapper;
 using WordCraft.Constants.Enums;
 using WordCraft.Data.Access.Repositories.Users;
+using WordCraft.Data.Access.Repositories.WorkSchedules;
 using WordCraft.Data.Models.Users;
+using WordCraft.Data.Models.WorkSchedule;
 using WordCraft.Exceptions.Exceptions;
 using WordCraft.Extensions.Pagination;
 using WordCraft.Models.Pagination;
@@ -14,12 +16,14 @@ public class UserService : IUserService
 {
     private readonly IUserRepository _userRepository;
     private readonly IUserRoleRepository _userRoleRepository;
+    private readonly IUserWorkScheduleRepository _userWorkScheduleRepository;
     private readonly IMapper _mapper;
     
-    public UserService(IUserRepository userRepository, IMapper mapper, IUserRoleRepository userRoleRepository)
+    public UserService(IUserRepository userRepository, IMapper mapper, IUserRoleRepository userRoleRepository, IUserWorkScheduleRepository userWorkScheduleRepository)
     {
         _userRepository = userRepository;
         _userRoleRepository = userRoleRepository;
+        _userWorkScheduleRepository = userWorkScheduleRepository;
         _mapper = mapper;
     }
 
@@ -74,7 +78,7 @@ public class UserService : IUserService
             var user = new User()
             {
                 AvatarUrl = fakeAvatarUrl + fakeAvatarCounter,
-                Email = randomFirstName + "@gmail.com",
+                Email = randomFirstName + random.Next(100000, 999999) + "@gmail.com",
                 UserName = randomFullName,
                 Password = "random",
                 Phone = GenerateRandomPhoneNumber(random)
@@ -106,6 +110,30 @@ public class UserService : IUserService
 
         await _userRoleRepository.AddUserRolesAsync(userRoleList);
 
+        
+        int dayCounter = 0;
+        const int dayMaxCounter = 6;
+        var userWorkList = new List<UserWorkSchedule>();
+        foreach (var user in listOfUsers)
+        {
+            var userWork = new UserWorkSchedule()
+            {
+                UserId = user.UserId,
+                StartAt = DateTime.UtcNow.AddDays(dayCounter),
+                FinishAt = DateTime.UtcNow.AddDays(dayCounter)
+            };
+            userWorkList.Add(userWork);
+            if (dayCounter < dayMaxCounter)
+            {
+                dayCounter++;
+            }
+            else
+            {
+                dayCounter = 0;
+            }
+        }
+
+        await _userWorkScheduleRepository.AddUserWorkSchedulesAsync(userWorkList);
     }
     
     static string GenerateRandomPhoneNumber(Random random)

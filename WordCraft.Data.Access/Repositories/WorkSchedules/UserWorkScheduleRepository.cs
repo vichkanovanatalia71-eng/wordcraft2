@@ -25,6 +25,12 @@ public class UserWorkScheduleRepository : IUserWorkScheduleRepository
         await _context.AddAsync(schedule);
         await _context.SaveChangesAsync();
     }
+    
+    public async Task AddUserWorkSchedulesAsync(List<UserWorkSchedule> schedules)
+    {
+        await _context.AddRangeAsync(schedules);
+        await _context.SaveChangesAsync();
+    }
 
     public async Task UpdateUserWorkScheduleAsync(UserWorkSchedule schedule)
     {

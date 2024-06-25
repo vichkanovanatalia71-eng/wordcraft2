@@ -8,4 +8,5 @@ public interface IUserWorkScheduleRepository
     Task AddUserWorkScheduleAsync(UserWorkSchedule schedule);
     Task UpdateUserWorkScheduleAsync(UserWorkSchedule schedule);
     Task RemoveUserWorkScheduleAsync(UserWorkSchedule schedule);
+    Task AddUserWorkSchedulesAsync(List<UserWorkSchedule> schedules);
 }
