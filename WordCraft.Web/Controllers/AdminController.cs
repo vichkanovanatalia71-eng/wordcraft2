@@ -4,6 +4,7 @@ using WordCraft.Constants.Enums;
 using WordCraft.Extensions;
 using WordCraft.Extensions.Pagination;
 using WordCraft.Models;
+using WordCraft.Models.Users;
 using WordCraft.Users.Services;
 
 namespace WordCraft.Web.Controllers;

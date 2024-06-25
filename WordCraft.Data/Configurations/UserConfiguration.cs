@@ -48,9 +48,6 @@ public class UserConfiguration : IEntityTypeConfiguration<User>
             .Property(u => u.OtpExpiredAt)
             .IsRequired(false);
         builder
-            .Property(u => u.RefreshTokenExpiredAt)
-            .IsRequired(false);
-        builder
             .Property(u => u.UserName)
             .IsRequired()
             .HasMaxLength(256);

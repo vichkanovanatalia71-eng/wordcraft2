@@ -17,10 +17,9 @@ public class User
     public string Comment { get; set; }
     public string AvatarUrl { get; set; }
     public string Phone { get; set; }
-    public string RefreshToken { get; set; }
+    public string? RefreshToken { get; set; }
     public string Otp { get; set; }
     public DateTime? OtpExpiredAt { get; set; }
-    public DateTime? RefreshTokenExpiredAt { get; set; }
     
     [NotMapped]
     public virtual ICollection<UserRole> UserRoles { get; set; }
