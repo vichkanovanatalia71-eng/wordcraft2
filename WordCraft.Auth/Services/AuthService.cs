@@ -1,13 +1,16 @@
 ﻿using System.Security.Claims;
+using AutoMapper;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using WordCraft.Auth.Security;
 using WordCraft.Constants;
+using WordCraft.Constants.Enums;
 using WordCraft.Data.Access.Repositories.Users;
 using WordCraft.Data.Models.Users;
 using WordCraft.Exceptions.Exceptions;
 using WordCraft.Mailer.Services;
 using WordCraft.Models.Auth;
+using WordCraft.Models.Users.Dto;
 
 namespace WordCraft.Auth.Services;
 
@@ -17,13 +20,15 @@ public partial class AuthService : IAuthService
     private readonly IUserRoleRepository _userRoleRepository;
     private readonly AuthOptions _authOptions;
     private readonly IMailerService _mailerService;
+    private readonly IMapper _mapper;
     
-    public AuthService(IUserRepository userRepository, IUserRoleRepository userRoleRepository, IOptions<AuthOptions> authOptions, IMailerService mailerService)
+    public AuthService(IUserRepository userRepository, IUserRoleRepository userRoleRepository, IOptions<AuthOptions> authOptions, IMailerService mailerService, IMapper mapper)
     {
         _userRepository = userRepository;
         _userRoleRepository = userRoleRepository;
         _authOptions = authOptions.Value;
         _mailerService = mailerService;
+        _mapper = mapper;
     }
     
     public async Task<SignInResponse> SignIn(SignInRequest request)
@@ -45,6 +50,8 @@ public partial class AuthService : IAuthService
         
         response.JwtToken = GenerateTokenStringByUser(user);
         response.RefreshToken = user.RefreshToken;
+        response.Roles = _mapper.Map<List<RoleDto>>(user.UserRoles.Select(s => s.Roles).ToList());
+        response.IsTranslator = user.UserRoles.Select(s => s.Roles).Any(r => r.Id == (int)Roles.Translator);
 
         return response;
     }

@@ -11,6 +11,7 @@ public class UserProfile : Profile
     public UserProfile()
     {
         CreateMap<User, TranslatorDto>();
+        CreateMap<Role, RoleDto>();
         CreateMap<UserWorkSchedule, UserWorkScheduleDto>().ReverseMap();
     }
 }
