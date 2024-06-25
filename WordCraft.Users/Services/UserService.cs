@@ -46,7 +46,7 @@ public class UserService : IUserService
 
     public async Task Insert1000TranslatorsAsync()
     {
-        const int amountOfUsersToAdd = 5;
+        const int amountOfUsersToAdd = 1000;
         const string fakeAvatarUrl = "https://i.pravatar.cc/150?img=";
         int fakeAvatarCounter = 0;
         const int fakeAvatarMaxCounter = 70;
@@ -140,8 +140,8 @@ public class UserService : IUserService
     {
         var areaCode = random.Next(10, 99);
         var centralOfficeCode = random.Next(10, 99);
-        var lineNumber = random.Next(1000, 9999);
-        return $"+380{areaCode}{centralOfficeCode}-{lineNumber}";
+        var lineNumber = random.Next(10000, 99999);
+        return $"+380{areaCode}{centralOfficeCode}{lineNumber}";
     }
 
     private async Task<PaginatedList<TranslatorDto>> GetUserListByRoleAsync(PaginatedListSearchRequest request, Roles role)

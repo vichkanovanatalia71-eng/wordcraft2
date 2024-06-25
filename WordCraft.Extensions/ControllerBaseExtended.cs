@@ -5,7 +5,6 @@ using WordCraft.Exceptions.Exceptions;
 namespace WordCraft.Extensions;
 
 [ApiController]
-[Route("[controller]/[action]")]
 public class ControllerBaseExtended : ControllerBase
 {
     protected Guid GetCurrentUserGuid()

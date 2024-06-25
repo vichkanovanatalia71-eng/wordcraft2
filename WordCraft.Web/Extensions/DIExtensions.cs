@@ -17,6 +17,7 @@ public static class DIExtensions
         service.AddTransient<IUserFilesService, UserFilesService>();
         service.AddTransient<IUserService, UserService>();
         service.AddTransient<IBucketService, BucketService>();
+        service.AddTransient<IUserWorkScheduleService, UserWorkScheduleService>();
         
         // Repositories
         service.AddTransient<IUserRepository, UserRepository>();

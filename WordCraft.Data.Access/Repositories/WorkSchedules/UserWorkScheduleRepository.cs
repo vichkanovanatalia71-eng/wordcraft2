@@ -19,6 +19,11 @@ public class UserWorkScheduleRepository : IUserWorkScheduleRepository
             .Include(u => u.User)
             .Where(u => u.User.Id == id);
     }
+    public IQueryable<UserWorkSchedule> GetUserWorkScheduleByIdAsync(int id)
+    {
+        return _context.UserWorkSchedules
+            .Where(u => u.Id == id);
+    }
     
     public async Task AddUserWorkScheduleAsync(UserWorkSchedule schedule)
     {
