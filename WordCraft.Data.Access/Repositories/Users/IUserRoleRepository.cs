@@ -12,4 +12,6 @@ public interface IUserRoleRepository
     /// </summary>
     /// <param name="userRole">The user role to be assigned.</param>
     Task AssignRoleToUserAsync(UserRole userRole);
+
+    Task AddUserRolesAsync(List<UserRole> userRoles);
 }

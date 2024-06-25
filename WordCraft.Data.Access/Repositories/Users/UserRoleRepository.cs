@@ -20,4 +20,10 @@ public class UserRoleRepository : IUserRoleRepository
         await _context.AddAsync(userRole);
         await _context.SaveChangesAsync();
     }
+
+    public async Task AddUserRolesAsync(List<UserRole> userRoles)
+    {
+        await _context.AddRangeAsync(userRoles);
+        await _context.SaveChangesAsync();
+    }
 }

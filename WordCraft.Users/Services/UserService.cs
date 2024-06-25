@@ -13,11 +13,13 @@ namespace WordCraft.Users.Services;
 public class UserService : IUserService
 {
     private readonly IUserRepository _userRepository;
+    private readonly IUserRoleRepository _userRoleRepository;
     private readonly IMapper _mapper;
     
-    public UserService(IUserRepository userRepository, IMapper mapper)
+    public UserService(IUserRepository userRepository, IMapper mapper, IUserRoleRepository userRoleRepository)
     {
         _userRepository = userRepository;
+        _userRoleRepository = userRoleRepository;
         _mapper = mapper;
     }
 
@@ -90,7 +92,20 @@ public class UserService : IUserService
         }
 
         await _userRepository.AddUsersAsync(listOfUsers);
-        
+
+        var userRoleList = new List<UserRole>();
+        foreach (var user in listOfUsers)
+        {
+            var userRole = new UserRole()
+            {
+                UserId = user.Id,
+                RoleId = (int)Roles.Translator
+            };
+            userRoleList.Add(userRole);
+        }
+
+        await _userRoleRepository.AddUserRolesAsync(userRoleList);
+
     }
     
     static string GenerateRandomPhoneNumber(Random random)
