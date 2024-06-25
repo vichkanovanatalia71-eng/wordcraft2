@@ -1,0 +1,29 @@
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using WordCraft.Constants.Enums;
+using WordCraft.Extensions;
+using WordCraft.Extensions.Pagination;
+using WordCraft.Models;
+using WordCraft.Users.Services;
+
+namespace WordCraft.Web.Controllers;
+
+public class AdminController : ControllerBaseExtended
+{
+    private readonly IUserService _userService;
+    
+    public AdminController(IUserService userService)
+    {
+        _userService = userService;
+    }
+
+    [HttpPost]
+    [Authorize(Roles = nameof(Roles.SuperAdmin) + "," + nameof(Roles.Admin))]
+    [ProducesResponseType(typeof(PaginatedList<UsersListResponse>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ErrorHandlerResponse), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ErrorHandlerResponse), StatusCodes.Status400BadRequest)]
+    public async Task<IActionResult> GetTranslatorList()
+    {
+        return Ok();
+    }
+}
