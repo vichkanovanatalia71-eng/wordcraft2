@@ -1,6 +1,6 @@
 ﻿using WordCraft.Data.Models.Users;
 
-namespace WordCraft.Data.Access.Repositories;
+namespace WordCraft.Data.Access.Repositories.Users;
 
 public interface IUserRepository
 {
@@ -9,6 +9,12 @@ public interface IUserRepository
     /// </summary>
     /// <returns>The task result contains an IQueryable object of users.</returns>
     IQueryable<User> GetAllUsers();
+    
+    /// <summary>
+    /// Retrieves all users and all their additional data from the data store.
+    /// </summary>
+    /// <returns>The task result contains an IQueryable object of users with roles.</returns>
+    IQueryable<User> GetAllUsersWithAllDataAsync();
     
     /// <summary>
     /// Retrieves all users and their roles from the data store.

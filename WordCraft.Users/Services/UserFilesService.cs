@@ -2,7 +2,7 @@
 using Microsoft.Extensions.Options;
 using WordCraft.Constants;
 using WordCraft.Constants.Enums;
-using WordCraft.Data.Access.Repositories;
+using WordCraft.Data.Access.Repositories.Users;
 using WordCraft.Data.Models.Files;
 using WordCraft.Exceptions.Exceptions;
 using WordCraft.Models.Files;

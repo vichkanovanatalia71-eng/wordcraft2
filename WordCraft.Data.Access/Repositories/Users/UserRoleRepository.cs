@@ -1,7 +1,7 @@
 ﻿using WordCraft.Data.DbContexts;
 using WordCraft.Data.Models.Users;
 
-namespace WordCraft.Data.Access.Repositories;
+namespace WordCraft.Data.Access.Repositories.Users;
 
 /// <summary>
 /// Implementation of <see cref="IUserRoleRepository"/> interface

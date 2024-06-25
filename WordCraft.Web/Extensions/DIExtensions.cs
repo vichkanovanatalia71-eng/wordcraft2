@@ -1,5 +1,6 @@
 ﻿using WordCraft.Auth.Services;
-using WordCraft.Data.Access.Repositories;
+using WordCraft.Data.Access.Repositories.Users;
+using WordCraft.Data.Access.Repositories.WorkSchedules;
 using WordCraft.Mailer.Services;
 using WordCraft.Storage.Services;
 using WordCraft.Users.Services;
@@ -21,5 +22,6 @@ public static class DIExtensions
         service.AddTransient<IUserRepository, UserRepository>();
         service.AddTransient<IUserRoleRepository, UserRoleRepository>();
         service.AddTransient<IUserFilesRepository, UserFilesRepository>();
+        service.AddTransient<IUserWorkScheduleRepository, UserWorkScheduleRepository>();
     }
 }

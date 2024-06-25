@@ -3,7 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using WordCraft.Auth.Security;
 using WordCraft.Constants;
-using WordCraft.Data.Access.Repositories;
+using WordCraft.Data.Access.Repositories.Users;
 using WordCraft.Data.Models.Users;
 using WordCraft.Exceptions.Exceptions;
 using WordCraft.Mailer.Services;

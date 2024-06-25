@@ -14,5 +14,9 @@
       <NoWarn>1701;1702;1591;8618</NoWarn>
     </PropertyGroup>
 
+    <ItemGroup>
+      <ProjectReference Include="..\WordCraft.Data.Models\WordCraft.Data.Models.csproj" />
+    </ItemGroup>
+
 
 </Project>

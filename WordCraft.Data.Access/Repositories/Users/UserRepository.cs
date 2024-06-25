@@ -2,7 +2,7 @@
 using WordCraft.Data.DbContexts;
 using WordCraft.Data.Models.Users;
 
-namespace WordCraft.Data.Access.Repositories;
+namespace WordCraft.Data.Access.Repositories.Users;
 
 public class UserRepository : IUserRepository
 {
@@ -22,6 +22,14 @@ public class UserRepository : IUserRepository
         return _context.Users
             .Include(u => u.UserRoles)
             .ThenInclude(ur => ur.Roles);
+    }
+    
+    public IQueryable<User> GetAllUsersWithAllDataAsync()
+    {
+        return _context.Users
+            .Include(u => u.UserRoles)
+            .ThenInclude(ur => ur.Roles)
+            .Include(r => r.UserWorkSchedule);
     }
 
     public async Task<User?> GetUserByIdAsync(int id)

@@ -1,6 +1,6 @@
 ﻿using WordCraft.Data.Models.Users;
 
-namespace WordCraft.Data.Access.Repositories;
+namespace WordCraft.Data.Access.Repositories.Users;
 
 /// <summary>
 /// Repository for managing user roles.

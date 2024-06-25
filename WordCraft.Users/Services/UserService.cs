@@ -1,10 +1,11 @@
 ﻿using AutoMapper;
 using WordCraft.Constants.Enums;
-using WordCraft.Data.Access.Repositories;
+using WordCraft.Data.Access.Repositories.Users;
 using WordCraft.Exceptions.Exceptions;
 using WordCraft.Extensions.Pagination;
 using WordCraft.Models.Pagination;
 using WordCraft.Models.Users.Dto;
+using WordCraft.Models.UsersWorkSchedule;
 
 namespace WordCraft.Users.Services;
 
@@ -39,7 +40,7 @@ public class UserService : IUserService
     private async Task<PaginatedList<TranslatorDto>> GetUserListByRoleAsync(PaginatedListSearchRequest request, Roles role)
     {
         request.SearchString ??= "";
-        var users = _userRepository.GetAllUsersWithRolesAsync()
+        var users = _userRepository.GetAllUsersWithAllDataAsync()
             .Where(u => u.Disabled == false
                         && u.UserName.Contains(request.SearchString)
                         && u.UserRoles.Any(ur => ur.RoleId == (int)role));
@@ -52,10 +53,57 @@ public class UserService : IUserService
         {
             users = users.OrderBy(u => u.UserName);
         }
+        
+       
 
         var userList = await users.ToPaginatedListAsync(request.PageIndex, request.PageSize);
+        
         var translatorListDto = _mapper.Map<PaginatedList<TranslatorDto>>(userList);
-
+        foreach (var translator in translatorListDto.Items)
+        {
+            var weeklySchedule = GetWeeklyWorkSchedule(translator.UserWorkSchedule);
+            translator.WeeklyWorkSchedule = weeklySchedule;
+        }
+        
         return translatorListDto;
+    }
+    
+    private WeeklyWorkScheduleDto GetWeeklyWorkSchedule(List<UserWorkScheduleDto> schedules)
+    {
+        var weeklyWorkSchedule = new WeeklyWorkScheduleDto();
+        var now = DateTime.UtcNow;
+        var nextWeek = now.AddDays(7);
+
+        var next7DaysSchedules = schedules.Where(s => s.StartAt >= now && s.StartAt <= nextWeek);
+
+        foreach (var schedule in next7DaysSchedules)
+        {
+            switch (schedule.StartAt.DayOfWeek)
+            {
+                case DayOfWeek.Sunday:
+                    weeklyWorkSchedule.Sun.Add(_mapper.Map<UserWorkScheduleDto>(schedule));
+                    break;
+                case DayOfWeek.Monday:
+                    weeklyWorkSchedule.Mon.Add(_mapper.Map<UserWorkScheduleDto>(schedule));
+                    break;
+                case DayOfWeek.Tuesday:
+                    weeklyWorkSchedule.Tue.Add(_mapper.Map<UserWorkScheduleDto>(schedule));
+                    break;
+                case DayOfWeek.Wednesday:
+                    weeklyWorkSchedule.Wed.Add(_mapper.Map<UserWorkScheduleDto>(schedule));
+                    break;
+                case DayOfWeek.Thursday:
+                    weeklyWorkSchedule.Thu.Add(_mapper.Map<UserWorkScheduleDto>(schedule));
+                    break;
+                case DayOfWeek.Friday:
+                    weeklyWorkSchedule.Fri.Add(_mapper.Map<UserWorkScheduleDto>(schedule));
+                    break;
+                case DayOfWeek.Saturday:
+                    weeklyWorkSchedule.Sat.Add(_mapper.Map<UserWorkScheduleDto>(schedule));
+                    break;
+            }
+        }
+
+        return weeklyWorkSchedule;
     }
 }
