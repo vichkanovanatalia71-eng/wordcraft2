@@ -39,6 +39,17 @@ public class UserService : IUserService
         await _userRepository.UpdateUserAsync(user);
     }
 
+    public async Task<UserDto> GetUserByGuidAsync(Guid id)
+    {
+        var user = await _userRepository.GetUserByGuidAsync(id);
+        if (user == null)
+        {
+            throw new BadRequestException("Wrong user id");
+        }
+
+        return _mapper.Map<UserDto>(user);
+    }
+
     public async Task<PaginatedList<TranslatorDto>> GetTranslatorsListAsync(PaginatedListSearchRequest request)
     {
         return await GetUserListByRoleAsync(request, Roles.Translator);
