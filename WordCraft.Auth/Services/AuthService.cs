@@ -81,7 +81,7 @@ public partial class AuthService : IAuthService
         
         await CreateUserAsync(newUser);
         // send otp email
-        await SendOtpToEmailAsync(newUser.Email, newUser.Otp);
+        Task.Run(() => SendOtpToEmailAsync(newUser.Email, newUser.Otp));
         return newUser;
     }
 

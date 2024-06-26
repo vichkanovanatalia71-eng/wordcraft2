@@ -16,7 +16,7 @@ public class User
     public bool Disabled { get; set; }
     public DateTime? DisabledAt { get; set; }
     public string Comment { get; set; }
-    public string AvatarUrl { get; set; }
+    public string? AvatarUrl { get; set; }
     public string Phone { get; set; }
     public string? RefreshToken { get; set; }
     public string Otp { get; set; }

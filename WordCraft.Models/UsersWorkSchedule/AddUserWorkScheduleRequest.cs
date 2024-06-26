@@ -1,8 +1,6 @@
 ﻿namespace WordCraft.Models.UsersWorkSchedule;
 
-public class AddUserWorkScheduleRequest
+public class AddUserWorkScheduleRequest : UserWorkScheduleBase
 {
     public Guid UserId { get; set; }
-    public DateTime StartAt { get; set; }
-    public DateTime FinishAt { get; set; }
 }

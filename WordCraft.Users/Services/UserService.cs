@@ -1,4 +1,5 @@
 ﻿using AutoMapper;
+using WordCraft.Auth.Security;
 using WordCraft.Constants.Enums;
 using WordCraft.Data.Access.Repositories.Users;
 using WordCraft.Data.Access.Repositories.WorkSchedules;
@@ -6,9 +7,13 @@ using WordCraft.Data.Models.Users;
 using WordCraft.Data.Models.WorkSchedule;
 using WordCraft.Exceptions.Exceptions;
 using WordCraft.Extensions.Pagination;
+using WordCraft.Mailer.Services;
+using WordCraft.Models.Admin;
+using WordCraft.Models.Mailer;
 using WordCraft.Models.Pagination;
 using WordCraft.Models.Users.Dto;
 using WordCraft.Models.UsersWorkSchedule;
+using WordCraft.Users.Helpers;
 
 namespace WordCraft.Users.Services;
 
@@ -18,13 +23,15 @@ public class UserService : IUserService
     private readonly IUserRoleRepository _userRoleRepository;
     private readonly IUserWorkScheduleRepository _userWorkScheduleRepository;
     private readonly IMapper _mapper;
+    private readonly IMailerService _mailerService;
     
-    public UserService(IUserRepository userRepository, IMapper mapper, IUserRoleRepository userRoleRepository, IUserWorkScheduleRepository userWorkScheduleRepository)
+    public UserService(IUserRepository userRepository, IMapper mapper, IUserRoleRepository userRoleRepository, IUserWorkScheduleRepository userWorkScheduleRepository, IMailerService mailerService)
     {
         _userRepository = userRepository;
         _userRoleRepository = userRoleRepository;
         _userWorkScheduleRepository = userWorkScheduleRepository;
         _mapper = mapper;
+        _mailerService = mailerService;
     }
 
     public async Task UpdateUserAvatarAsync(string url, Guid userGuid)
@@ -50,6 +57,100 @@ public class UserService : IUserService
         return _mapper.Map<UserDto>(user);
     }
 
+    public async Task<TranslatorDto> AddTranslatorAsync(AddTranslatorRequest request)
+    {
+        const int maxAmountOfWorkDays = 200;
+        // check for datetime
+        if (request.WorkSchedules.Count > maxAmountOfWorkDays)
+        {
+            throw new BadRequestException("Too much work days");
+        }
+
+        if (request.WorkSchedules.Any(schedule => schedule.StartAt > schedule.FinishAt))
+        {
+            throw new BadRequestException("Start date can't be bigger or equal to finish date");
+        }
+        
+        // check if user exists
+        var user = await _userRepository.GetUserByEmailAsync(request.UserData.Email);
+        if (user != null)
+        {
+            throw new BadRequestException("User already exists");
+        }
+
+        // generate password
+        var password = PasswordGenerator.GeneratePassword();
+        var newUser = new User()
+        {
+            UserName = request.UserData.UserName,
+            Email = request.UserData.Email,
+            AvatarUrl = request.UserData.AvatarUrl,
+            Password = HashPasswordGenerator.GenerateHash(password),
+            EmailConfirmed = true,
+            Phone = request.UserData.Phone
+        };
+
+        // create user
+        await CreateUserWithRoleAsync(newUser, Roles.Translator);
+        
+        // send password via email
+        Task.Run(() => SendPasswordToEmailAsync(request.UserData.Email, password));
+        
+        // create work hours
+        var schedulesList = request.WorkSchedules.Select(schedule => new UserWorkSchedule()
+        {
+            StartAt = schedule.StartAt,
+            FinishAt = schedule.FinishAt,
+            UserId = newUser.UserId
+        }).ToList();
+        await _userWorkScheduleRepository.AddUserWorkSchedulesAsync(schedulesList);
+        
+        // return new translatorDto
+        return await GetTranslatorByGuidAsync(newUser.Id);
+    }
+    
+    
+    private async Task CreateUserWithRoleAsync(User user, Roles role)
+    {
+        await _userRepository.AddUserAsync(user);
+
+        var userRole = new UserRole
+        {
+            UserId = user.Id,
+            RoleId = (int)role
+        };
+
+        await _userRoleRepository.AssignRoleToUserAsync(userRole);
+    }
+    
+    private async Task SendPasswordToEmailAsync(string email, string password)
+    {
+        var res = await _mailerService.SendEmailAsync(new SendEmailModel()
+        {
+            MailTo = email,
+            Subject = "Your password time password",
+            Body = $"<h3>Пароль: {password}</h3>"
+        });
+        
+        Console.WriteLine(res);
+    }
+
+    public async Task<TranslatorDto> GetTranslatorByGuidAsync(Guid id)
+    {
+        var user = await _userRepository.GetUserWithAllDataByGuidAsync(id);
+        
+        if (user == null || user.UserRoles.Select(s => s.Roles).Any(r => r.Id != (int)Roles.Translator))
+        {
+            throw new BadRequestException("Wrong user id");
+        }
+        var translatorDto = _mapper.Map<TranslatorDto>(user);
+      
+        var weeklySchedule = GetWeeklyWorkSchedule(translatorDto.UserWorkSchedule);
+        translatorDto.WeeklyWorkSchedule = weeklySchedule;
+
+        return translatorDto;
+    }
+    
     public async Task<PaginatedList<TranslatorDto>> GetTranslatorsListAsync(PaginatedListSearchRequest request)
     {
         return await GetUserListByRoleAsync(request, Roles.Translator);
@@ -190,9 +291,10 @@ public class UserService : IUserService
     {
         var weeklyWorkSchedule = new WeeklyWorkScheduleDto();
         var now = DateTime.UtcNow;
-        var nextWeek = now.AddDays(7);
+        var nowWithTimeZero = new DateTime(now.Year, now.Month, now.Day, 0, 0, 0, DateTimeKind.Utc);
+        var nextWeek = nowWithTimeZero.AddDays(7);
 
-        var next7DaysSchedules = schedules.Where(s => s.StartAt >= now && s.StartAt <= nextWeek);
+        var next7DaysSchedules = schedules.Where(s => s.StartAt >= nowWithTimeZero && s.StartAt <= nextWeek);
 
         foreach (var schedule in next7DaysSchedules)
         {
