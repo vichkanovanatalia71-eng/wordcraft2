@@ -4,6 +4,7 @@ using WordCraft.Constants.Enums;
 using WordCraft.Extensions;
 using WordCraft.Extensions.Pagination;
 using WordCraft.Models;
+using WordCraft.Models.Admin;
 using WordCraft.Models.Pagination;
 using WordCraft.Models.Users.Dto;
 using WordCraft.Models.UsersWorkSchedule;
@@ -15,7 +16,7 @@ namespace WordCraft.Web.Controllers;
 [Route("[controller]/")]
 public class AdminController : ControllerBaseExtended
 {
-    private const string ControllerNaming = "Schedule";
+    private const string ControllerScheduleNaming = "Schedule";
     private readonly IUserService _userService;
     private readonly IUserWorkScheduleService _userWorkScheduleService;
     
@@ -69,7 +70,7 @@ public class AdminController : ControllerBaseExtended
     /// Requires SuperAdmin or Admin role.
     /// </remarks>
     [HttpGet]
-    [Route(ControllerNaming)]
+    [Route(ControllerScheduleNaming)]
     [ProducesResponseType(typeof(PaginatedList<TranslatorDto>), StatusCodes.Status200OK)]
     [Authorize(Roles = nameof(Roles.SuperAdmin) + "," + nameof(Roles.Admin))]
     public async Task<IActionResult> GetTranslatorSchedule([FromQuery] Guid translatorId)
@@ -89,7 +90,7 @@ public class AdminController : ControllerBaseExtended
     /// Requires SuperAdmin or Admin role.
     /// </remarks>
     [HttpDelete]
-    [Route(ControllerNaming)]
+    [Route(ControllerScheduleNaming)]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ErrorHandlerResponse), StatusCodes.Status400BadRequest)]
     [Authorize(Roles = nameof(Roles.SuperAdmin) + "," + nameof(Roles.Admin))]
@@ -110,7 +111,7 @@ public class AdminController : ControllerBaseExtended
     /// Requires SuperAdmin or Admin role.
     /// </remarks>
     [HttpPut]
-    [Route(ControllerNaming)]
+    [Route(ControllerScheduleNaming)]
     [ProducesResponseType(typeof(UserWorkScheduleDto), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ErrorHandlerResponse), StatusCodes.Status400BadRequest)]
     [Authorize(Roles = nameof(Roles.SuperAdmin) + "," + nameof(Roles.Admin))]
@@ -131,7 +132,7 @@ public class AdminController : ControllerBaseExtended
     /// Requires SuperAdmin or Admin role.
     /// </remarks>
     [HttpPatch]
-    [Route(ControllerNaming)]
+    [Route(ControllerScheduleNaming)]
     [ProducesResponseType(typeof(UserWorkScheduleDto), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ErrorHandlerResponse), StatusCodes.Status400BadRequest)]
     [Authorize(Roles = nameof(Roles.SuperAdmin) + "," + nameof(Roles.Admin))]
@@ -139,5 +140,24 @@ public class AdminController : ControllerBaseExtended
     {
         var newSchedule = await _userWorkScheduleService.UpdateUserWorkScheduleAsync(request);
         return Ok(newSchedule);
+    }
+
+    /// <summary>
+    /// Adds a new translator to the system.
+    /// </summary>
+    /// <param name="request">The details of the new translator.</param>
+    /// <returns>The newly created translator data.</returns>
+    /// <response code="200">OK - The translator was added successfully.</response>
+    /// <response code="400">BadRequest - The request data is invalid.</response>
+    /// <remarks>
+    /// Requires SuperAdmin or Admin role.
+    /// </remarks>
+    [HttpPut]
+    [Route("[Action]")]
+    [Authorize(Roles = nameof(Roles.SuperAdmin) + "," + nameof(Roles.Admin))]
+    public async Task<IActionResult> AddTranslator([FromBody] AddTranslatorRequest request)
+    {
+        var newTranslator = await _userService.AddTranslatorAsync(request);
+        return Ok(newTranslator);
     }
 }

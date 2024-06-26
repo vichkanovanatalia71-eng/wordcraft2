@@ -45,6 +45,15 @@ public class UserRepository : IUserRepository
         return await _context.Users.FirstOrDefaultAsync(u => u.Id == id);
     }
     
+    public async Task<User?> GetUserWithAllDataByGuidAsync(Guid id)
+    {
+        return await _context.Users
+            .Include(u => u.UserRoles)
+            .ThenInclude(ur => ur.Roles)
+            .Include(r => r.UserWorkSchedule)
+            .FirstOrDefaultAsync(u => u.Id == id);
+    }
+    
     public async Task<User?> GetUserByEmailAsync(string email)
     {
         return await _context.Users.FirstOrDefaultAsync(u => u.Email == email);

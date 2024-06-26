@@ -15,6 +15,8 @@ public interface IUserRepository
     /// </summary>
     /// <returns>The task result contains an IQueryable object of users with roles.</returns>
     IQueryable<User> GetAllUsersWithAllDataAsync();
+
+    Task<User?> GetUserWithAllDataByGuidAsync(Guid id);
     
     /// <summary>
     /// Retrieves all users and their roles from the data store.

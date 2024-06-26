@@ -31,7 +31,7 @@ public class UserFilesService : IUserFilesService
         _userFilesRepository = userFilesRepository;
     }
     
-    public async Task<UploadFileResponse> UploadUserFileAsync(IFormFile file, Guid userId, FileTypes fileType)
+    public async Task<UserFile> UploadUserFileAsync(IFormFile file, Guid userId, FileTypes fileType)
     {
         var contentType = file.ContentType;
         
@@ -50,9 +50,10 @@ public class UserFilesService : IUserFilesService
 
         // Generate file key
         var key = FileHelper.GenerateFileKey(userId, contentType, fileType);
-
+        
         // upload file
         await _bucketService.UploadFileAsync(file, key);
+        key = $"{_bucketOptions.S3ServerUrl}/{_bucketOptions.BucketName}/{key}";
         
         // insert into database
         var userFile = new UserFile
@@ -63,11 +64,6 @@ public class UserFilesService : IUserFilesService
             FileType = fileType.ToString()
         };
         await _userFilesRepository.AddUserFileAsync(userFile);
-        
-        return new UploadFileResponse()
-        {
-            Message = $"{fileType.ToString()} has being successfully uploaded.",
-            Url = $"{_bucketOptions.S3ServerUrl}/{_bucketOptions.BucketName}/{key}"
-        };
+        return userFile;
     }
 }
