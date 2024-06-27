@@ -93,7 +93,7 @@ public partial class AuthService : IAuthService
             user.Otp = await GetOtpCodeAsync();
             user.OtpExpiredAt = DateTime.UtcNow.AddHours(1);
             
-            await SendOtpToEmailAsync(user.Email, user.Otp);
+            Task.Run(() => SendOtpToEmailAsync(user.Email, user.Otp));
 
             await _userRepository.UpdateUserAsync(user);
         }
