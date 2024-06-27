@@ -1,6 +1,7 @@
 ﻿using AutoMapper;
 using WordCraft.Data.Models.Users;
 using WordCraft.Data.Models.WorkSchedule;
+using WordCraft.Models.Admin;
 using WordCraft.Models.Users.Dto;
 using WordCraft.Models.UsersWorkSchedule;
 
@@ -12,6 +13,7 @@ public class UserProfile : Profile
     {
         CreateMap<User, TranslatorDto>();
         CreateMap<User, UserDto>();
+        CreateMap<User, UpdateUserRequest>().ReverseMap();
         CreateMap<Role, RoleDto>();
         CreateMap<UserWorkSchedule, UserWorkScheduleDto>().ReverseMap();
     }

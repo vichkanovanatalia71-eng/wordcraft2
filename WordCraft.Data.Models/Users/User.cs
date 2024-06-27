@@ -6,6 +6,16 @@ namespace WordCraft.Data.Models.Users;
 
 public class User
 {
+    public User GetUpdatedUser(User updatedUser)
+    {
+        AvatarUrl = updatedUser.AvatarUrl;
+        Phone = updatedUser.Phone;
+        Email = updatedUser.Email;
+        UserName = updatedUser.UserName;
+
+        return this;
+    }
+    
     public Guid Id { get; set; }
     public int UserId { get; set; }
     public string UserName { get; set; }

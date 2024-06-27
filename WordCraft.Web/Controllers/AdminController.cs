@@ -160,4 +160,23 @@ public class AdminController : ControllerBaseExtended
         var newTranslator = await _userService.AddTranslatorAsync(request);
         return Ok(newTranslator);
     }
+    
+    /// <summary>
+    /// Updates an existing translator's information.
+    /// </summary>
+    /// <param name="request">The updated details of the translator.</param>
+    /// <returns>The updated translator data.</returns>
+    /// <response code="200">OK - The translator was updated successfully.</response>
+    /// <response code="400">BadRequest - The request data is invalid.</response>
+    /// <remarks>
+    /// Requires SuperAdmin or Admin role.
+    /// </remarks>
+    [HttpPatch]
+    [Route("[Action]")]
+    [Authorize(Roles = nameof(Roles.SuperAdmin) + "," + nameof(Roles.Admin))]
+    public async Task<IActionResult> UpdateTranslator([FromBody] UpdateTranslatorRequest request)
+    {
+        var newTranslator = await _userService.UpdateTranslatorAsync(request);
+        return Ok(newTranslator);
+    }
 }
