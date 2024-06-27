@@ -108,7 +108,19 @@ public class UserService : IUserService
         // return new translatorDto
         return await GetTranslatorByGuidAsync(newUser.Id);
     }
-    
+
+    public async Task<TranslatorDto> UpdateTranslatorAsync(UpdateTranslatorRequest request)
+    {
+        var user = await _userRepository.GetUserByGuidAsync(request.UserData.Id);
+        if (user == null)
+        {
+            throw new BadRequestException("Wrong translator id");
+        }
+
+        user = user.GetUpdatedUser(_mapper.Map<User>(request.UserData));
+        await _userRepository.UpdateUserAsync(user);
+        return await GetTranslatorByGuidAsync(user.Id);
+    }
     
     private async Task CreateUserWithRoleAsync(User user, Roles role)
     {

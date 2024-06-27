@@ -2,6 +2,6 @@
 
 public class AddTranslatorRequest
 {
-    public AddUserRequest UserData { get; set; }
+    public UserRequest UserData { get; set; }
     // public List<UserWorkScheduleBase> WorkSchedules { get; set; }
 }
