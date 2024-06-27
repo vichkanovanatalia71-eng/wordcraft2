@@ -59,7 +59,7 @@ public class UserService : IUserService
 
     public async Task<TranslatorDto> AddTranslatorAsync(AddTranslatorRequest request)
     {
-        const int maxAmountOfWorkDays = 200;
+        /*const int maxAmountOfWorkDays = 200;
         // check for datetime
         if (request.WorkSchedules.Count > maxAmountOfWorkDays)
         {
@@ -69,7 +69,7 @@ public class UserService : IUserService
         if (request.WorkSchedules.Any(schedule => schedule.StartAt > schedule.FinishAt))
         {
             throw new BadRequestException("Start date can't be bigger or equal to finish date");
-        }
+        }*/
         
         // check if user exists
         var user = await _userRepository.GetUserByEmailAsync(request.UserData.Email);
@@ -96,14 +96,14 @@ public class UserService : IUserService
         // send password via email
         Task.Run(() => SendPasswordToEmailAsync(request.UserData.Email, password));
         
-        // create work hours
+        /*// create work hours
         var schedulesList = request.WorkSchedules.Select(schedule => new UserWorkSchedule()
         {
             StartAt = schedule.StartAt,
             FinishAt = schedule.FinishAt,
             UserId = newUser.UserId
         }).ToList();
-        await _userWorkScheduleRepository.AddUserWorkSchedulesAsync(schedulesList);
+        await _userWorkScheduleRepository.AddUserWorkSchedulesAsync(schedulesList);*/
         
         // return new translatorDto
         return await GetTranslatorByGuidAsync(newUser.Id);
@@ -128,7 +128,7 @@ public class UserService : IUserService
         var res = await _mailerService.SendEmailAsync(new SendEmailModel()
         {
             MailTo = email,
-            Subject = "Your password time password",
+            Subject = "Your new password",
             Body = $"<h3>Пароль: {password}</h3>"
         });
         
