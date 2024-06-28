@@ -11,12 +11,19 @@ namespace WordCraft.Auth.Services;
 
 public partial class AuthService : IAuthService
 {
-    private async Task ResendOtpAsync(User user)
+    private async Task ResendOtpAsync(User user, string? email = null)
     {
         user.Otp = await GetOtpCodeAsync();
         user.OtpExpiredAt = DateTime.UtcNow.AddHours(1);
+
+        var emailToSend = user.Email;
         
-        Task.Run(() => SendOtpToEmailAsync(user.Email, user.Otp));
+        if (email != null)
+        {
+            emailToSend = email;
+        }
+        
+        Task.Run(() => SendOtpToEmailAsync(emailToSend, user.Otp));
 
         await _userRepository.UpdateUserAsync(user);
     }

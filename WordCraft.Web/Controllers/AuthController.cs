@@ -104,7 +104,7 @@ public class AuthController : ControllerBaseExtended
     /// <response code="200">Returns the new access and refresh token.</response>
     /// <response code="400">Returns an `ErrorHandlerResponse` if the refresh token is invalid or there's an error processing the request.</response>
     [HttpPost]
-    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(RefreshTokenModel), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ErrorHandlerResponse) ,StatusCodes.Status400BadRequest)]
     public async Task<IActionResult> Refresh(RefreshTokenModel model)
     {
