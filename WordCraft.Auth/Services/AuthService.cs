@@ -10,6 +10,7 @@ using WordCraft.Data.Models.Users;
 using WordCraft.Exceptions.Exceptions;
 using WordCraft.Mailer.Services;
 using WordCraft.Models.Auth;
+using WordCraft.Models.Users;
 using WordCraft.Models.Users.Dto;
 
 namespace WordCraft.Auth.Services;
@@ -44,12 +45,12 @@ public partial class AuthService : IAuthService
         if (user.RefreshToken == null)
         {
             var refreshToken = GenerateRefreshTokenString();
-            user.RefreshToken = HashPasswordGenerator.GenerateHash(refreshToken);
+            response.RefreshToken = refreshToken;
+            user.RefreshToken = refreshToken;
         }
         await _userRepository.UpdateUserAsync(user);
         
         response.JwtToken = GenerateTokenStringByUser(user);
-        response.RefreshToken = user.RefreshToken;
         response.Roles = _mapper.Map<List<RoleDto>>(user.UserRoles.Select(s => s.Roles).ToList());
         response.IsTranslator = user.UserRoles.Select(s => s.Roles).Any(r => r.Id == (int)Roles.Translator);
 
@@ -138,6 +139,81 @@ public partial class AuthService : IAuthService
         await _userRepository.UpdateUserAsync(user);
     }
 
+    public async Task<UserDto> UpdateUserDataAsync(Guid userId, UpdateUserDataRequest request)
+    {
+        var user = await _userRepository.GetUserByGuidAsync(userId);
+        if (user == null)
+        {
+            throw new BadRequestException("Wrong user");
+        }
+
+        user.UserName = request.UserName;
+        user.Phone = request.Phone;
+        await _userRepository.UpdateUserAsync(user);
+        var userDto = _mapper.Map<UserDto>(user);
+        return userDto;
+    }
+
+    public async Task RequestEmailChangeAsync(Guid userId, string email)
+    {
+        var newUser = await _userRepository.GetUserByEmailAsync(email);
+        var user = await _userRepository.GetUserByGuidAsync(userId);
+        if (user != null && newUser == null)
+        {
+            user.Otp = await GetOtpCodeAsync();
+            user.OtpExpiredAt = DateTime.UtcNow.AddHours(1);
+            
+            Task.Run(() => SendOtpToEmailAsync(email, user.Otp));
+
+            await _userRepository.UpdateUserAsync(user);
+        }
+    }
+
+    public async Task ResendRequestEmailChangeAsync(Guid userId, string email)
+    {
+        var user = await _userRepository.GetUserByGuidAsync(userId);
+        if (user == null)
+        {
+            throw new BadRequestException("Wrong user");
+        }
+
+        await ResendOtpAsync(user, email);
+    }
+
+    public async Task UpdateEmailAsync(Guid userId, ConfirmEmailRequest confirmEmailRequest)
+    {
+        var newUser = await _userRepository.GetUserByEmailAsync(confirmEmailRequest.Email);
+        var user = await _userRepository.GetUserByGuidAsync(userId);
+        
+        if (user != null && newUser == null && user.Otp == confirmEmailRequest.Otp && user.OtpExpiredAt > DateTime.UtcNow)
+        {
+            user.Email = confirmEmailRequest.Email;
+            user.EmailConfirmed = true;
+
+            await _userRepository.UpdateUserAsync(user);
+        }
+        else
+        {
+            throw new BadRequestException("Wrong user email or OTP");
+        }
+    }
+
+    public async Task UpdatePasswordAsync(Guid userId, UpdatePasswordRequest passwordRequest)
+    {
+        var user = await _userRepository.GetUserByGuidAsync(userId);
+        if (user == null)
+        {
+            throw new BadRequestException("Wrong user");
+        }
+        if (!HashPasswordGenerator.VerifyHash(user.Password, passwordRequest.OldPassword))
+        {
+            throw new BadRequestException("Invalid password");
+        }
+
+        user.Password = HashPasswordGenerator.GenerateHash(passwordRequest.NewPassword);
+        await _userRepository.UpdateUserAsync(user);
+    }
+
     public async Task RevokeRefreshTokenAsync(string email)
     {
         var user = await _userRepository.GetUserByEmailAsync(email);
@@ -174,7 +250,7 @@ public partial class AuthService : IAuthService
         await ResendOtpAsync(user);
     }
     
-    public async Task<SignInResponse> RefreshToken(RefreshTokenModel model)
+    public async Task<RefreshTokenModel> RefreshToken(RefreshTokenModel model)
     {
         var principal = GetTokenPrincipal(model.JwtToken);
 
@@ -186,18 +262,18 @@ public partial class AuthService : IAuthService
             throw new BadRequestException("Wrong token");
         }
         
-        if (user.RefreshToken != null && !HashPasswordGenerator.VerifyHash(user.RefreshToken, model.RefreshToken))
+        if (user.RefreshToken != null && user.RefreshToken != model.RefreshToken)
         {
             throw new BadRequestException("Wrong refresh token or refresh token expired");
         }
 
-        var response = new SignInResponse()
+        var response = new RefreshTokenModel()
         {
             JwtToken = GenerateTokenStringByUser(user),
-            RefreshToken = GenerateRefreshTokenString()
+            RefreshToken = user.RefreshToken
         };
 
-        user.RefreshToken = HashPasswordGenerator.GenerateHash(response.RefreshToken);
+        user.RefreshToken = response.RefreshToken;
         await _userRepository.UpdateUserAsync(user);
 
         return response;

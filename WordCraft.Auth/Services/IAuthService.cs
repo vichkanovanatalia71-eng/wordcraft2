@@ -1,6 +1,8 @@
 ﻿using WordCraft.Data.Models.Users;
 using WordCraft.Exceptions.Exceptions;
 using WordCraft.Models.Auth;
+using WordCraft.Models.Users;
+using WordCraft.Models.Users.Dto;
 
 namespace WordCraft.Auth.Services;
 
@@ -20,7 +22,7 @@ public interface IAuthService
     /// <param name="model">The RefreshTokenModel object containing the JWT token and refresh token.</param>
     /// <returns>A SignInResponse object containing a new JWT token and refresh token.</returns>
     /// <exception cref="BadRequestException">Thrown if the JWT token is invalid, the refresh token is wrong or expired, or the user cannot be found.</exception>
-    Task<SignInResponse> RefreshToken(RefreshTokenModel model);
+    Task<RefreshTokenModel> RefreshToken(RefreshTokenModel model);
     
     /// <summary>
     /// Signs up a new user and sends an OTP code to their email for verification.
@@ -82,4 +84,10 @@ public interface IAuthService
     /// <param name="email">The email address of the user.</param>
     /// <returns>A task representing the asynchronous operation.</returns>
     Task RevokeRefreshTokenAsync(string email);
+
+    Task RequestEmailChangeAsync(Guid userId, string email);
+    Task ResendRequestEmailChangeAsync(Guid userId, string email);
+    Task UpdateEmailAsync(Guid userId, ConfirmEmailRequest confirmEmailRequest);
+    Task UpdatePasswordAsync(Guid userId, UpdatePasswordRequest passwordRequest);
+    Task<UserDto> UpdateUserDataAsync(Guid userId, UpdateUserDataRequest request);
 }
