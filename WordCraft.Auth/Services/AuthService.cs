@@ -45,11 +45,11 @@ public partial class AuthService : IAuthService
         if (user.RefreshToken == null)
         {
             var refreshToken = GenerateRefreshTokenString();
-            response.RefreshToken = refreshToken;
             user.RefreshToken = refreshToken;
         }
         await _userRepository.UpdateUserAsync(user);
-        
+
+        response.RefreshToken = user.RefreshToken;
         response.JwtToken = GenerateTokenStringByUser(user);
         response.Roles = _mapper.Map<List<RoleDto>>(user.UserRoles.Select(s => s.Roles).ToList());
         response.IsTranslator = user.UserRoles.Select(s => s.Roles).Any(r => r.Id == (int)Roles.Translator);
