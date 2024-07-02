@@ -121,6 +121,21 @@ public class UserService : IUserService
         await _userRepository.UpdateUserAsync(user);
         return await GetTranslatorByGuidAsync(user.Id);
     }
+
+    public async Task DisableTranslatorAsync(Guid translatorId)
+    {
+        var user = await _userRepository.GetUserWithAllDataByGuidAsync(translatorId);
+        
+        if (user == null || user.UserRoles.Select(s => s.Roles).All(r => r.Id != (int)Roles.Translator))
+        {
+            throw new BadRequestException("Wrong user id");
+        }
+
+        user.Disabled = true;
+        user.DisabledAt = DateTime.UtcNow;
+
+        await _userRepository.UpdateUserAsync(user);
+    }
     
     private async Task CreateUserWithRoleAsync(User user, Roles role)
     {
@@ -151,7 +166,7 @@ public class UserService : IUserService
     {
         var user = await _userRepository.GetUserWithAllDataByGuidAsync(id);
         
-        if (user == null || user.UserRoles.Select(s => s.Roles).Any(r => r.Id != (int)Roles.Translator))
+        if (user == null || user.UserRoles.Select(s => s.Roles).All(r => r.Id != (int)Roles.Translator))
         {
             throw new BadRequestException("Wrong user id");
         }
