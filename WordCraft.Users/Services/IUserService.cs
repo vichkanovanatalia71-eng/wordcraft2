@@ -13,5 +13,6 @@ public interface IUserService
     Task Insert1000TranslatorsAsync();
     Task<UserDto> GetUserByGuidAsync(Guid id);
     Task<TranslatorDto> AddTranslatorAsync(AddTranslatorRequest request);
+    Task DisableTranslatorAsync(Guid translatorId);
     Task<TranslatorDto> UpdateTranslatorAsync(UpdateTranslatorRequest request);
 }

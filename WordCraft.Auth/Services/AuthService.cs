@@ -36,7 +36,7 @@ public partial class AuthService : IAuthService
     {
         var response = new SignInResponse();
         
-        var user = await _userRepository.GetAllUsersWithRolesAsync().Where(u => u.Email == request.Email).FirstOrDefaultAsync();
+        var user = await _userRepository.GetAllUsersWithRolesAsync().Where(u => u.Email == request.Email && u.Disabled == false).FirstOrDefaultAsync();
         if (user?.Password == null || !HashPasswordGenerator.VerifyHash(user.Password, request.Password))
         {
             throw new BadRequestException("Invalid email or password");
@@ -256,7 +256,7 @@ public partial class AuthService : IAuthService
 
         var email = principal?.Claims.Where(s => s.Type == ClaimTypes.Email).Select(s => s.Value).FirstOrDefault();
         
-        var user = await _userRepository.GetAllUsersWithRolesAsync().Where(u => u.Email == email).FirstOrDefaultAsync();
+        var user = await _userRepository.GetAllUsersWithRolesAsync().Where(u => u.Email == email && u.Disabled == false).FirstOrDefaultAsync();
         if (user == null)
         {
             throw new BadRequestException("Wrong token");

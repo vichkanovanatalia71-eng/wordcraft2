@@ -179,4 +179,22 @@ public class AdminController : ControllerBaseExtended
         var newTranslator = await _userService.UpdateTranslatorAsync(request);
         return Ok(newTranslator);
     }
+    
+    /// <summary>
+    /// Disables a translator by ID.
+    /// </summary>
+    /// <param name="translatorId">The unique identifier of the translator to disable.</param>
+    /// <returns>No content (200) on success.</returns>
+    /// <response code="200">OK - The translator was disabled successfully.</response>
+    /// <remarks>
+    /// Requires SuperAdmin or Admin role.
+    /// </remarks>
+    [HttpDelete]
+    [Route("[Action]")]
+    [Authorize(Roles = nameof(Roles.SuperAdmin) + "," + nameof(Roles.Admin))]
+    public async Task<IActionResult> RemoveTranslator([FromQuery] Guid translatorId)
+    {
+        await _userService.DisableTranslatorAsync(translatorId);
+        return Ok();
+    }
 }
