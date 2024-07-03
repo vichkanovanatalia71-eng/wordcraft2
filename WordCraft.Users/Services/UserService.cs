@@ -288,7 +288,7 @@ public class UserService : IUserService
         request.SearchString ??= "";
         var users = _userRepository.GetAllUsersWithAllDataAsync()
             .Where(u => u.Disabled == false
-                        && u.UserName.Contains(request.SearchString, StringComparison.CurrentCultureIgnoreCase)
+                        && u.UserName.Contains(request.SearchString)
                         && u.UserRoles.Any(ur => ur.RoleId == (int)role));
         
         if (request.OrderDirection.Equals("DESC", StringComparison.CurrentCultureIgnoreCase))
@@ -300,7 +300,7 @@ public class UserService : IUserService
             users = users.OrderBy(u => u.UserName);
         }
         
-        // TODO separate get list by role and get translators list 
+       
 
         var userList = await users.ToPaginatedListAsync(request.PageIndex, request.PageSize);
         
