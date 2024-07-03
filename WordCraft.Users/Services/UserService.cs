@@ -288,7 +288,7 @@ public class UserService : IUserService
         request.SearchString ??= "";
         var users = _userRepository.GetAllUsersWithAllDataAsync()
             .Where(u => u.Disabled == false
-                        && u.UserName.Contains(request.SearchString)
+                        && u.UserName.ToLower().Contains(request.SearchString.ToLower())
                         && u.UserRoles.Any(ur => ur.RoleId == (int)role));
         
         if (request.OrderDirection.Equals("DESC", StringComparison.CurrentCultureIgnoreCase))
