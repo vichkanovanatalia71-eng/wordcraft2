@@ -29,9 +29,10 @@ public class OrderService : IOrderService
         var orders = rolesList!.Contains(Roles.Translator)
             ? _orderRepository.GetAllTranslatorOrders(userId).Where(s => s.IsArchived == request.IsArchived)
             : _orderRepository.GetAllUserOrders(userId).Where(s => s.IsArchived == request.IsArchived);
-        await orders.ToPaginatedListAsync(request.PageIndex, request.PageSize);
         
-        var orderListDto = _mapper.Map<PaginatedList<OrderDto>>(orders);
+        var paginatedOrderList = await orders.ToPaginatedListAsync(request.PageIndex, request.PageSize);
+        
+        var orderListDto = _mapper.Map<PaginatedList<OrderDto>>(paginatedOrderList);
         return orderListDto;
     }
 
