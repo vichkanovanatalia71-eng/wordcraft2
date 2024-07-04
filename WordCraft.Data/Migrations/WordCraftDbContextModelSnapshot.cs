@@ -60,6 +60,42 @@ namespace WordCraft.Data.Migrations
                     b.ToTable("UserFiles");
                 });
 
+            modelBuilder.Entity("WordCraft.Data.Models.Orders.Order", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+                    NpgsqlPropertyBuilderExtensions.HasIdentityOptions(b.Property<int>("Id"), 1000L, null, null, null, null, null);
+
+                    b.Property<string>("Comment")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)");
+
+                    b.Property<bool>("IsArchived")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false);
+
+                    b.Property<DateTime>("OrderDate")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("TranslatorId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TranslatorId");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("Orders");
+                });
+
             modelBuilder.Entity("WordCraft.Data.Models.Users.Role", b =>
                 {
                     b.Property<int>("Id")
@@ -236,6 +272,25 @@ namespace WordCraft.Data.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("WordCraft.Data.Models.Orders.Order", b =>
+                {
+                    b.HasOne("WordCraft.Data.Models.Users.User", "Translator")
+                        .WithMany("TranslatorOrders")
+                        .HasForeignKey("TranslatorId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("WordCraft.Data.Models.Users.User", "User")
+                        .WithMany("UserOrders")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Translator");
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("WordCraft.Data.Models.Users.UserRole", b =>
                 {
                     b.HasOne("WordCraft.Data.Models.Users.Role", "Roles")
@@ -274,7 +329,11 @@ namespace WordCraft.Data.Migrations
 
             modelBuilder.Entity("WordCraft.Data.Models.Users.User", b =>
                 {
+                    b.Navigation("TranslatorOrders");
+
                     b.Navigation("UserFiles");
+
+                    b.Navigation("UserOrders");
 
                     b.Navigation("UserRoles");
 

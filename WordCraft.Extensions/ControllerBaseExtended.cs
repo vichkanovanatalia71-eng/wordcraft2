@@ -1,5 +1,6 @@
 ﻿using System.Security.Claims;
 using Microsoft.AspNetCore.Mvc;
+using WordCraft.Constants.Enums;
 using WordCraft.Exceptions.Exceptions;
 
 namespace WordCraft.Extensions;
@@ -14,6 +15,11 @@ public class ControllerBaseExtended : ControllerBase
     protected Guid? GetCurrentUserGuidOrDefault()
     {
         return this.GetUserGuidOrDefaultFromHttpContext();
+    }
+
+    protected List<Roles>? GetCurrentUserRoles()
+    {
+        return this.GetUserRolesFromHttpContext();
     }
 }
 
@@ -55,5 +61,24 @@ public static class ControllerUtil
     {
         var email = controllerBase.User.Claims.Where(c => c.Type == ClaimTypes.Email).Select(c => c.Value).SingleOrDefault();
         return email ?? null;
+    }
+
+    public static List<Roles>? GetUserRolesFromHttpContext(this ControllerBase controllerBase)
+    {
+        var rawRoles = controllerBase.User.Claims.Where(c => c.Type == ClaimTypes.Role).Select(c => c.Value).ToList();
+        if (rawRoles.Count == 0)
+        {
+            return null;
+        }
+
+        var parsedRoleList = new List<Roles>();
+        foreach (var rawRole in rawRoles)
+        {
+            if (Enum.TryParse(rawRole, out Roles parsedRole))
+            {
+                parsedRoleList.Add(parsedRole);
+            }
+        }
+        return parsedRoleList;
     }
 }

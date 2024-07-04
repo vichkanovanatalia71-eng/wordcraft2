@@ -31,6 +31,21 @@ public class UserRepository : IUserRepository
             .ThenInclude(ur => ur.Roles)
             .Include(r => r.UserWorkSchedule);
     }
+    
+    public IQueryable<User> GetAvailableTranslatorsAsync(DateTime orderDate, DateTime endTime, int orderTime, int roleId)
+    {
+        return _context.Users
+            .Where(u => u.UserRoles.Any(ur => ur.RoleId == roleId) &&
+                        !_context.Orders.Any(o => o.TranslatorId == u.Id &&
+                                                  ((o.OrderDate >= orderDate && o.OrderDate < endTime) ||
+                                                   (orderDate >= o.OrderDate && orderDate < o.OrderDate.AddMinutes(orderTime)))));
+    }
+    
+    public IQueryable<User> GetAllUsersByRoleAsync(int roleId)
+    {
+        return _context.Users
+            .Where(u => u.UserRoles.Any(ur => ur.RoleId == roleId));
+    }
 
     public async Task<User?> GetUserByIdAsync(int id)
     {
