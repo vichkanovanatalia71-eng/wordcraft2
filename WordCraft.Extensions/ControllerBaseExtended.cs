@@ -1,12 +1,10 @@
 ﻿using System.Security.Claims;
-using System.Security.Claims;
 using Microsoft.AspNetCore.Mvc;
 using WordCraft.Exceptions.Exceptions;
 
 namespace WordCraft.Extensions;
 
 [ApiController]
-[Route("[controller]/[action]")]
 public class ControllerBaseExtended : ControllerBase
 {
     protected Guid GetCurrentUserGuid()

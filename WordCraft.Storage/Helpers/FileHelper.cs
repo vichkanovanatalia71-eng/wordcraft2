@@ -36,6 +36,7 @@ public static class FileHelper
         return fileType switch
         {
             FileTypes.Avatar => size <= MaxImageSize,
+            FileTypes.AdminAvatar => size <= MaxImageSize,
             _ => false
         };
     }
@@ -53,6 +54,7 @@ public static class FileHelper
         return fileType switch
         {
             FileTypes.Avatar => ValidImageContentTypes.Contains(contentType),
+            FileTypes.AdminAvatar => ValidImageContentTypes.Contains(contentType),
             _ => false
         };
     }
@@ -62,6 +64,11 @@ public static class FileHelper
     /// </summary>
     public static string GenerateFileKey(Guid userId, string contentType, FileTypes? fileType)
     {
-        return $"{userId.ToString()}/{fileType.ToString()}{ContentTypeToExtensionMap[contentType]}";
+        var tempKey = "";
+        if (fileType == FileTypes.AdminAvatar)
+        {
+            tempKey = Guid.NewGuid() + "/";
+        }
+        return $"{userId.ToString()}/{tempKey}{fileType.ToString()}{ContentTypeToExtensionMap[contentType]}";
     }
 }

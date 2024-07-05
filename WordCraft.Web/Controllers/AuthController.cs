@@ -104,7 +104,7 @@ public class AuthController : ControllerBaseExtended
     /// <response code="200">Returns the new access and refresh token.</response>
     /// <response code="400">Returns an `ErrorHandlerResponse` if the refresh token is invalid or there's an error processing the request.</response>
     [HttpPost]
-    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(RefreshTokenModel), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ErrorHandlerResponse) ,StatusCodes.Status400BadRequest)]
     public async Task<IActionResult> Refresh(RefreshTokenModel model)
     {
@@ -130,7 +130,7 @@ public class AuthController : ControllerBaseExtended
     /// <summary>
     /// Initiates a password reset request for the provided email address.
     /// </summary>
-    /// <param name="email">The user's email address.</param>
+    /// <param name="request">The user's email address.</param>
     /// <returns>An IActionResult object with a 200 OK status code if successful, 
     /// or a 400 Bad Request status code with an ErrorHandlerResponse object containing 
     /// error details if the request fails.</returns>
@@ -192,7 +192,7 @@ public class AuthController : ControllerBaseExtended
     public async Task<IActionResult> LogOut()
     {
         var email = this.GetUserEmailOrDefaultFromHttpContext();
-        await _authService.RevokeRefreshTokenAsync(email);
+        await _authService.RevokeRefreshTokenAsync(email ?? string.Empty);
         return Ok();
     }
 }

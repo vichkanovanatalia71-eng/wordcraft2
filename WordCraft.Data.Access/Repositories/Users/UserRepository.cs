@@ -2,7 +2,7 @@
 using WordCraft.Data.DbContexts;
 using WordCraft.Data.Models.Users;
 
-namespace WordCraft.Data.Access.Repositories;
+namespace WordCraft.Data.Access.Repositories.Users;
 
 public class UserRepository : IUserRepository
 {
@@ -23,6 +23,14 @@ public class UserRepository : IUserRepository
             .Include(u => u.UserRoles)
             .ThenInclude(ur => ur.Roles);
     }
+    
+    public IQueryable<User> GetAllUsersWithAllDataAsync()
+    {
+        return _context.Users
+            .Include(u => u.UserRoles)
+            .ThenInclude(ur => ur.Roles)
+            .Include(r => r.UserWorkSchedule);
+    }
 
     public async Task<User?> GetUserByIdAsync(int id)
     {
@@ -37,6 +45,15 @@ public class UserRepository : IUserRepository
         return await _context.Users.FirstOrDefaultAsync(u => u.Id == id);
     }
     
+    public async Task<User?> GetUserWithAllDataByGuidAsync(Guid id)
+    {
+        return await _context.Users
+            .Include(u => u.UserRoles)
+            .ThenInclude(ur => ur.Roles)
+            .Include(r => r.UserWorkSchedule)
+            .FirstOrDefaultAsync(u => u.Id == id);
+    }
+    
     public async Task<User?> GetUserByEmailAsync(string email)
     {
         return await _context.Users.FirstOrDefaultAsync(u => u.Email == email);
@@ -45,6 +62,12 @@ public class UserRepository : IUserRepository
     public async Task AddUserAsync(User user)
     {
         await _context.AddAsync(user);
+        await _context.SaveChangesAsync();
+    }
+
+    public async Task AddUsersAsync(List<User> user)
+    {
+        await _context.AddRangeAsync(user);
         await _context.SaveChangesAsync();
     }
 

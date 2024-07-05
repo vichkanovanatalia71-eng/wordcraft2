@@ -1,70 +1,60 @@
 ﻿using System.Security.Claims;
-using System.Security.Cryptography;
-using System.Text;
+using AutoMapper;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
-using Microsoft.IdentityModel.Tokens;
 using WordCraft.Auth.Security;
 using WordCraft.Constants;
-using WordCraft.Data.Access.Repositories;
+using WordCraft.Constants.Enums;
+using WordCraft.Data.Access.Repositories.Users;
 using WordCraft.Data.Models.Users;
 using WordCraft.Exceptions.Exceptions;
 using WordCraft.Mailer.Services;
 using WordCraft.Models.Auth;
-using WordCraft.Models.Mailer;
+using WordCraft.Models.Users;
+using WordCraft.Models.Users.Dto;
 
 namespace WordCraft.Auth.Services;
-using System.IdentityModel.Tokens.Jwt;
 
-public class AuthService : IAuthService
+public partial class AuthService : IAuthService
 {
     private readonly IUserRepository _userRepository;
     private readonly IUserRoleRepository _userRoleRepository;
     private readonly AuthOptions _authOptions;
     private readonly IMailerService _mailerService;
+    private readonly IMapper _mapper;
     
-    public AuthService(IUserRepository userRepository, IUserRoleRepository userRoleRepository, IOptions<AuthOptions> authOptions, IMailerService mailerService)
+    public AuthService(IUserRepository userRepository, IUserRoleRepository userRoleRepository, IOptions<AuthOptions> authOptions, IMailerService mailerService, IMapper mapper)
     {
         _userRepository = userRepository;
         _userRoleRepository = userRoleRepository;
         _authOptions = authOptions.Value;
         _mailerService = mailerService;
+        _mapper = mapper;
     }
     
     public async Task<SignInResponse> SignIn(SignInRequest request)
     {
         var response = new SignInResponse();
         
-        var user = await _userRepository.GetAllUsersWithRolesAsync().Where(u => u.Email == request.Email).FirstOrDefaultAsync();
+        var user = await _userRepository.GetAllUsersWithRolesAsync().Where(u => u.Email == request.Email && u.Disabled == false).FirstOrDefaultAsync();
         if (user?.Password == null || !HashPasswordGenerator.VerifyHash(user.Password, request.Password))
         {
             throw new BadRequestException("Invalid email or password");
         }
-        
-        var refreshToken = GenerateRefreshTokenString();
-        user.RefreshToken = HashPasswordGenerator.GenerateHash(refreshToken);
-        user.RefreshTokenExpiredAt = DateTime.UtcNow.AddMonths(1);
+
+        if (user.RefreshToken == null)
+        {
+            var refreshToken = GenerateRefreshTokenString();
+            user.RefreshToken = refreshToken;
+        }
         await _userRepository.UpdateUserAsync(user);
-        
+
+        response.RefreshToken = user.RefreshToken;
         response.JwtToken = GenerateTokenStringByUser(user);
-        response.RefreshToken = refreshToken;
+        response.Roles = _mapper.Map<List<RoleDto>>(user.UserRoles.Select(s => s.Roles).ToList());
+        response.IsTranslator = user.UserRoles.Select(s => s.Roles).Any(r => r.Id == (int)Roles.Translator);
 
         return response;
-    }
-
-    public async Task RequestResetPasswordAsync(string email)
-    {
-        var user = await _userRepository.GetUserByEmailAsync(email);
-        if (user != null)
-        {
-            var otpCode = new Random().Next(10000, 99999).ToString();
-            user.Otp = otpCode;
-            user.OtpExpiredAt = DateTime.UtcNow.AddHours(1);
-            
-            await SendOtpToEmailAsync(user.Email, user.Otp);
-
-            await _userRepository.UpdateUserAsync(user);
-        }
     }
     
     public async Task<User> SignUpUserAsync(SignUpUserRequest signUpUserRequest)
@@ -75,7 +65,7 @@ public class AuthService : IAuthService
             throw new BadRequestException("User already exists");
         }
 
-        var otpCode = new Random().Next(10000, 99999).ToString();
+        var otpCode = await GetOtpCodeAsync();
         
         var refreshToken = GenerateRefreshTokenString();
         
@@ -87,14 +77,27 @@ public class AuthService : IAuthService
             Phone = signUpUserRequest.Phone,
             Otp = otpCode,
             OtpExpiredAt = DateTime.UtcNow.AddHours(1),
-            RefreshToken = HashPasswordGenerator.GenerateHash(refreshToken),
-            RefreshTokenExpiredAt = DateTime.UtcNow.AddMonths(1)
+            RefreshToken = HashPasswordGenerator.GenerateHash(refreshToken)
         };
         
         await CreateUserAsync(newUser);
         // send otp email
-        await SendOtpToEmailAsync(newUser.Email, newUser.Otp);
+        Task.Run(() => SendOtpToEmailAsync(newUser.Email, newUser.Otp));
         return newUser;
+    }
+
+    public async Task RequestResetPasswordAsync(string email)
+    {
+        var user = await _userRepository.GetUserByEmailAsync(email);
+        if (user != null)
+        {
+            user.Otp = await GetOtpCodeAsync();
+            user.OtpExpiredAt = DateTime.UtcNow.AddHours(1);
+            
+            Task.Run(() => SendOtpToEmailAsync(user.Email, user.Otp));
+
+            await _userRepository.UpdateUserAsync(user);
+        }
     }
     
     public async Task ChangePasswordAsync(ResetPasswordRequest request)
@@ -136,12 +139,87 @@ public class AuthService : IAuthService
         await _userRepository.UpdateUserAsync(user);
     }
 
+    public async Task<UserDto> UpdateUserDataAsync(Guid userId, UpdateUserDataRequest request)
+    {
+        var user = await _userRepository.GetUserByGuidAsync(userId);
+        if (user == null)
+        {
+            throw new BadRequestException("Wrong user");
+        }
+
+        user.UserName = request.UserName;
+        user.Phone = request.Phone;
+        await _userRepository.UpdateUserAsync(user);
+        var userDto = _mapper.Map<UserDto>(user);
+        return userDto;
+    }
+
+    public async Task RequestEmailChangeAsync(Guid userId, string email)
+    {
+        var newUser = await _userRepository.GetUserByEmailAsync(email);
+        var user = await _userRepository.GetUserByGuidAsync(userId);
+        if (user != null && newUser == null)
+        {
+            user.Otp = await GetOtpCodeAsync();
+            user.OtpExpiredAt = DateTime.UtcNow.AddHours(1);
+            
+            Task.Run(() => SendOtpToEmailAsync(email, user.Otp));
+
+            await _userRepository.UpdateUserAsync(user);
+        }
+    }
+
+    public async Task ResendRequestEmailChangeAsync(Guid userId, string email)
+    {
+        var user = await _userRepository.GetUserByGuidAsync(userId);
+        if (user == null)
+        {
+            throw new BadRequestException("Wrong user");
+        }
+
+        await ResendOtpAsync(user, email);
+    }
+
+    public async Task UpdateEmailAsync(Guid userId, ConfirmEmailRequest confirmEmailRequest)
+    {
+        var newUser = await _userRepository.GetUserByEmailAsync(confirmEmailRequest.Email);
+        var user = await _userRepository.GetUserByGuidAsync(userId);
+        
+        if (user != null && newUser == null && user.Otp == confirmEmailRequest.Otp && user.OtpExpiredAt > DateTime.UtcNow)
+        {
+            user.Email = confirmEmailRequest.Email;
+            user.EmailConfirmed = true;
+
+            await _userRepository.UpdateUserAsync(user);
+        }
+        else
+        {
+            throw new BadRequestException("Wrong user email or OTP");
+        }
+    }
+
+    public async Task UpdatePasswordAsync(Guid userId, UpdatePasswordRequest passwordRequest)
+    {
+        var user = await _userRepository.GetUserByGuidAsync(userId);
+        if (user == null)
+        {
+            throw new BadRequestException("Wrong user");
+        }
+        if (!HashPasswordGenerator.VerifyHash(user.Password, passwordRequest.OldPassword))
+        {
+            throw new BadRequestException("Invalid password");
+        }
+
+        user.Password = HashPasswordGenerator.GenerateHash(passwordRequest.NewPassword);
+        await _userRepository.UpdateUserAsync(user);
+    }
+
     public async Task RevokeRefreshTokenAsync(string email)
     {
         var user = await _userRepository.GetUserByEmailAsync(email);
         if (user != null)
         {
-            user.RefreshTokenExpiredAt = DateTime.UtcNow.AddHours(-1);
+            user.RefreshToken = null;
             await _userRepository.UpdateUserAsync(user);
         }
     }
@@ -171,124 +249,34 @@ public class AuthService : IAuthService
 
         await ResendOtpAsync(user);
     }
-
-    private async Task ResendOtpAsync(User user)
-    {
-        var otpCode = new Random().Next(10000, 99999).ToString();
-        user.Otp = otpCode;
-        user.OtpExpiredAt = DateTime.UtcNow.AddHours(1);
-        await SendOtpToEmailAsync(user.Email, user.Otp);
-
-        await _userRepository.UpdateUserAsync(user);
-    }
     
-    private string GenerateRefreshTokenString()
-    {
-        var randomNumber = new byte[64];
-
-        using (var numberGenerator = RandomNumberGenerator.Create())
-        {
-            numberGenerator.GetBytes(randomNumber);
-        }
-
-        return Convert.ToBase64String(randomNumber);
-    }
-
-    public async Task<SignInResponse> RefreshToken(RefreshTokenModel model)
+    public async Task<RefreshTokenModel> RefreshToken(RefreshTokenModel model)
     {
         var principal = GetTokenPrincipal(model.JwtToken);
 
-        var email = principal.Claims.Where(s => s.Type == ClaimTypes.Email).Select(s => s.Value).FirstOrDefault();
+        var email = principal?.Claims.Where(s => s.Type == ClaimTypes.Email).Select(s => s.Value).FirstOrDefault();
         
-        var user = await _userRepository.GetAllUsersWithRolesAsync().Where(u => u.Email == email).FirstOrDefaultAsync();
+        var user = await _userRepository.GetAllUsersWithRolesAsync().Where(u => u.Email == email && u.Disabled == false).FirstOrDefaultAsync();
         if (user == null)
         {
             throw new BadRequestException("Wrong token");
         }
         
-        if (!HashPasswordGenerator.VerifyHash(user.RefreshToken, model.RefreshToken) || !(user.RefreshTokenExpiredAt > DateTime.UtcNow))
+        if (user.RefreshToken != null && user.RefreshToken != model.RefreshToken)
         {
             throw new BadRequestException("Wrong refresh token or refresh token expired");
         }
 
-        var response = new SignInResponse()
+        var response = new RefreshTokenModel()
         {
             JwtToken = GenerateTokenStringByUser(user),
-            RefreshToken = GenerateRefreshTokenString()
+            RefreshToken = user.RefreshToken
         };
 
-        user.RefreshToken = HashPasswordGenerator.GenerateHash(response.RefreshToken);
-        user.RefreshTokenExpiredAt = DateTime.UtcNow.AddMonths(1);
+        user.RefreshToken = response.RefreshToken;
         await _userRepository.UpdateUserAsync(user);
 
         return response;
     }
     
-    private ClaimsPrincipal? GetTokenPrincipal(string token)
-    {
-        var securityKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_authOptions.TokenSecret));
-
-        var validation = new TokenValidationParameters
-        {
-            IssuerSigningKey = securityKey,
-            ValidateLifetime = false,
-            ValidateActor = false,
-            ValidateIssuer = false,
-            ValidateAudience = false,
-        };
-        return new JwtSecurityTokenHandler().ValidateToken(token, validation, out _);
-    }
-    
-    private string GenerateTokenStringByUser(User user)
-    {
-        var userClaims = new List<Claim>
-        {
-            new (ClaimTypes.Email, user.Email),
-            new (ClaimTypes.Sid, user.Id.ToString())
-        };
-        
-        userClaims.AddRange(user.UserRoles.Select(ur => ur.Roles)
-            .Select(role => new Claim(ClaimTypes.Role, role.Name)));
-        
-        /*userClaims.AddRange(user.UserPermissions.Select(ur => ur.Permissions)
-            .Select(permission => new Claim("/permission", permission.Name)));*/
-
-        var staticKey = _authOptions.TokenSecret;
-        var securityKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(staticKey));
-        var signingCred = new SigningCredentials(securityKey, SecurityAlgorithms.HmacSha256Signature);
-
-        var securityToken = new JwtSecurityToken(
-            claims: userClaims,
-            expires: DateTime.UtcNow.AddDays(1),
-            signingCredentials: signingCred
-        );
-
-        string tokenString = new JwtSecurityTokenHandler().WriteToken(securityToken);
-        return tokenString;
-    }
-    
-    private async Task CreateUserAsync(User user)
-    {
-        await _userRepository.AddUserAsync(user);
-
-        var userRole = new UserRole
-        {
-            UserId = user.Id,
-            RoleId = DefaultUserRole.RoleId
-        };
-
-        await _userRoleRepository.AssignRoleToUserAsync(userRole);
-    }
-
-    private async Task SendOtpToEmailAsync(string email, string code)
-    {
-        var res = await _mailerService.SendEmailAsync(new SendEmailModel()
-        {
-            MailTo = email,
-            Subject = "Your one time password",
-            Body = $"<h2>{code}</h2>"
-        });
-        
-        Console.WriteLine(res);
-    }
 }

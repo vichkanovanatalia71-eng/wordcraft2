@@ -7,13 +7,28 @@
     </PropertyGroup>
 
 
+    <PropertyGroup Condition=" '$(Configuration)' == 'Debug' ">
+      <NoWarn>1701;1702;1591;8618</NoWarn>
+    </PropertyGroup>
+
+    <PropertyGroup Condition=" '$(Configuration)' == 'Release' ">
+      <NoWarn>1701;1702;1591;8618</NoWarn>
+    </PropertyGroup>
+
     <ItemGroup>
+      <ProjectReference Include="..\WordCraft.Auth\WordCraft.Auth.csproj" />
       <ProjectReference Include="..\WordCraft.Constants\WordCraft.Constants.csproj" />
       <ProjectReference Include="..\WordCraft.Data.Access\WordCraft.Data.Access.csproj" />
       <ProjectReference Include="..\WordCraft.Data.Models\WordCraft.Data.Models.csproj" />
       <ProjectReference Include="..\WordCraft.Exceptions\WordCraft.Exceptions.csproj" />
+      <ProjectReference Include="..\WordCraft.Extensions\WordCraft.Extensions.csproj" />
+      <ProjectReference Include="..\WordCraft.Mailer\WordCraft.Mailer.csproj" />
       <ProjectReference Include="..\WordCraft.Models\WordCraft.Models.csproj" />
       <ProjectReference Include="..\WordCraft.Storage\WordCraft.Storage.csproj" />
+    </ItemGroup>
+
+    <ItemGroup>
+      <PackageReference Include="AutoMapper" Version="12.0.1" />
     </ItemGroup>
 
 </Project>

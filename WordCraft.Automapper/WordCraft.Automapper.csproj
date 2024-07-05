@@ -1,0 +1,29 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <TargetFramework>net8.0</TargetFramework>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <Nullable>enable</Nullable>
+    </PropertyGroup>
+
+    <PropertyGroup Condition=" '$(Configuration)' == 'Debug' ">
+      <NoWarn>1701;1702;1591;8618</NoWarn>
+    </PropertyGroup>
+
+    <PropertyGroup Condition=" '$(Configuration)' == 'Release' ">
+      <NoWarn>1701;1702;1591;8618</NoWarn>
+    </PropertyGroup>
+
+
+    <ItemGroup>
+      <PackageReference Include="AutoMapper" Version="12.0.1" />
+    </ItemGroup>
+
+
+    <ItemGroup>
+      <ProjectReference Include="..\WordCraft.Data.Models\WordCraft.Data.Models.csproj" />
+      <ProjectReference Include="..\WordCraft.Extensions\WordCraft.Extensions.csproj" />
+      <ProjectReference Include="..\WordCraft.Models\WordCraft.Models.csproj" />
+    </ItemGroup>
+
+</Project>

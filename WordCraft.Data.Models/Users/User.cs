@@ -1,10 +1,21 @@
 ﻿using System.ComponentModel.DataAnnotations.Schema;
 using WordCraft.Data.Models.Files;
+using WordCraft.Data.Models.WorkSchedule;
 
 namespace WordCraft.Data.Models.Users;
 
 public class User
 {
+    public User GetUpdatedUser(User updatedUser)
+    {
+        AvatarUrl = updatedUser.AvatarUrl;
+        Phone = updatedUser.Phone;
+        Email = updatedUser.Email;
+        UserName = updatedUser.UserName;
+
+        return this;
+    }
+    
     public Guid Id { get; set; }
     public int UserId { get; set; }
     public string UserName { get; set; }
@@ -15,15 +26,16 @@ public class User
     public bool Disabled { get; set; }
     public DateTime? DisabledAt { get; set; }
     public string Comment { get; set; }
-    public string AvatarUrl { get; set; }
+    public string? AvatarUrl { get; set; }
     public string Phone { get; set; }
-    public string RefreshToken { get; set; }
+    public string? RefreshToken { get; set; }
     public string Otp { get; set; }
     public DateTime? OtpExpiredAt { get; set; }
-    public DateTime? RefreshTokenExpiredAt { get; set; }
     
     [NotMapped]
     public virtual ICollection<UserRole> UserRoles { get; set; }
     [NotMapped]
     public virtual ICollection<UserFile> UserFiles { get; set; }
+    [NotMapped]
+    public virtual ICollection<UserWorkSchedule> UserWorkSchedule { get; set; }
 }

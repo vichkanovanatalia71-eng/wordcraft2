@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Reflection;
 using System.Text;
 using Amazon.S3;
@@ -6,6 +7,7 @@ using Microsoft.Extensions.PlatformAbstractions;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.Net.Http.Headers;
 using Microsoft.OpenApi.Models;
+using WordCraft.Automapper.Profiles;
 using WordCraft.Constants;
 using WordCraft.Constants.Enums;
 using WordCraft.Extensions;
@@ -64,6 +66,7 @@ public static class ServiceExtensions
             options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
         }).AddJwtBearer(options =>
         {
+            Debug.Assert(secret != null, nameof(secret) + " != null");
             options.TokenValidationParameters = new TokenValidationParameters()
             {
                 ValidateActor = false,
@@ -99,7 +102,6 @@ public static class ServiceExtensions
                     {
                         if (environment is EnvironmentNames.Dev)
                         {
-                            if (origin.Contains("wordcraft.com")) return true;
                             if (origin.Contains("web-dev.word-craft.surdo.org.ua")) return true;
                             if (origin.Contains("web-staging.word-craft.surdo.org.ua")) return true;
                         }
@@ -122,6 +124,11 @@ public static class ServiceExtensions
         service.Configure<AuthOptions>(authSettingsSection);
     }
     
+    public static void ConfigureAutomapper(this IServiceCollection service)
+    {
+        service.AddAutoMapper(typeof(UserProfile));
+    }
+    
     public static void ConfigureStorage(this IServiceCollection service, IConfiguration configuration)
     {
         var optionsSection = configuration.GetSection(BucketOptions.SectionName);
@@ -129,10 +136,10 @@ public static class ServiceExtensions
         
         var options = optionsSection.Get<BucketOptions>();
         
-        service.AddTransient(_ => new AmazonS3Client(options.AccessKey, options.SecretKey,
+        service.AddTransient(_ => new AmazonS3Client(options?.AccessKey, options?.SecretKey,
                 new AmazonS3Config
                 {
-                    ServiceURL = options.S3ServerUrl,
+                    ServiceURL = options?.S3ServerUrl,
                     ForcePathStyle = true
                 }
             )
@@ -141,7 +148,7 @@ public static class ServiceExtensions
     
     private static bool ValidateHost(string origin, string baseDomain)
     {
-        return Uri.TryCreate(origin, UriKind.Absolute, out Uri uri) &&
+        return Uri.TryCreate(origin, UriKind.Absolute, out var uri) &&
                (uri.Host.ToLower() == baseDomain ||
                 uri.Host.ToLower() == ApiSettings.ApiSwaggerSeparatorValue + baseDomain);
     }

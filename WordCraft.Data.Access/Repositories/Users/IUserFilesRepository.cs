@@ -1,6 +1,6 @@
 ﻿using WordCraft.Data.Models.Files;
 
-namespace WordCraft.Data.Access.Repositories;
+namespace WordCraft.Data.Access.Repositories.Users;
 
 public interface IUserFilesRepository
 {
