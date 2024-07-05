@@ -1,5 +1,6 @@
 ﻿using System.ComponentModel.DataAnnotations.Schema;
 using WordCraft.Data.Models.Files;
+using WordCraft.Data.Models.Orders;
 using WordCraft.Data.Models.WorkSchedule;
 
 namespace WordCraft.Data.Models.Users;
@@ -38,4 +39,8 @@ public class User
     public virtual ICollection<UserFile> UserFiles { get; set; }
     [NotMapped]
     public virtual ICollection<UserWorkSchedule> UserWorkSchedule { get; set; }
+    [NotMapped]
+    public virtual ICollection<Order> UserOrders { get; set; }
+    [NotMapped]
+    public virtual ICollection<Order> TranslatorOrders { get; set; }
 }

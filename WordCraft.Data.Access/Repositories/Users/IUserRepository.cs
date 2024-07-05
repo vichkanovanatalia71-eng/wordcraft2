@@ -16,6 +16,9 @@ public interface IUserRepository
     /// <returns>The task result contains an IQueryable object of users with roles.</returns>
     IQueryable<User> GetAllUsersWithAllDataAsync();
 
+    IQueryable<User> GetAvailableTranslatorsAsync(DateTime orderDate, DateTime endTime, int orderTime, int roleId);
+    IQueryable<User> GetAllUsersByRoleAsync(int roleId);
+
     Task<User?> GetUserWithAllDataByGuidAsync(Guid id);
     
     /// <summary>

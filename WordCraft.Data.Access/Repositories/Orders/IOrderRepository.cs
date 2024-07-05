@@ -1,0 +1,12 @@
+﻿using WordCraft.Data.Models.Orders;
+
+namespace WordCraft.Data.Access.Repositories.Orders;
+
+public interface IOrderRepository
+{
+    IQueryable<Order> GetAllOrders();
+    IQueryable<Order> GetAllTranslatorOrders(Guid translatorId);
+    IQueryable<Order> GetAllUserOrders(Guid userId);
+    Task AddOrderAsync(Order order);
+    Task UpdateOrderAsync(Order order);
+}
