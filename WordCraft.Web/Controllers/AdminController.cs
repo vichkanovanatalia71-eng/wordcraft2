@@ -46,6 +46,25 @@ public class AdminController : ControllerBaseExtended
     }
 
     /// <summary>
+    /// Gets a paginated list of clients based on search criteria.
+    /// </summary>
+    /// <param name="request">The search criteria for filtering clients.</param>
+    /// <returns>A paginated list of client data.</returns>
+    /// <response code="200">OK - The list of clients was retrieved successfully.</response>
+    /// <remarks>
+    /// Requires SuperAdmin or Admin role. Possible order directions: `DESC`, `ASC`
+    /// </remarks>
+    [HttpPost]
+    [Route("[Action]")]
+    [Authorize(Roles = nameof(Roles.SuperAdmin) + "," + nameof(Roles.Admin))]
+    [ProducesResponseType(typeof(PaginatedList<ClientDto>), StatusCodes.Status200OK)]
+    public async Task<IActionResult> GetClientsList([FromBody] PaginatedListSearchRequest request)
+    {
+        var clientsList = await _userService.GetClientListAsync(request);
+        return Ok(clientsList);
+    }
+
+    /// <summary>
     /// 
     /// </summary>
     /// <remarks>
