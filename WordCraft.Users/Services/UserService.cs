@@ -180,7 +180,14 @@ public class UserService : IUserService
     
     public async Task<PaginatedList<TranslatorDto>> GetTranslatorsListAsync(PaginatedListSearchRequest request)
     {
-        return await GetUserListByRoleAsync(request, Roles.Translator);
+        var users = await GetUserListByRoleAsync(request, Roles.Translator);
+        return await GetTranslatorListAsync(users, request);
+    }
+    
+    public async Task<PaginatedList<ClientDto>> GetClientListAsync(PaginatedListSearchRequest request)
+    {
+        var users =  await GetUserListByRoleAsync(request, Roles.User);
+        return await GetClientListAsync(users, request);
     }
 
     public async Task Insert1000TranslatorsAsync()
@@ -283,7 +290,7 @@ public class UserService : IUserService
         return $"+380{areaCode}{centralOfficeCode}{lineNumber}";
     }
 
-    private async Task<PaginatedList<TranslatorDto>> GetUserListByRoleAsync(PaginatedListSearchRequest request, Roles role)
+    private async Task<IQueryable<User>> GetUserListByRoleAsync(PaginatedListSearchRequest request, Roles role)
     {
         request.SearchString ??= "";
         var users = _userRepository.GetAllUsersWithAllDataAsync()
@@ -299,9 +306,12 @@ public class UserService : IUserService
         {
             users = users.OrderBy(u => u.UserName);
         }
-        
-       
 
+        return users;
+    }
+
+    private async Task<PaginatedList<TranslatorDto>> GetTranslatorListAsync(IQueryable<User> users, PaginatedListSearchRequest request)
+    {
         var userList = await users.ToPaginatedListAsync(request.PageIndex, request.PageSize);
         
         var translatorListDto = _mapper.Map<PaginatedList<TranslatorDto>>(userList);
@@ -312,6 +322,24 @@ public class UserService : IUserService
         }
         
         return translatorListDto;
+    }
+
+    private async Task<PaginatedList<ClientDto>> GetClientListAsync(IQueryable<User> users, PaginatedListSearchRequest request)
+    {
+        var userList = await users.ToPaginatedListAsync(request.PageIndex, request.PageSize);
+        
+        var clientListDto = _mapper.Map<PaginatedList<ClientDto>>(userList);
+        var plans = new List<string>
+        {
+            "Базовий", "Розширений", "Підписка", "Переклад заходу", "Консультація"
+        }; 
+        foreach (var client in clientListDto.Items)
+        {
+            var random = new Random();
+            client.Plan = plans[random.Next(plans.Count)];
+        }
+        
+        return clientListDto;
     }
     
     private WeeklyWorkScheduleDto GetWeeklyWorkSchedule(List<UserWorkScheduleDto> schedules)

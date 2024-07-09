@@ -10,6 +10,7 @@ public interface IUserService
     Task UpdateUserAvatarAsync(string url, Guid userGuid);
     Task<TranslatorDto> GetTranslatorByGuidAsync(Guid id);
     Task<PaginatedList<TranslatorDto>> GetTranslatorsListAsync(PaginatedListSearchRequest request);
+    Task<PaginatedList<ClientDto>> GetClientListAsync(PaginatedListSearchRequest request);
     Task Insert1000TranslatorsAsync();
     Task<UserDto> GetUserByGuidAsync(Guid id);
     Task<TranslatorDto> AddTranslatorAsync(AddTranslatorRequest request);
