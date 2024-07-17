@@ -11,4 +11,5 @@ public interface IOrderService
         GetOrderListRequest request);
 
     Task<OrderDto> AddOrderAsync(Guid userId, List<Roles>? rolesList, AddOrderRequest request);
+    Task<bool> ArchiveOrderAsync(Guid userId, int orderId);
 }

@@ -16,6 +16,11 @@ public class OrderRepository : IOrderRepository
     {
         return _context.Orders;
     }
+
+    public IQueryable<Order> GetOrderById(int orderId)
+    {
+        return _context.Orders.Where(o => o.Id == orderId);
+    }
     
     public IQueryable<Order> GetAllTranslatorOrders(Guid translatorId)
     {

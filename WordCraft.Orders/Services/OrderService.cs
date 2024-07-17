@@ -83,4 +83,29 @@ public class OrderService : IOrderService
         await _orderRepository.AddOrderAsync(newOrder);
         return _mapper.Map<OrderDto>(newOrder);
     }
+
+    public async Task<bool> ArchiveOrderAsync(Guid userId, int orderId)
+    {
+        var user = await _userRepository.GetUserByGuidAsync(userId);
+        if (user == null)
+        {
+            throw new BadRequestException("Wrong user");
+        }
+
+        var order = await _orderRepository.GetOrderById(orderId).FirstOrDefaultAsync();
+        if (order == null)
+        {
+            throw new BadRequestException("Wrong order");
+        }
+
+        if (order.TranslatorId != userId || order.UserId != userId)
+        {
+            throw new BadRequestException("Wrong order");
+        }
+
+        order.IsArchived = true;
+
+        await _orderRepository.UpdateOrderAsync(order);
+        return true;
+    }
 }
