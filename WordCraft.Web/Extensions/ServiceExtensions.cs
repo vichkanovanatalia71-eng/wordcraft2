@@ -127,6 +127,8 @@ public static class ServiceExtensions
     public static void ConfigureAutomapper(this IServiceCollection service)
     {
         service.AddAutoMapper(typeof(UserProfile));
+        service.AddAutoMapper(typeof(PaginatedListProfile));
+        service.AddAutoMapper(typeof(OrderProfile));
     }
     
     public static void ConfigureStorage(this IServiceCollection service, IConfiguration configuration)

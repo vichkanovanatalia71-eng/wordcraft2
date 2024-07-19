@@ -1,0 +1,111 @@
+﻿using AutoMapper;
+using Microsoft.EntityFrameworkCore;
+using WordCraft.Constants.Enums;
+using WordCraft.Data.Access.Repositories.Orders;
+using WordCraft.Data.Access.Repositories.Users;
+using WordCraft.Data.Models.Orders;
+using WordCraft.Exceptions.Exceptions;
+using WordCraft.Extensions.Pagination;
+using WordCraft.Models.Orders;
+using WordCraft.Models.Orders.Dto;
+
+namespace WordCraft.Orders.Services;
+
+public class OrderService : IOrderService
+{
+    private readonly IOrderRepository _orderRepository;
+    private readonly IUserRepository _userRepository;
+    private readonly IMapper _mapper;
+    
+    public OrderService(IOrderRepository orderRepository, IUserRepository userRepository, IMapper mapper)
+    {
+        _orderRepository = orderRepository;
+        _userRepository = userRepository;
+        _mapper = mapper;
+    }
+
+    public async Task<PaginatedList<OrderDto>> GetOrderListByUserIdAndRolesAsync(Guid userId, List<Roles>? rolesList, GetOrderListRequest request)
+    {
+        var orders = rolesList!.Contains(Roles.Translator)
+            ? _orderRepository.GetAllTranslatorOrders(userId).Where(s => s.IsArchived == request.IsArchived)
+            : _orderRepository.GetAllUserOrders(userId).Where(s => s.IsArchived == request.IsArchived);
+        
+        var paginatedOrderList = await orders.ToPaginatedListAsync(request.PageIndex, request.PageSize);
+        
+        var orderListDto = _mapper.Map<PaginatedList<OrderDto>>(paginatedOrderList);
+        return orderListDto;
+    }
+
+    public async Task<OrderDto> AddOrderAsync(Guid userId, List<Roles>? rolesList, AddOrderRequest request)
+    {
+        if (rolesList!.Contains(Roles.Translator))
+        {
+            throw new BadRequestException("Translator can't create orders");
+        }
+        var user = await _userRepository.GetUserByGuidAsync(userId);
+        if (user == null)
+        {
+            throw new BadRequestException("Wrong user");
+        }
+        
+        
+        const int orderDurationInMinutes = 15;
+        var endTime = request.OrderDate.AddMinutes(15);
+        var availableUsers = await _userRepository.GetAvailableTranslatorsAsync(request.OrderDate, endTime, orderDurationInMinutes, (int)Roles.Translator)
+            .Select(s => s.Id)
+            .ToListAsync();
+        
+        if (availableUsers.Count == 0)
+        {
+            availableUsers = await _userRepository.GetAllUsersByRoleAsync((int)Roles.Translator)
+                .Select(s => s.Id)
+                .ToListAsync();
+        }
+
+        if (availableUsers.Count == 0)
+        {
+            throw new BadRequestException("There are no translators yet");
+        }
+
+        var random = new Random();
+        var randomTranslatorId = availableUsers[random.Next(availableUsers.Count)];
+        
+        
+        var newOrder = new Order()
+        {
+            Comment = request.Comment,
+            UserId = userId,
+            TranslatorId = randomTranslatorId,
+            OrderDate = request.OrderDate,
+            IsArchived = false
+        };
+
+        await _orderRepository.AddOrderAsync(newOrder);
+        return _mapper.Map<OrderDto>(newOrder);
+    }
+
+    public async Task<bool> ArchiveOrderAsync(Guid userId, int orderId)
+    {
+        var user = await _userRepository.GetUserByGuidAsync(userId);
+        if (user == null)
+        {
+            throw new BadRequestException("Wrong user");
+        }
+
+        var order = await _orderRepository.GetOrderById(orderId).FirstOrDefaultAsync();
+        if (order == null)
+        {
+            throw new BadRequestException("Wrong order");
+        }
+
+        if (order.TranslatorId != userId || order.UserId != userId)
+        {
+            throw new BadRequestException("Wrong order");
+        }
+
+        order.IsArchived = true;
+
+        await _orderRepository.UpdateOrderAsync(order);
+        return true;
+    }
+}
