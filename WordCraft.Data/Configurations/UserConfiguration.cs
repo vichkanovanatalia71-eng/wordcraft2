@@ -1,5 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using WordCraft.Data.Models.Companies;
 using WordCraft.Data.Models.Users;
 
 namespace WordCraft.Data.Configurations;
@@ -80,5 +81,13 @@ public class UserConfiguration : IEntityTypeConfiguration<User>
             .WithOne(u => u.User)
             .HasForeignKey(u => u.UserId)
             .HasPrincipalKey(r => r.UserId);
+        
+        builder.HasOne(u => u.Company)
+            .WithOne(c => c.Owner)
+            .HasForeignKey<Company>(c => c.OwnerId);
+
+        builder.HasMany(u => u.CompanyUsers)
+            .WithOne(cu => cu.User)
+            .HasForeignKey(cu => cu.UserId);
     }
 }

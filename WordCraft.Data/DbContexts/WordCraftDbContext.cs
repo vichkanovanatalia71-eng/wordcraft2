@@ -1,5 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using WordCraft.Data.DataSeeds;
+using WordCraft.Data.Models.Companies;
 using WordCraft.Data.Models.Files;
 using WordCraft.Data.Models.Orders;
 using WordCraft.Data.Models.Users;
@@ -15,6 +16,9 @@ public class WordCraftDbContext : DbContext
     public DbSet<UserFile> UserFiles { get; set; }
     public DbSet<UserWorkSchedule> UserWorkSchedules { get; set; }
     public DbSet<Order> Orders { get; set; }
+    public DbSet<CompanyUser> CompanyUsers { get; set; }
+    public DbSet<Company> Companies { get; set; }
+    public DbSet<CompanyWorkTime> CompanyWorkTimes { get; set; }
     
     public WordCraftDbContext(DbContextOptions<WordCraftDbContext> options) : base(options)
     {
