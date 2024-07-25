@@ -1,4 +1,6 @@
 ﻿using WordCraft.Auth.Services;
+using WordCraft.Companies.Services;
+using WordCraft.Data.Access.Repositories.Companies;
 using WordCraft.Data.Access.Repositories.Orders;
 using WordCraft.Data.Access.Repositories.Users;
 using WordCraft.Data.Access.Repositories.WorkSchedules;
@@ -21,6 +23,7 @@ public static class DIExtensions
         service.AddTransient<IBucketService, BucketService>();
         service.AddTransient<IUserWorkScheduleService, UserWorkScheduleService>();
         service.AddTransient<IOrderService, OrderService>();
+        service.AddTransient<ICompanyService, CompanyService>();
         
         // Repositories
         service.AddTransient<IUserRepository, UserRepository>();
@@ -28,5 +31,7 @@ public static class DIExtensions
         service.AddTransient<IUserFilesRepository, UserFilesRepository>();
         service.AddTransient<IUserWorkScheduleRepository, UserWorkScheduleRepository>();
         service.AddTransient<IOrderRepository, OrderRepository>();
+        service.AddTransient<ICompanyUserRepository, CompanyUserRepository>();
+        service.AddTransient<ICompanyRepository, CompanyRepository>();
     }
 }
