@@ -229,6 +229,11 @@ public class UserService : IUserService
         await DisableUserByRoleAsync(clientId, Roles.User);
     }
 
+    public async Task DisableAdminAsync(Guid adminId)
+    {
+        await DisableUserByRoleAsync(adminId, Roles.Admin);
+    }
+
     private async Task DisableUserByRoleAsync(Guid userId, Roles userRole)
     {
         var user = await _userRepository.GetUserWithAllDataByGuidAsync(userId);

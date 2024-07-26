@@ -22,5 +22,6 @@ public interface IUserService
     Task<CompanyDto> AddCompanyAsync(AddCompanyRequest request);
     Task DisableTranslatorAsync(Guid translatorId);
     Task DisableClientAsync(Guid clientId);
+    Task DisableAdminAsync(Guid adminId);
     Task<TranslatorDto> UpdateTranslatorAsync(UpdateTranslatorRequest request);
 }

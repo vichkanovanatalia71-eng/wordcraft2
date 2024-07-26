@@ -297,6 +297,24 @@ public class AdminController : ControllerBaseExtended
     }
     
     /// <summary>
+    /// Disables an administrator.
+    /// </summary>
+    /// <param name="adminId">The ID of the administrator to disable.</param>
+    /// <returns>No content (200) on success.</returns>
+    /// <response code="200">OK - The administrator was disabled successfully.</response>
+    /// <remarks>
+    /// Requires SuperAdmin role.
+    /// </remarks>
+    [HttpDelete]
+    [Route("[Action]")]
+    [Authorize(Roles = nameof(Roles.SuperAdmin))]
+    public async Task<IActionResult> RemoveAdmin([FromQuery] Guid adminId)
+    {
+        await _userService.DisableAdminAsync(adminId);
+        return Ok();
+    }
+    
+    /// <summary>
     /// Removes a worker from a company.
     /// </summary>
     /// <param name="workerId">The ID of the worker to remove.</param>
