@@ -261,6 +261,24 @@ public class AdminController : ControllerBaseExtended
     }
     
     /// <summary>
+    /// Updates company information.
+    /// </summary>
+    /// <param name="request">The updated company details.</param>
+    /// <returns>The updated company data.</returns>
+    /// <response code="200">OK - The company was updated successfully.</response>
+    /// <remarks>
+    /// Requires SuperAdmin or Admin role.
+    /// </remarks>
+    [HttpPatch]
+    [Route("[Action]")]
+    [Authorize(Roles = nameof(Roles.SuperAdmin) + "," + nameof(Roles.Admin))]
+    public async Task<IActionResult> UpdateCompany([FromBody] UpdateCompanyRequest request)
+    {
+        var newCompany = await _userService.UpdateCompanyAsync(request);
+        return Ok(newCompany);
+    }
+    
+    /// <summary>
     /// Disables a translator by ID.
     /// </summary>
     /// <param name="translatorId">The unique identifier of the translator to disable.</param>
@@ -275,6 +293,24 @@ public class AdminController : ControllerBaseExtended
     public async Task<IActionResult> RemoveTranslator([FromQuery] Guid translatorId)
     {
         await _userService.DisableTranslatorAsync(translatorId);
+        return Ok();
+    }
+    
+    /// <summary>
+    /// Disables a company.
+    /// </summary>
+    /// <param name="companyId">The ID of the company to disable.</param>
+    /// <returns>No content (200) on success.</returns>
+    /// <response code="200">OK - The company was disabled successfully.</response>
+    /// <remarks>
+    /// Requires SuperAdmin or Admin role.
+    /// </remarks>
+    [HttpDelete]
+    [Route("[Action]")]
+    [Authorize(Roles = nameof(Roles.SuperAdmin) + "," + nameof(Roles.Admin))]
+    public async Task<IActionResult> RemoveCompany([FromQuery] Guid companyId)
+    {
+        await _userService.DisableCompanyAsync(companyId);
         return Ok();
     }
     
@@ -371,6 +407,24 @@ public class AdminController : ControllerBaseExtended
     {
         var newCompany = await _userService.AddCompanyAsync(request);
         return Ok(newCompany);
+    }
+    
+    /// <summary>
+    /// Resends the password and QR code for a company.
+    /// </summary>
+    /// <param name="request">Contains the company ID.</param>
+    /// <returns>No content (200) on success.</returns>
+    /// <response code="200">OK - Password and QR code resent successfully.</response>
+    /// <remarks>
+    /// Requires SuperAdmin or Admin role.
+    /// </remarks>
+    [HttpPost]
+    [Route("[Action]")]
+    [Authorize(Roles = nameof(Roles.SuperAdmin) + "," + nameof(Roles.Admin))]
+    public async Task<IActionResult> ResendCompanyPasswordAndQr([FromBody] ResendCompanyPasswordAndQrRequest request)
+    {
+        await _userService.ResendCompanyPasswordAndQr(request);
+        return Ok();
     }
     
 }

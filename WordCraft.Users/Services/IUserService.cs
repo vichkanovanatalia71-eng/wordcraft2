@@ -23,5 +23,8 @@ public interface IUserService
     Task DisableTranslatorAsync(Guid translatorId);
     Task DisableClientAsync(Guid clientId);
     Task DisableAdminAsync(Guid adminId);
+    Task DisableCompanyAsync(Guid companyId);
     Task<TranslatorDto> UpdateTranslatorAsync(UpdateTranslatorRequest request);
+    Task<CompanyDto> UpdateCompanyAsync(UpdateCompanyRequest request);
+    Task ResendCompanyPasswordAndQr(ResendCompanyPasswordAndQrRequest request);
 }

@@ -7,6 +7,7 @@ public interface ICompanyRepository
     IQueryable<Company> GetCompaniesAsync();
     
     Task<Company?> GetCompanyByIdAsync(int companyId);
+    Task<Company?> GetAllCompanyDataByGuidAsync(Guid id);
     
     Task AddCompanyAsync(Company company);
 
@@ -15,4 +16,5 @@ public interface ICompanyRepository
     Task UpdateCompanyAsync(Company company);
 
     Task AddCompanyTimesAsync(List<CompanyWorkTime> companyWorkTimes);
+    Task RemoveCompanyTimesAsync(int companyId);
 }
