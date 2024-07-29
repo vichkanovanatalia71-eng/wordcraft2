@@ -11,5 +11,6 @@ public interface IMailerService
     /// Sends an email asynchronously using the provided email details.
     /// </summary>
     /// <param name="emailDetails">The details of the email to be sent, including the recipient, subject, and body.</param>
-    Task<bool> SendEmailAsync(SendEmailModel emailDetails);
+    /// <param name="attachment">Attachment.</param>
+    Task<bool> SendEmailAsync(SendEmailModel emailDetails, byte[]? attachment = null);
 }

@@ -20,7 +20,7 @@ public class MailService : IMailerService
         _mailSettings = mailSettings.Value;
     }
 
-    public async Task<bool> SendEmailAsync(SendEmailModel emailDetails)
+    public async Task<bool> SendEmailAsync(SendEmailModel emailDetails, byte[]? attachment = null)
     {
         try
         {
@@ -28,14 +28,22 @@ public class MailService : IMailerService
             email.From.Add(MailboxAddress.Parse(_mailSettings.Mail));
             email.To.Add(MailboxAddress.Parse(emailDetails.MailTo));
             email.Subject = emailDetails.Subject;
-            email.Body = new TextPart(TextFormat.Html) { Text = emailDetails.Body };
-        
+
+            var builder = new BodyBuilder();
+            builder.HtmlBody = emailDetails.Body;
+
+            if (attachment != null)
+            {
+                builder.Attachments.Add("QRCode.png", attachment, ContentType.Parse("image/png"));
+            }
+
+            email.Body = builder.ToMessageBody();
+
             using var smtp = new SmtpClient();
             await smtp.ConnectAsync(_mailSettings.Host, _mailSettings.Port, SecureSocketOptions.SslOnConnect);
             await smtp.AuthenticateAsync(_mailSettings.Mail, _mailSettings.Password);
             await smtp.SendAsync(email);
             await smtp.DisconnectAsync(true);
-
             return true;
         }
         catch

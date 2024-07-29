@@ -12,6 +12,7 @@ public class CompanyProfile : Profile
         CreateMap<CompanyWorkTimeDto, CompanyWorkTime>().ReverseMap();
         CreateMap<Company, CompanyDto>()
             .ForMember(dest => dest.WorkTime, opt => opt.MapFrom(src => src.CompanyWorkTimes))
+            .ForMember(dest => dest.Id, opt => opt.MapFrom(src => src.Owner.Id))
             .ForMember(dest => dest.UserName, opt => opt.MapFrom(src => src.Owner.UserName))
             .ForMember(dest => dest.Email, opt => opt.MapFrom(src => src.Owner.Email))
             .ForMember(dest => dest.AvatarUrl, opt => opt.MapFrom(src => src.Owner.AvatarUrl))

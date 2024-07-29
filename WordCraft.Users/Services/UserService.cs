@@ -10,6 +10,7 @@ using WordCraft.Data.Models.Users;
 using WordCraft.Data.Models.WorkSchedule;
 using WordCraft.Exceptions.Exceptions;
 using WordCraft.Extensions.Pagination;
+using WordCraft.Extensions.QrCodeGenerator;
 using WordCraft.Mailer.Services;
 using WordCraft.Models.Admin;
 using WordCraft.Models.Company;
@@ -173,9 +174,6 @@ public class UserService : IUserService
         // create user
         await CreateUserWithRoleAsync(newUser, Roles.Company);
         
-        // send password via email
-        Task.Run(() => SendPasswordToEmailAsync(request.UserData.Email, password));
-        
         // add company
         var newCompany = new Company()
         {
@@ -189,6 +187,10 @@ public class UserService : IUserService
         };
 
         await _companyRepository.AddCompanyAsync(newCompany);
+        
+        // send password via email
+        var text = $"CompanyId={newCompany.Id}&InviteToken={newCompany.InviteToken}";
+        Task.Run(() => SendPasswordWithQrCodeToEmailAsync(request.UserData.Email, password, text));
 
         // add company times
         var listOfTimes = _mapper.Map<List<CompanyWorkTime>>(request.WorkTime);
@@ -219,6 +221,67 @@ public class UserService : IUserService
         return await GetTranslatorByGuidAsync(user.Id);
     }
 
+    public async Task<CompanyDto> UpdateCompanyAsync(UpdateCompanyRequest request)
+    {
+        var user = await _userRepository.GetUserByGuidAsync(request.UserData.Id);
+        if (user == null)
+        {
+            throw new BadRequestException("Wrong company id");
+        }
+        
+        var company = await _companyRepository.GetAllCompanyDataByGuidAsync(request.UserData.Id);
+        if (company == null)
+        {
+            throw new BadRequestException("User has no company");
+        }
+
+        if (user.Email != request.UserData.Email)
+        {
+            var userToCheck = await _userRepository.GetUserByEmailAsync(request.UserData.Email);
+            if (userToCheck != null)
+            {
+                throw new BadRequestException("User with this email already exists");
+            }
+        }
+        
+        user = user.GetUpdatedUser(_mapper.Map<User>(request.UserData));
+        await _userRepository.UpdateUserAsync(user);
+
+        company.Edrpou = request.Edrpou;
+        company.Name = request.Name;
+        company.Website = request.Website;
+        company.DirectorPosition = request.DirectorPosition;
+        company.IBAN = request.IBAN;
+        company.DirectorUserName = request.UserData.UserName;
+        await _companyRepository.UpdateCompanyAsync(company);
+
+        await _companyRepository.RemoveCompanyTimesAsync(company.Id);
+        var listOfTimes = _mapper.Map<List<CompanyWorkTime>>(request.WorkTime);
+        foreach (var time in listOfTimes)
+        {
+            time.CompanyId = company.Id;
+        }
+        await _companyRepository.AddCompanyTimesAsync(listOfTimes);
+
+        return await GetCompanyByGuidAsync(user.Id);
+    }
+
+    public async Task ResendCompanyPasswordAndQr(ResendCompanyPasswordAndQrRequest request)
+    {
+        var company = await _companyRepository.GetAllCompanyDataByGuidAsync(request.Id);
+        if (company == null || company.Owner.Disabled)
+        {
+            throw new BadRequestException("Wrong company Id");
+        }
+        
+        var password = PasswordGenerator.GeneratePassword();
+        company.Owner.Password = HashPasswordGenerator.GenerateHash(password);
+        await _companyRepository.UpdateCompanyAsync(company);
+        
+        var text = $"CompanyId={company.Id}&InviteToken={company.InviteToken}";
+        Task.Run(() => SendPasswordWithQrCodeToEmailAsync(company.Owner.Email, password, text));
+    }
+
     public async Task DisableTranslatorAsync(Guid translatorId)
     {
         await DisableUserByRoleAsync(translatorId, Roles.Translator);
@@ -232,6 +295,11 @@ public class UserService : IUserService
     public async Task DisableAdminAsync(Guid adminId)
     {
         await DisableUserByRoleAsync(adminId, Roles.Admin);
+    }
+
+    public async Task DisableCompanyAsync(Guid companyId)
+    {
+        await DisableUserByRoleAsync(companyId, Roles.Company);
     }
 
     private async Task DisableUserByRoleAsync(Guid userId, Roles userRole)
@@ -269,6 +337,20 @@ public class UserService : IUserService
             Subject = "Your new password",
             Body = $"<h3>Пароль: {password}</h3>"
         });
+        
+        Console.WriteLine(res);
+    }
+    
+    private async Task SendPasswordWithQrCodeToEmailAsync(string email, string password, string qrCodeString)
+    {
+        var emailModel = new SendEmailModel()
+        {
+            MailTo = email,
+            Subject = "Your new password",
+            Body = $"<h3>Пароль: {password}</h3><h4>{qrCodeString}</h4>"
+        };
+        var qrCodeBytes = QrCodeGenerator.GenerateQrCode(qrCodeString);
+        var res = await _mailerService.SendEmailAsync(emailModel, qrCodeBytes);
         
         Console.WriteLine(res);
     }
@@ -341,6 +423,17 @@ public class UserService : IUserService
         var companyListDto = _mapper.Map<PaginatedList<CompanyDto>>(companyList);
         
         return companyListDto;
+    }
+
+    private async Task<CompanyDto> GetCompanyByGuidAsync(Guid id)
+    {
+        var company = await _companyRepository.GetAllCompanyDataByGuidAsync(id);
+        if (company == null || company.Owner.Disabled)
+        {
+            throw new BadRequestException("Wrong company Id");
+        }
+
+        return _mapper.Map<CompanyDto>(company);
     }
 
     public async Task Insert1000TranslatorsAsync()

@@ -26,6 +26,13 @@ public class CompanyRepository : ICompanyRepository
             .Include(s => s.CompanyWorkTimes)
             .FirstOrDefaultAsync(s => s.Id == companyId);
     }
+    public async Task<Company?> GetAllCompanyDataByGuidAsync(Guid id)
+    {
+        return await _context.Companies
+            .Include(s => s.Owner)
+            .Include(s => s.CompanyWorkTimes)
+            .FirstOrDefaultAsync(s => s.Owner.Id == id);
+    }
     
     public async Task AddCompanyAsync(Company company)
     {
@@ -48,6 +55,15 @@ public class CompanyRepository : ICompanyRepository
     public async Task AddCompanyTimesAsync(List<CompanyWorkTime> companyWorkTimes)
     {
         await _context.AddRangeAsync(companyWorkTimes);
+        await _context.SaveChangesAsync();
+    }
+
+    public async Task RemoveCompanyTimesAsync(int companyId)
+    {
+        var listOfTimes = await _context.CompanyWorkTimes
+            .Where(s => s.CompanyId == companyId)
+            .ToListAsync();
+        _context.RemoveRange(listOfTimes);
         await _context.SaveChangesAsync();
     }
 }
