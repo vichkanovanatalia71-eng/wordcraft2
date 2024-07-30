@@ -1,4 +1,5 @@
 ﻿using System.ComponentModel.DataAnnotations.Schema;
+using WordCraft.Data.Models.Tags;
 using WordCraft.Data.Models.Users;
 
 namespace WordCraft.Data.Models.Companies;
@@ -14,8 +15,6 @@ public class Company
     public string IBAN { get; set; }
     public string Website { get; set; }
     public Guid InviteToken { get; set; }
-    public bool Disabled { get; set; }
-    public DateTime? DisabledAt { get; set; }
 
     [NotMapped]
     public virtual User Owner { get; set; }
@@ -23,4 +22,6 @@ public class Company
     public virtual ICollection<CompanyUser> CompanyUsers { get; set; }
     [NotMapped]
     public virtual ICollection<CompanyWorkTime> CompanyWorkTimes { get; set; }
+    [NotMapped]
+    public virtual ICollection<CompanyTag> CompanyTags { get; set; }
 }

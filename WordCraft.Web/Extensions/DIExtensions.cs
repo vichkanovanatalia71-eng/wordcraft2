@@ -2,11 +2,13 @@
 using WordCraft.Companies.Services;
 using WordCraft.Data.Access.Repositories.Companies;
 using WordCraft.Data.Access.Repositories.Orders;
+using WordCraft.Data.Access.Repositories.Tags;
 using WordCraft.Data.Access.Repositories.Users;
 using WordCraft.Data.Access.Repositories.WorkSchedules;
 using WordCraft.Mailer.Services;
 using WordCraft.Orders.Services;
 using WordCraft.Storage.Services;
+using WordCraft.Tags.Services;
 using WordCraft.Users.Services;
 
 namespace WordCraft.Web.Extensions;
@@ -24,6 +26,7 @@ public static class DIExtensions
         service.AddTransient<IUserWorkScheduleService, UserWorkScheduleService>();
         service.AddTransient<IOrderService, OrderService>();
         service.AddTransient<ICompanyService, CompanyService>();
+        service.AddTransient<ITagService, TagService>();
         
         // Repositories
         service.AddTransient<IUserRepository, UserRepository>();
@@ -33,5 +36,6 @@ public static class DIExtensions
         service.AddTransient<IOrderRepository, OrderRepository>();
         service.AddTransient<ICompanyUserRepository, CompanyUserRepository>();
         service.AddTransient<ICompanyRepository, CompanyRepository>();
+        service.AddTransient<ITagRepository, TagRepository>();
     }
 }

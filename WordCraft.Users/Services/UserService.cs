@@ -3,9 +3,11 @@ using Microsoft.EntityFrameworkCore;
 using WordCraft.Auth.Security;
 using WordCraft.Constants.Enums;
 using WordCraft.Data.Access.Repositories.Companies;
+using WordCraft.Data.Access.Repositories.Tags;
 using WordCraft.Data.Access.Repositories.Users;
 using WordCraft.Data.Access.Repositories.WorkSchedules;
 using WordCraft.Data.Models.Companies;
+using WordCraft.Data.Models.Tags;
 using WordCraft.Data.Models.Users;
 using WordCraft.Data.Models.WorkSchedule;
 using WordCraft.Exceptions.Exceptions;
@@ -31,10 +33,11 @@ public class UserService : IUserService
     private readonly ICompanyUserRepository _companyUserRepository;
     private readonly IMapper _mapper;
     private readonly IMailerService _mailerService;
+    private readonly ITagRepository _tagRepository;
     
     public UserService(IUserRepository userRepository, IMapper mapper, IUserRoleRepository userRoleRepository,
         IUserWorkScheduleRepository userWorkScheduleRepository, IMailerService mailerService,
-        ICompanyRepository companyRepository, ICompanyUserRepository companyUserRepository)
+        ICompanyRepository companyRepository, ICompanyUserRepository companyUserRepository, ITagRepository tagRepository)
     {
         _userRepository = userRepository;
         _userRoleRepository = userRoleRepository;
@@ -43,6 +46,7 @@ public class UserService : IUserService
         _mailerService = mailerService;
         _companyRepository = companyRepository;
         _companyUserRepository = companyUserRepository;
+        _tagRepository = tagRepository;
     }
 
     public async Task UpdateUserAvatarAsync(string url, Guid userGuid)
@@ -159,6 +163,11 @@ public class UserService : IUserService
         {
             throw new BadRequestException("User already exists");
         }
+        // check if tag ids are correct
+        if (!await AreAllTagIdsRealAsync(request.TagIds))
+        {
+            throw new BadRequestException("Wrong tag ids", "9002");
+        }
         
         var password = PasswordGenerator.GeneratePassword();
         var newUser = new User()
@@ -201,8 +210,14 @@ public class UserService : IUserService
 
         await _companyRepository.AddCompanyTimesAsync(listOfTimes);
 
-        // get new company
+        // add tags
+        if (request.TagIds != null && request.TagIds.Any())
+        {
+            var companyTagList = request.TagIds.Select(tagId => new CompanyTag() { CompanyId = newCompany.Id, TagId = tagId }).ToList();
+            await _tagRepository.AddCompanyTagsAsync(companyTagList);
+        }
 
+        // get new company
         var company = await _companyRepository.GetCompanyByIdAsync(newCompany.Id);
         var companyDto = _mapper.Map<CompanyDto>(company);
         return companyDto;
@@ -224,7 +239,7 @@ public class UserService : IUserService
     public async Task<CompanyDto> UpdateCompanyAsync(UpdateCompanyRequest request)
     {
         var user = await _userRepository.GetUserByGuidAsync(request.UserData.Id);
-        if (user == null)
+        if (user == null || user.Disabled)
         {
             throw new BadRequestException("Wrong company id");
         }
@@ -233,6 +248,11 @@ public class UserService : IUserService
         if (company == null)
         {
             throw new BadRequestException("User has no company");
+        }
+        
+        if (!await AreAllTagIdsRealAsync(request.TagIds))
+        {
+            throw new BadRequestException("Wrong tag ids", "9003");
         }
 
         if (user.Email != request.UserData.Email)
@@ -255,6 +275,7 @@ public class UserService : IUserService
         company.DirectorUserName = request.UserData.UserName;
         await _companyRepository.UpdateCompanyAsync(company);
 
+        // company times
         await _companyRepository.RemoveCompanyTimesAsync(company.Id);
         var listOfTimes = _mapper.Map<List<CompanyWorkTime>>(request.WorkTime);
         foreach (var time in listOfTimes)
@@ -262,6 +283,15 @@ public class UserService : IUserService
             time.CompanyId = company.Id;
         }
         await _companyRepository.AddCompanyTimesAsync(listOfTimes);
+
+        // tags
+        await _tagRepository.RemoveCompanyTagsAsync(company.Id);
+        if (request.TagIds != null && request.TagIds.Any())
+        {
+            var companyTagList = request.TagIds.Select(tagId => new CompanyTag() { CompanyId = company.Id, TagId = tagId }).ToList();
+            await _tagRepository.AddCompanyTagsAsync(companyTagList);
+        }
+        
 
         return await GetCompanyByGuidAsync(user.Id);
     }
@@ -405,7 +435,7 @@ public class UserService : IUserService
     {
         request.SearchString ??= "";
         var company = _companyRepository.GetCompaniesAsync()
-            .Where(u => u.Disabled == false
+            .Where(u => u.Owner.Disabled == false
                         && u.Name.ToLower().Contains(request.SearchString.ToLower()));
         
         if (request.OrderDirection.Equals("DESC", StringComparison.CurrentCultureIgnoreCase))
@@ -654,6 +684,20 @@ public class UserService : IUserService
         }
 
         return weeklyWorkSchedule;
+    }
+    
+    private async Task<bool> AreAllTagIdsRealAsync(List<int>? tagIds)
+    {
+        if (tagIds == null || !tagIds.Any())
+        {
+            return true;
+        }
+        
+        var existingTagCount = await _tagRepository.GetAllTags()
+            .Where(t => tagIds.Contains(t.Id))
+            .CountAsync();
+
+        return existingTagCount == tagIds.Count;
     }
     
     private static void CheckForDuplicateDaysOfTheWeek(List<CompanyWorkTimeDto> workTimes)

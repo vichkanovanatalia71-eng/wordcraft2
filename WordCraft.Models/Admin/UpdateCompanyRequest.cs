@@ -6,6 +6,7 @@ public class UpdateCompanyRequest
 {
     public UpdateUserRequest UserData { get; set; }
     public List<CompanyWorkTimeDto> WorkTime { get; set; }
+    public List<int>? TagIds { get; set; }
     public string Name { get; set; }
     public string Edrpou { get; set; }
     public string DirectorPosition { get; set; }
