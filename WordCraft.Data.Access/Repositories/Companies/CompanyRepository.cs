@@ -17,13 +17,17 @@ public class CompanyRepository : ICompanyRepository
     {
         return _context.Companies
             .Include(s => s.Owner)
-            .Include(s => s.CompanyWorkTimes);
+            .Include(s => s.CompanyWorkTimes)
+            .Include(s => s.CompanyTags)
+            .ThenInclude(s => s.Tag);
     }
     public async Task<Company?> GetCompanyByIdAsync(int companyId)
     {
         return await _context.Companies
             .Include(s => s.Owner)
             .Include(s => s.CompanyWorkTimes)
+            .Include(s => s.CompanyTags)
+            .ThenInclude(s => s.Tag)
             .FirstOrDefaultAsync(s => s.Id == companyId);
     }
     public async Task<Company?> GetAllCompanyDataByGuidAsync(Guid id)
@@ -31,6 +35,8 @@ public class CompanyRepository : ICompanyRepository
         return await _context.Companies
             .Include(s => s.Owner)
             .Include(s => s.CompanyWorkTimes)
+            .Include(s => s.CompanyTags)
+            .ThenInclude(s => s.Tag)
             .FirstOrDefaultAsync(s => s.Owner.Id == id);
     }
     

@@ -45,15 +45,6 @@ public class CompanyConfiguration : IEntityTypeConfiguration<Company>
         builder.Property(c => c.Website)
             .IsRequired()
             .HasMaxLength(256);
-        
-        
-        builder
-            .Property(u => u.Disabled)
-            .IsRequired()
-            .HasDefaultValue(0);
-        builder
-            .Property(u => u.DisabledAt)
-            .IsRequired(false);
 
         builder.Property(c => c.InviteToken)
             .IsRequired()
@@ -62,5 +53,9 @@ public class CompanyConfiguration : IEntityTypeConfiguration<Company>
         builder.HasMany(c => c.CompanyWorkTimes)
             .WithOne(cwt => cwt.Company)
             .HasForeignKey(cwt => cwt.CompanyId);
+        
+        builder.HasMany(c => c.CompanyTags)
+            .WithOne(ct => ct.Company)
+            .HasForeignKey(ct => ct.CompanyId);
     }
 }

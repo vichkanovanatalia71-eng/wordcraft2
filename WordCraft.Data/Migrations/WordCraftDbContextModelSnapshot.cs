@@ -41,14 +41,6 @@ namespace WordCraft.Data.Migrations
                         .HasMaxLength(256)
                         .HasColumnType("character varying(256)");
 
-                    b.Property<bool>("Disabled")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("boolean")
-                        .HasDefaultValue(false);
-
-                    b.Property<DateTime?>("DisabledAt")
-                        .HasColumnType("timestamp with time zone");
-
                     b.Property<string>("Edrpou")
                         .IsRequired()
                         .HasMaxLength(20)
@@ -208,6 +200,43 @@ namespace WordCraft.Data.Migrations
                     b.HasIndex("UserId");
 
                     b.ToTable("Orders");
+                });
+
+            modelBuilder.Entity("WordCraft.Data.Models.Tags.CompanyTag", b =>
+                {
+                    b.Property<int>("CompanyId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("TagId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("CompanyId", "TagId");
+
+                    b.HasIndex("TagId");
+
+                    b.ToTable("CompanyTags");
+                });
+
+            modelBuilder.Entity("WordCraft.Data.Models.Tags.WcTag", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+                    NpgsqlPropertyBuilderExtensions.HasIdentityOptions(b.Property<int>("Id"), 1000L, null, null, null, null, null);
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Name")
+                        .IsUnique();
+
+                    b.ToTable("Tags");
                 });
 
             modelBuilder.Entity("WordCraft.Data.Models.Users.Role", b =>
@@ -452,6 +481,25 @@ namespace WordCraft.Data.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("WordCraft.Data.Models.Tags.CompanyTag", b =>
+                {
+                    b.HasOne("WordCraft.Data.Models.Companies.Company", "Company")
+                        .WithMany("CompanyTags")
+                        .HasForeignKey("CompanyId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("WordCraft.Data.Models.Tags.WcTag", "Tag")
+                        .WithMany("CompanyTags")
+                        .HasForeignKey("TagId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Company");
+
+                    b.Navigation("Tag");
+                });
+
             modelBuilder.Entity("WordCraft.Data.Models.Users.UserRole", b =>
                 {
                     b.HasOne("WordCraft.Data.Models.Users.Role", "Roles")
@@ -485,9 +533,16 @@ namespace WordCraft.Data.Migrations
 
             modelBuilder.Entity("WordCraft.Data.Models.Companies.Company", b =>
                 {
+                    b.Navigation("CompanyTags");
+
                     b.Navigation("CompanyUsers");
 
                     b.Navigation("CompanyWorkTimes");
+                });
+
+            modelBuilder.Entity("WordCraft.Data.Models.Tags.WcTag", b =>
+                {
+                    b.Navigation("CompanyTags");
                 });
 
             modelBuilder.Entity("WordCraft.Data.Models.Users.Role", b =>
