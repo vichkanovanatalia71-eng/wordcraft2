@@ -423,7 +423,7 @@ public class UserService : IUserService
     {
         var companyWorkers = await _companyUserRepository
             .GetCompanyUserAsync()
-            .Where(s => s.CompanyId == request.CompanyId)
+            .Where(s => s.Company.Owner.Id == request.CompanyId)
             .Select(s => s.UserId)
             .ToListAsync();
         var users =  await GetUserListByRoleAsync(request);
