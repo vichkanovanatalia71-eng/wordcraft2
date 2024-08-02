@@ -3,5 +3,5 @@
 public interface ICompanyService
 {
     Task AddUserToCompanyAsync(Guid userId, int companyId, Guid inviteKey);
-    Task RemoveWorkerFromCompanyAsync(Guid workerId, int companyId);
+    Task RemoveWorkerFromCompanyAsync(Guid workerId, Guid companyId);
 }

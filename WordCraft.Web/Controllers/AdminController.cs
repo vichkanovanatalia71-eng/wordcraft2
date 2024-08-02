@@ -366,7 +366,7 @@ public class AdminController : ControllerBaseExtended
     [Authorize(Roles = nameof(Roles.SuperAdmin) + "," + nameof(Roles.Admin))]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ErrorHandlerResponse), StatusCodes.Status400BadRequest)]
-    public async Task<IActionResult> RemoveWorkerFromCompany([FromQuery] Guid workerId, [FromQuery] int companyId)
+    public async Task<IActionResult> RemoveWorkerFromCompany([FromQuery] Guid workerId, [FromQuery] Guid companyId)
     {
         await _companyService.RemoveWorkerFromCompanyAsync(workerId, companyId);
         return Ok();
