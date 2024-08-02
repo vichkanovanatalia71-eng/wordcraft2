@@ -1,10 +1,12 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using WordCraft.Companies.Services;
 using WordCraft.Constants.Enums;
 using WordCraft.Extensions;
 using WordCraft.Extensions.Pagination;
 using WordCraft.Models;
 using WordCraft.Models.Admin;
+using WordCraft.Models.Company;
 using WordCraft.Models.Pagination;
 using WordCraft.Models.Users.Dto;
 using WordCraft.Models.UsersWorkSchedule;
@@ -19,11 +21,13 @@ public class AdminController : ControllerBaseExtended
     private const string ControllerScheduleNaming = "Schedule";
     private readonly IUserService _userService;
     private readonly IUserWorkScheduleService _userWorkScheduleService;
+    private readonly ICompanyService _companyService;
     
-    public AdminController(IUserService userService, IUserWorkScheduleService userWorkScheduleService)
+    public AdminController(IUserService userService, IUserWorkScheduleService userWorkScheduleService, ICompanyService companyService)
     {
         _userService = userService;
         _userWorkScheduleService = userWorkScheduleService;
+        _companyService = companyService;
     }
 
     /// <summary>
@@ -62,6 +66,63 @@ public class AdminController : ControllerBaseExtended
     {
         var clientsList = await _userService.GetClientListAsync(request);
         return Ok(clientsList);
+    }
+    
+    /// <summary>
+    /// Gets a paginated list of administrators.
+    /// </summary>
+    /// <param name="request">The search criteria for filtering administrators.</param>
+    /// <returns>A paginated list of administrator data.</returns>
+    /// <response code="200">OK - The list of administrators was retrieved successfully.</response>
+    /// <remarks>
+    /// Requires SuperAdmin role.
+    /// </remarks>
+    [HttpPost]
+    [Route("[Action]")]
+    [Authorize(Roles = nameof(Roles.SuperAdmin))]
+    [ProducesResponseType(typeof(PaginatedList<AdminDto>), StatusCodes.Status200OK)]
+    public async Task<IActionResult> GetAdminList([FromBody] PaginatedListSearchRequest request)
+    {
+        var adminList = await _userService.GetAdminListAsync(request);
+        return Ok(adminList);
+    }
+    
+    /// <summary>
+    /// Gets a paginated list of companies.
+    /// </summary>
+    /// <param name="request">The search criteria for filtering companies.</param>
+    /// <returns>A paginated list of company data.</returns>
+    /// <response code="200">OK - The list of companies was retrieved successfully.</response>
+    /// <remarks>
+    /// Requires SuperAdmin or Admin role.
+    /// </remarks>
+    [HttpPost]
+    [Route("[Action]")]
+    [Authorize(Roles = nameof(Roles.SuperAdmin) + "," + nameof(Roles.Admin))]
+    [ProducesResponseType(typeof(PaginatedList<CompanyDto>), StatusCodes.Status200OK)]
+    public async Task<IActionResult> GetCompanyList([FromBody] PaginatedListSearchRequest request)
+    {
+        var adminList = await _userService.GetCompanyListAsync(request);
+        return Ok(adminList);
+    }
+    
+    /// <summary>
+    /// Gets a paginated list of workers for a specific company.
+    /// </summary>
+    /// <param name="request">The search criteria for filtering workers.</param>
+    /// <returns>A paginated list of worker data.</returns>
+    /// <response code="200">OK - The list of workers was retrieved successfully.</response>
+    /// <remarks>
+    /// Requires SuperAdmin or Admin role.
+    /// </remarks>
+    [HttpPost]
+    [Route("[Action]")]
+    [Authorize(Roles = nameof(Roles.SuperAdmin) + "," + nameof(Roles.Admin))]
+    [ProducesResponseType(typeof(PaginatedList<WorkerDto>), StatusCodes.Status200OK)]
+    public async Task<IActionResult> GetWorkerList([FromBody] CompanyWorkersSearchRequest request)
+    {
+        var workerList = await _userService.GetWorkersListAsync(request);
+        return Ok(workerList);
     }
 
     /// <summary>
@@ -200,6 +261,24 @@ public class AdminController : ControllerBaseExtended
     }
     
     /// <summary>
+    /// Updates company information.
+    /// </summary>
+    /// <param name="request">The updated company details.</param>
+    /// <returns>The updated company data.</returns>
+    /// <response code="200">OK - The company was updated successfully.</response>
+    /// <remarks>
+    /// Requires SuperAdmin or Admin role.
+    /// </remarks>
+    [HttpPatch]
+    [Route("[Action]")]
+    [Authorize(Roles = nameof(Roles.SuperAdmin) + "," + nameof(Roles.Admin))]
+    public async Task<IActionResult> UpdateCompany([FromBody] UpdateCompanyRequest request)
+    {
+        var newCompany = await _userService.UpdateCompanyAsync(request);
+        return Ok(newCompany);
+    }
+    
+    /// <summary>
     /// Disables a translator by ID.
     /// </summary>
     /// <param name="translatorId">The unique identifier of the translator to disable.</param>
@@ -216,4 +295,136 @@ public class AdminController : ControllerBaseExtended
         await _userService.DisableTranslatorAsync(translatorId);
         return Ok();
     }
+    
+    /// <summary>
+    /// Disables a company.
+    /// </summary>
+    /// <param name="companyId">The ID of the company to disable.</param>
+    /// <returns>No content (200) on success.</returns>
+    /// <response code="200">OK - The company was disabled successfully.</response>
+    /// <remarks>
+    /// Requires SuperAdmin or Admin role.
+    /// </remarks>
+    [HttpDelete]
+    [Route("[Action]")]
+    [Authorize(Roles = nameof(Roles.SuperAdmin) + "," + nameof(Roles.Admin))]
+    public async Task<IActionResult> RemoveCompany([FromQuery] Guid companyId)
+    {
+        await _userService.DisableCompanyAsync(companyId);
+        return Ok();
+    }
+    
+    /// <summary>
+    /// Disables a client by ID.
+    /// </summary>
+    /// <param name="clientId">The unique identifier of the client to disable.</param>
+    /// <returns>No content (200) on success.</returns>
+    /// <response code="200">OK - The client was disabled successfully.</response>
+    /// <remarks>
+    /// Requires SuperAdmin or Admin role.
+    /// </remarks>
+    [HttpDelete]
+    [Route("[Action]")]
+    [Authorize(Roles = nameof(Roles.SuperAdmin) + "," + nameof(Roles.Admin))]
+    public async Task<IActionResult> RemoveClient([FromQuery] Guid clientId)
+    {
+        await _userService.DisableClientAsync(clientId);
+        return Ok();
+    }
+    
+    /// <summary>
+    /// Disables an administrator.
+    /// </summary>
+    /// <param name="adminId">The ID of the administrator to disable.</param>
+    /// <returns>No content (200) on success.</returns>
+    /// <response code="200">OK - The administrator was disabled successfully.</response>
+    /// <remarks>
+    /// Requires SuperAdmin role.
+    /// </remarks>
+    [HttpDelete]
+    [Route("[Action]")]
+    [Authorize(Roles = nameof(Roles.SuperAdmin))]
+    public async Task<IActionResult> RemoveAdmin([FromQuery] Guid adminId)
+    {
+        await _userService.DisableAdminAsync(adminId);
+        return Ok();
+    }
+    
+    /// <summary>
+    /// Removes a worker from a company.
+    /// </summary>
+    /// <param name="workerId">The ID of the worker to remove.</param>
+    /// <param name="companyId">The ID of the company.</param>
+    /// <returns>No content (200) on success.</returns>
+    /// <response code="200">OK - The worker was successfully removed from the company.</response>
+    /// <response code="400">BadRequest - Invalid request data (e.g., worker or company not found).</response>
+    /// <remarks>
+    /// Requires SuperAdmin or Admin role.
+    /// </remarks>
+    [HttpDelete]
+    [Route("[Action]")]
+    [Authorize(Roles = nameof(Roles.SuperAdmin) + "," + nameof(Roles.Admin))]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ErrorHandlerResponse), StatusCodes.Status400BadRequest)]
+    public async Task<IActionResult> RemoveWorkerFromCompany([FromQuery] Guid workerId, [FromQuery] Guid companyId)
+    {
+        await _companyService.RemoveWorkerFromCompanyAsync(workerId, companyId);
+        return Ok();
+    }
+
+    /// <summary>
+    /// Adds a new administrator.
+    /// </summary>
+    /// <param name="request">The details of the new administrator.</param>
+    /// <returns>The newly created administrator data.</returns>
+    /// <response code="200">OK - The administrator was added successfully.</response>
+    /// <remarks>
+    /// Requires SuperAdmin role.
+    /// </remarks>
+    [HttpPut]
+    [Route("[Action]")]
+    [Authorize(Roles = nameof(Roles.SuperAdmin))]
+    [ProducesResponseType(typeof(AdminDto), StatusCodes.Status200OK)]
+    public async Task<IActionResult> AddAdmin([FromBody] AddAdminRequest request)
+    {
+        var newAdmin = await _userService.AddAdminAsync(request);
+        return Ok(newAdmin);
+    }
+
+    /// <summary>
+    /// Adds a new company.
+    /// </summary>
+    /// <param name="request">The details of the new company.</param>
+    /// <returns>The newly created company data.</returns>
+    /// <response code="200">OK - The company was added successfully.</response>
+    /// <remarks>
+    /// Requires SuperAdmin or Admin role.
+    /// </remarks>
+    [HttpPut]
+    [Route("[Action]")]
+    [Authorize(Roles = nameof(Roles.SuperAdmin) + "," + nameof(Roles.Admin))]
+    public async Task<IActionResult> AddCompany([FromBody] AddCompanyRequest request)
+    {
+        var newCompany = await _userService.AddCompanyAsync(request);
+        return Ok(newCompany);
+    }
+    
+    /// <summary>
+    /// Resends the password and QR code for a company.
+    /// </summary>
+    /// <param name="request">Contains the company ID.</param>
+    /// <returns>No content (200) on success.</returns>
+    /// <response code="200">OK - Password and QR code resent successfully.</response>
+    /// <remarks>
+    /// Requires SuperAdmin or Admin role.
+    /// </remarks>
+    [HttpPost]
+    [Route("[Action]")]
+    [Authorize(Roles = nameof(Roles.SuperAdmin) + "," + nameof(Roles.Admin))]
+    public async Task<IActionResult> ResendCompanyPasswordAndQr([FromBody] ResendCompanyPasswordAndQrRequest request)
+    {
+        await _userService.ResendCompanyPasswordAndQr(request);
+        return Ok();
+    }
+    
 }

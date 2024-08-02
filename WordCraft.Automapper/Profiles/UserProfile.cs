@@ -13,7 +13,10 @@ public class UserProfile : Profile
     public UserProfile()
     {
         CreateMap<User, TranslatorDto>();
+        CreateMap<User, AdminDto>();
         CreateMap<User, ClientDto>();
+        CreateMap<User, CompanyDto>();
+        CreateMap<User, WorkerDto>();
         CreateMap<User, UserDto>();
         CreateMap<User, UpdateUserRequest>().ReverseMap();
         CreateMap<User, UpdateUserDataRequest>().ReverseMap();

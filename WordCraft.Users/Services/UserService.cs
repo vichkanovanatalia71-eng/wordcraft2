@@ -1,14 +1,21 @@
 ﻿using AutoMapper;
+using Microsoft.EntityFrameworkCore;
 using WordCraft.Auth.Security;
 using WordCraft.Constants.Enums;
+using WordCraft.Data.Access.Repositories.Companies;
+using WordCraft.Data.Access.Repositories.Tags;
 using WordCraft.Data.Access.Repositories.Users;
 using WordCraft.Data.Access.Repositories.WorkSchedules;
+using WordCraft.Data.Models.Companies;
+using WordCraft.Data.Models.Tags;
 using WordCraft.Data.Models.Users;
 using WordCraft.Data.Models.WorkSchedule;
 using WordCraft.Exceptions.Exceptions;
 using WordCraft.Extensions.Pagination;
+using WordCraft.Extensions.QrCodeGenerator;
 using WordCraft.Mailer.Services;
 using WordCraft.Models.Admin;
+using WordCraft.Models.Company;
 using WordCraft.Models.Mailer;
 using WordCraft.Models.Pagination;
 using WordCraft.Models.Users.Dto;
@@ -22,16 +29,24 @@ public class UserService : IUserService
     private readonly IUserRepository _userRepository;
     private readonly IUserRoleRepository _userRoleRepository;
     private readonly IUserWorkScheduleRepository _userWorkScheduleRepository;
+    private readonly ICompanyRepository _companyRepository;
+    private readonly ICompanyUserRepository _companyUserRepository;
     private readonly IMapper _mapper;
     private readonly IMailerService _mailerService;
+    private readonly ITagRepository _tagRepository;
     
-    public UserService(IUserRepository userRepository, IMapper mapper, IUserRoleRepository userRoleRepository, IUserWorkScheduleRepository userWorkScheduleRepository, IMailerService mailerService)
+    public UserService(IUserRepository userRepository, IMapper mapper, IUserRoleRepository userRoleRepository,
+        IUserWorkScheduleRepository userWorkScheduleRepository, IMailerService mailerService,
+        ICompanyRepository companyRepository, ICompanyUserRepository companyUserRepository, ITagRepository tagRepository)
     {
         _userRepository = userRepository;
         _userRoleRepository = userRoleRepository;
         _userWorkScheduleRepository = userWorkScheduleRepository;
         _mapper = mapper;
         _mailerService = mailerService;
+        _companyRepository = companyRepository;
+        _companyUserRepository = companyUserRepository;
+        _tagRepository = tagRepository;
     }
 
     public async Task UpdateUserAvatarAsync(string url, Guid userGuid)
@@ -109,6 +124,105 @@ public class UserService : IUserService
         return await GetTranslatorByGuidAsync(newUser.Id);
     }
 
+    public async Task<AdminDto> AddAdminAsync(AddAdminRequest request)
+    {
+        var user = await _userRepository.GetUserByEmailAsync(request.Email);
+        if (user != null)
+        {
+            throw new BadRequestException("User already exists");
+        }
+
+        // generate password
+        var password = PasswordGenerator.GeneratePassword();
+        var newUser = new User()
+        {
+            UserName = request.UserName,
+            Email = request.Email,
+            AvatarUrl = request.AvatarUrl,
+            Password = HashPasswordGenerator.GenerateHash(password),
+            EmailConfirmed = true
+        };
+
+        // create user
+        await CreateUserWithRoleAsync(newUser, Roles.Admin);
+        
+        // send password via email
+        Task.Run(() => SendPasswordToEmailAsync(request.Email, password));
+
+        var adminDto = _mapper.Map<AdminDto>(newUser);
+        return adminDto;
+    }
+
+    public async Task<CompanyDto> AddCompanyAsync(AddCompanyRequest request)
+    {
+        //check duplicates
+        CheckForDuplicateDaysOfTheWeek(request.WorkTime);
+        // check if user exists
+        var user = await _userRepository.GetUserByEmailAsync(request.UserData.Email);
+        if (user != null)
+        {
+            throw new BadRequestException("User already exists");
+        }
+        // check if tag ids are correct
+        if (!await AreAllTagIdsRealAsync(request.TagIds))
+        {
+            throw new BadRequestException("Wrong tag ids", "9002");
+        }
+        
+        var password = PasswordGenerator.GeneratePassword();
+        var newUser = new User()
+        {
+            UserName = request.UserData.UserName,
+            Email = request.UserData.Email,
+            AvatarUrl = request.UserData.AvatarUrl,
+            Password = HashPasswordGenerator.GenerateHash(password),
+            EmailConfirmed = true,
+            Phone = request.UserData.Phone
+        };
+        
+        // create user
+        await CreateUserWithRoleAsync(newUser, Roles.Company);
+        
+        // add company
+        var newCompany = new Company()
+        {
+            OwnerId = newUser.Id,
+            Edrpou = request.Edrpou,
+            Name = request.Name,
+            Website = request.Website,
+            DirectorPosition = request.DirectorPosition,
+            IBAN = request.IBAN,
+            DirectorUserName = request.UserData.UserName
+        };
+
+        await _companyRepository.AddCompanyAsync(newCompany);
+        
+        // send password via email
+        var text = $"CompanyId={newCompany.Id}&InviteToken={newCompany.InviteToken}";
+        Task.Run(() => SendPasswordWithQrCodeToEmailAsync(request.UserData.Email, password, text));
+
+        // add company times
+        var listOfTimes = _mapper.Map<List<CompanyWorkTime>>(request.WorkTime);
+        foreach (var time in listOfTimes)
+        {
+            time.CompanyId = newCompany.Id;
+        }
+
+        await _companyRepository.AddCompanyTimesAsync(listOfTimes);
+
+        // add tags
+        if (request.TagIds != null && request.TagIds.Any())
+        {
+            var companyTagList = request.TagIds.Select(tagId => new CompanyTag() { CompanyId = newCompany.Id, TagId = tagId }).ToList();
+            await _tagRepository.AddCompanyTagsAsync(companyTagList);
+        }
+
+        // get new company
+        var company = await _companyRepository.GetCompanyByIdAsync(newCompany.Id);
+        var companyDto = _mapper.Map<CompanyDto>(company);
+        return companyDto;
+    }
+
     public async Task<TranslatorDto> UpdateTranslatorAsync(UpdateTranslatorRequest request)
     {
         var user = await _userRepository.GetUserByGuidAsync(request.UserData.Id);
@@ -122,11 +236,106 @@ public class UserService : IUserService
         return await GetTranslatorByGuidAsync(user.Id);
     }
 
+    public async Task<CompanyDto> UpdateCompanyAsync(UpdateCompanyRequest request)
+    {
+        var user = await _userRepository.GetUserByGuidAsync(request.UserData.Id);
+        if (user == null || user.Disabled)
+        {
+            throw new BadRequestException("Wrong company id");
+        }
+        
+        var company = await _companyRepository.GetAllCompanyDataByGuidAsync(request.UserData.Id);
+        if (company == null)
+        {
+            throw new BadRequestException("User has no company");
+        }
+        
+        if (!await AreAllTagIdsRealAsync(request.TagIds))
+        {
+            throw new BadRequestException("Wrong tag ids", "9003");
+        }
+
+        if (user.Email != request.UserData.Email)
+        {
+            var userToCheck = await _userRepository.GetUserByEmailAsync(request.UserData.Email);
+            if (userToCheck != null)
+            {
+                throw new BadRequestException("User with this email already exists");
+            }
+        }
+        
+        user = user.GetUpdatedUser(_mapper.Map<User>(request.UserData));
+        await _userRepository.UpdateUserAsync(user);
+
+        company.Edrpou = request.Edrpou;
+        company.Name = request.Name;
+        company.Website = request.Website;
+        company.DirectorPosition = request.DirectorPosition;
+        company.IBAN = request.IBAN;
+        company.DirectorUserName = request.UserData.UserName;
+        await _companyRepository.UpdateCompanyAsync(company);
+
+        // company times
+        await _companyRepository.RemoveCompanyTimesAsync(company.Id);
+        var listOfTimes = _mapper.Map<List<CompanyWorkTime>>(request.WorkTime);
+        foreach (var time in listOfTimes)
+        {
+            time.CompanyId = company.Id;
+        }
+        await _companyRepository.AddCompanyTimesAsync(listOfTimes);
+
+        // tags
+        await _tagRepository.RemoveCompanyTagsAsync(company.Id);
+        if (request.TagIds != null && request.TagIds.Any())
+        {
+            var companyTagList = request.TagIds.Select(tagId => new CompanyTag() { CompanyId = company.Id, TagId = tagId }).ToList();
+            await _tagRepository.AddCompanyTagsAsync(companyTagList);
+        }
+        
+
+        return await GetCompanyByGuidAsync(user.Id);
+    }
+
+    public async Task ResendCompanyPasswordAndQr(ResendCompanyPasswordAndQrRequest request)
+    {
+        var company = await _companyRepository.GetAllCompanyDataByGuidAsync(request.Id);
+        if (company == null || company.Owner.Disabled)
+        {
+            throw new BadRequestException("Wrong company Id");
+        }
+        
+        var password = PasswordGenerator.GeneratePassword();
+        company.Owner.Password = HashPasswordGenerator.GenerateHash(password);
+        await _companyRepository.UpdateCompanyAsync(company);
+        
+        var text = $"CompanyId={company.Id}&InviteToken={company.InviteToken}";
+        Task.Run(() => SendPasswordWithQrCodeToEmailAsync(company.Owner.Email, password, text));
+    }
+
     public async Task DisableTranslatorAsync(Guid translatorId)
     {
-        var user = await _userRepository.GetUserWithAllDataByGuidAsync(translatorId);
-        
-        if (user == null || user.UserRoles.Select(s => s.Roles).All(r => r.Id != (int)Roles.Translator))
+        await DisableUserByRoleAsync(translatorId, Roles.Translator);
+    }
+
+    public async Task DisableClientAsync(Guid clientId)
+    {
+        await DisableUserByRoleAsync(clientId, Roles.User);
+    }
+
+    public async Task DisableAdminAsync(Guid adminId)
+    {
+        await DisableUserByRoleAsync(adminId, Roles.Admin);
+    }
+
+    public async Task DisableCompanyAsync(Guid companyId)
+    {
+        await DisableUserByRoleAsync(companyId, Roles.Company);
+    }
+
+    private async Task DisableUserByRoleAsync(Guid userId, Roles userRole)
+    {
+        var user = await _userRepository.GetUserWithAllDataByGuidAsync(userId);
+        if (user == null || user.UserRoles.Select(s => s.Roles).All(r => r.Id != (int)userRole))
         {
             throw new BadRequestException("Wrong user id");
         }
@@ -161,6 +370,20 @@ public class UserService : IUserService
         
         Console.WriteLine(res);
     }
+    
+    private async Task SendPasswordWithQrCodeToEmailAsync(string email, string password, string qrCodeString)
+    {
+        var emailModel = new SendEmailModel()
+        {
+            MailTo = email,
+            Subject = "Your new password",
+            Body = $"<h3>Пароль: {password}</h3><h4>{qrCodeString}</h4>"
+        };
+        var qrCodeBytes = QrCodeGenerator.GenerateQrCode(qrCodeString);
+        var res = await _mailerService.SendEmailAsync(emailModel, qrCodeBytes);
+        
+        Console.WriteLine(res);
+    }
 
     public async Task<TranslatorDto> GetTranslatorByGuidAsync(Guid id)
     {
@@ -188,6 +411,59 @@ public class UserService : IUserService
     {
         var users =  await GetUserListByRoleAsync(request, Roles.User);
         return await GetClientListAsync(users, request);
+    }
+    
+    public async Task<PaginatedList<AdminDto>> GetAdminListAsync(PaginatedListSearchRequest request)
+    {
+        var users =  await GetUserListByRoleAsync(request, Roles.Admin);
+        return await GetAdminListAsync(users, request);
+    }
+    
+    public async Task<PaginatedList<WorkerDto>> GetWorkersListAsync(CompanyWorkersSearchRequest request)
+    {
+        var companyWorkers = await _companyUserRepository
+            .GetCompanyUserAsync()
+            .Where(s => s.Company.Owner.Id == request.CompanyId)
+            .Select(s => s.UserId)
+            .ToListAsync();
+        var users =  await GetUserListByRoleAsync(request);
+        users = users.Where(s => companyWorkers.Contains(s.Id));
+        return await GetWorkerListAsync(users, request);
+    }
+
+    public async Task<PaginatedList<CompanyDto>> GetCompanyListAsync(PaginatedListSearchRequest request)
+    {
+        request.SearchString ??= "";
+        var company = _companyRepository.GetCompaniesAsync()
+            .Where(u => u.Owner.Disabled == false
+                        && u.Name.ToLower().Contains(request.SearchString.ToLower()));
+        
+        if (request.OrderDirection.Equals("DESC", StringComparison.CurrentCultureIgnoreCase))
+        {
+            company = company.OrderByDescending(u => u.Name);
+        }
+        
+        if (request.OrderDirection.Equals("ASC", StringComparison.CurrentCultureIgnoreCase))
+        {
+            company = company.OrderBy(u => u.Name);
+        }
+        
+        var companyList = await company.ToPaginatedListAsync(request.PageIndex, request.PageSize);
+        
+        var companyListDto = _mapper.Map<PaginatedList<CompanyDto>>(companyList);
+        
+        return companyListDto;
+    }
+
+    private async Task<CompanyDto> GetCompanyByGuidAsync(Guid id)
+    {
+        var company = await _companyRepository.GetAllCompanyDataByGuidAsync(id);
+        if (company == null || company.Owner.Disabled)
+        {
+            throw new BadRequestException("Wrong company Id");
+        }
+
+        return _mapper.Map<CompanyDto>(company);
     }
 
     public async Task Insert1000TranslatorsAsync()
@@ -290,13 +566,23 @@ public class UserService : IUserService
         return $"+380{areaCode}{centralOfficeCode}{lineNumber}";
     }
 
-    private async Task<IQueryable<User>> GetUserListByRoleAsync(PaginatedListSearchRequest request, Roles role)
+    private async Task<IQueryable<User>> GetUserListByRoleAsync(PaginatedListSearchRequest request, Roles? role = null)
     {
         request.SearchString ??= "";
-        var users = _userRepository.GetAllUsersWithAllDataAsync()
-            .Where(u => u.Disabled == false
-                        && u.UserName.ToLower().Contains(request.SearchString.ToLower())
-                        && u.UserRoles.Any(ur => ur.RoleId == (int)role));
+        IQueryable<User> users;
+        if (role == null)
+        {
+            users = _userRepository.GetAllUsersWithAllDataAsync()
+                .Where(u => u.Disabled == false
+                            && u.UserName.ToLower().Contains(request.SearchString.ToLower()));
+        }
+        else
+        {
+            users = _userRepository.GetAllUsersWithAllDataAsync()
+                .Where(u => u.Disabled == false
+                            && u.UserName.ToLower().Contains(request.SearchString.ToLower())
+                            && u.UserRoles.Any(ur => ur.RoleId == (int)role));
+        }
         
         if (request.OrderDirection.Equals("DESC", StringComparison.CurrentCultureIgnoreCase))
         {
@@ -341,6 +627,24 @@ public class UserService : IUserService
         
         return clientListDto;
     }
+
+    private async Task<PaginatedList<WorkerDto>> GetWorkerListAsync(IQueryable<User> users, PaginatedListSearchRequest request)
+    {
+        var userList = await users.ToPaginatedListAsync(request.PageIndex, request.PageSize);
+        
+        var clientListDto = _mapper.Map<PaginatedList<WorkerDto>>(userList);
+        
+        return clientListDto;
+    }
+
+    private async Task<PaginatedList<AdminDto>> GetAdminListAsync(IQueryable<User> users, PaginatedListSearchRequest request)
+    {
+        var userList = await users.ToPaginatedListAsync(request.PageIndex, request.PageSize);
+        
+        var adminListDto = _mapper.Map<PaginatedList<AdminDto>>(userList);
+        
+        return adminListDto;
+    }
     
     private WeeklyWorkScheduleDto GetWeeklyWorkSchedule(List<UserWorkScheduleDto> schedules)
     {
@@ -380,5 +684,33 @@ public class UserService : IUserService
         }
 
         return weeklyWorkSchedule;
+    }
+    
+    private async Task<bool> AreAllTagIdsRealAsync(List<int>? tagIds)
+    {
+        if (tagIds == null || !tagIds.Any())
+        {
+            return true;
+        }
+        
+        var existingTagCount = await _tagRepository.GetAllTags()
+            .Where(t => tagIds.Contains(t.Id))
+            .CountAsync();
+
+        return existingTagCount == tagIds.Count;
+    }
+    
+    private static void CheckForDuplicateDaysOfTheWeek(List<CompanyWorkTimeDto> workTimes)
+    {
+        var duplicateDays = workTimes
+            .GroupBy(wt => wt.DayOfTheWeek)
+            .Where(g => g.Count() > 1)
+            .Select(g => g.Key)
+            .ToList();
+
+        if (duplicateDays.Count != 0)
+        {
+            throw new BadRequestException($"Duplicate days found: {string.Join(", ", duplicateDays)}");
+        }
     }
 }

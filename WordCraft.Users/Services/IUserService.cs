@@ -1,5 +1,6 @@
 ﻿using WordCraft.Extensions.Pagination;
 using WordCraft.Models.Admin;
+using WordCraft.Models.Company;
 using WordCraft.Models.Pagination;
 using WordCraft.Models.Users.Dto;
 
@@ -10,10 +11,20 @@ public interface IUserService
     Task UpdateUserAvatarAsync(string url, Guid userGuid);
     Task<TranslatorDto> GetTranslatorByGuidAsync(Guid id);
     Task<PaginatedList<TranslatorDto>> GetTranslatorsListAsync(PaginatedListSearchRequest request);
+    Task<PaginatedList<WorkerDto>> GetWorkersListAsync(CompanyWorkersSearchRequest request);
+    Task<PaginatedList<AdminDto>> GetAdminListAsync(PaginatedListSearchRequest request);
+    Task<PaginatedList<CompanyDto>> GetCompanyListAsync(PaginatedListSearchRequest request);
     Task<PaginatedList<ClientDto>> GetClientListAsync(PaginatedListSearchRequest request);
     Task Insert1000TranslatorsAsync();
     Task<UserDto> GetUserByGuidAsync(Guid id);
     Task<TranslatorDto> AddTranslatorAsync(AddTranslatorRequest request);
+    Task<AdminDto> AddAdminAsync(AddAdminRequest request);
+    Task<CompanyDto> AddCompanyAsync(AddCompanyRequest request);
     Task DisableTranslatorAsync(Guid translatorId);
+    Task DisableClientAsync(Guid clientId);
+    Task DisableAdminAsync(Guid adminId);
+    Task DisableCompanyAsync(Guid companyId);
     Task<TranslatorDto> UpdateTranslatorAsync(UpdateTranslatorRequest request);
+    Task<CompanyDto> UpdateCompanyAsync(UpdateCompanyRequest request);
+    Task ResendCompanyPasswordAndQr(ResendCompanyPasswordAndQrRequest request);
 }

@@ -50,6 +50,7 @@
     <ItemGroup>
       <ProjectReference Include="..\WordCraft.Auth\WordCraft.Auth.csproj" />
       <ProjectReference Include="..\WordCraft.Automapper\WordCraft.Automapper.csproj" />
+      <ProjectReference Include="..\WordCraft.Companies\WordCraft.Companies.csproj" />
       <ProjectReference Include="..\WordCraft.Data.Access\WordCraft.Data.Access.csproj" />
       <ProjectReference Include="..\WordCraft.Data\WordCraft.Data.csproj" />
       <ProjectReference Include="..\WordCraft.Exceptions\WordCraft.Exceptions.csproj" />
@@ -57,6 +58,7 @@
       <ProjectReference Include="..\WordCraft.Models\WordCraft.Models.csproj" />
       <ProjectReference Include="..\WordCraft.Orders\WordCraft.Orders.csproj" />
       <ProjectReference Include="..\WordCraft.Storage\WordCraft.Storage.csproj" />
+      <ProjectReference Include="..\WordCraft.Tags\WordCraft.Tags.csproj" />
       <ProjectReference Include="..\WordCraft.Users\WordCraft.Users.csproj" />
       <ProjectReference Include="..\WordCraft.Validators\WordCraft.Validators.csproj" />
     </ItemGroup>
