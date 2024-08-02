@@ -57,11 +57,11 @@ public class CompanyService : ICompanyService
         await _companyUserRepository.AddCompanyUserAsync(newUserCompany);
     }
 
-    public async Task RemoveWorkerFromCompanyAsync(Guid workerId, int companyId)
+    public async Task RemoveWorkerFromCompanyAsync(Guid workerId, Guid companyId)
     {
         var userCompany = await _companyUserRepository
             .GetCompanyUserAsync()
-            .Where(s => s.UserId == workerId && s.CompanyId == companyId)
+            .Where(s => s.UserId == workerId && s.Company.Owner.Id == companyId)
             .FirstOrDefaultAsync();
 
         if (userCompany != null)
