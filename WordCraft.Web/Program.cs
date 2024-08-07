@@ -18,6 +18,7 @@ var builder = WebApplication.CreateBuilder(args);
     builder.Services.AddFluentValidator();
     builder.Services.ConfigureAutomapper();
     builder.Services.ConfigureStorage(builder.Configuration);
+    builder.Services.ConfigureStreamIo(builder.Configuration);
 }
 
 

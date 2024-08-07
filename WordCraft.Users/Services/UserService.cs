@@ -618,7 +618,7 @@ public class UserService : IUserService
         var plans = new List<string>
         {
             "Базовий", "Розширений", "Підписка", "Переклад заходу", "Консультація"
-        }; 
+        };
         foreach (var client in clientListDto.Items)
         {
             var random = new Random();
