@@ -20,5 +20,7 @@ public static class FluentValidatorExtensions
         service.AddScoped<IValidator<AddTranslatorRequest>, AddTranslatorRequestValidator>();
         service.AddScoped<IValidator<UpdatePasswordRequest>, UpdatePasswordRequestValidator>();
         service.AddScoped<IValidator<UpdateUserDataRequest>, UpdateUserDataRequestValidator>();
+        service.AddScoped<IValidator<UpdateCompanyRequest>, UpdateCompanyRequestValidator>();
+        service.AddScoped<IValidator<AddCompanyRequest>, AddCompanyRequestValidator>();
     }
 }
