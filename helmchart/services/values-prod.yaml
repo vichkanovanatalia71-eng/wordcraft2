@@ -72,7 +72,16 @@ env:
       secretKeyRef:
         name: s3-options-secret
         key: S3Options__Region
-
+  - name: StreamIoOptions__key
+    valueFrom:
+      secretKeyRef:
+        name: streamiooptions
+        key: key
+  - name: StreamIoOptions__secret
+    valueFrom:
+      secretKeyRef:
+        name: streamiooptions
+        key: secret
 resources:
   limits:
     cpu: 500m
