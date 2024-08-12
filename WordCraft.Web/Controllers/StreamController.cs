@@ -32,6 +32,6 @@ public class StreamController : ControllerBaseExtended
     {
         var userId = this.GetCurrentUserGuid();
         var token = await _streamChatService.CreateToken(userId.ToString());
-        return Ok(new StreamToken { Token = token });
+        return Ok(new StreamToken { UserId = userId, Token = token });
     }
 }
