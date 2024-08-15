@@ -71,7 +71,7 @@ public class UserController : ControllerBaseExtended
     /// </remarks>
     [HttpPatch]
     [Authorize]
-    [ProducesResponseType(typeof(UserDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status200OK)]
     public async Task<IActionResult> UpdatePassword([FromBody] UpdatePasswordRequest request)
     {
         var currentUserId = this.GetCurrentUserGuid();

@@ -612,13 +612,15 @@ public class UserService : IUserService
 
     private async Task<PaginatedList<ClientDto>> GetClientListAsync(IQueryable<User> users, PaginatedListSearchRequest request)
     {
+        users = users.Where(s => s.UserRoles.Count < 2);
+        
         var userList = await users.ToPaginatedListAsync(request.PageIndex, request.PageSize);
         
         var clientListDto = _mapper.Map<PaginatedList<ClientDto>>(userList);
         var plans = new List<string>
         {
             "Базовий", "Розширений", "Підписка", "Переклад заходу", "Консультація"
-        }; 
+        };
         foreach (var client in clientListDto.Items)
         {
             var random = new Random();

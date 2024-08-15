@@ -11,6 +11,7 @@ using WordCraft.Automapper.Profiles;
 using WordCraft.Constants;
 using WordCraft.Constants.Enums;
 using WordCraft.Extensions;
+using WordCraft.StreamIo;
 
 namespace WordCraft.Web.Extensions;
 
@@ -148,6 +149,17 @@ public static class ServiceExtensions
                 }
             )
         );
+    }
+
+    public static void ConfigureStreamIo(this IServiceCollection service, IConfiguration configuration)
+    {
+        var streamIoSection = configuration.GetSection(StreamIoOptions.SectionName);
+        service.Configure<StreamIoOptions>(streamIoSection);
+        var options = streamIoSection.Get<StreamIoOptions>();
+        
+        // Stream IO
+        service.AddSingleton<IStreamChatService>(provider => 
+            new StreamChatService(options.Key, options.Secret));
     }
     
     private static bool ValidateHost(string origin, string baseDomain)
