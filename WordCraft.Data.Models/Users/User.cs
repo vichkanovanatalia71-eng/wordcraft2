@@ -44,7 +44,8 @@ public class User
     public virtual ICollection<Order> UserOrders { get; set; }
     [NotMapped]
     public virtual ICollection<Order> TranslatorOrders { get; set; }
-
+    [NotMapped]
+    public virtual ICollection<UserDeviceToken> UserDeviceTokens { get; set; }
     [NotMapped]
     public virtual Company Company { get; set; }
     [NotMapped]

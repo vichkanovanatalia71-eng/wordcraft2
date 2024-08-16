@@ -4,6 +4,8 @@ using WordCraft.Auth.Services;
 using WordCraft.Extensions;
 using WordCraft.Models;
 using WordCraft.Models.Auth;
+using WordCraft.Models.Users;
+using WordCraft.Users.Services;
 
 namespace WordCraft.Web.Controllers;
 
@@ -12,10 +14,12 @@ namespace WordCraft.Web.Controllers;
 public class AuthController : ControllerBaseExtended
 {
     private readonly IAuthService _authService;
+    private readonly IDeviceTokenService _deviceTokenService;
     
-    public AuthController(IAuthService authService)
+    public AuthController(IAuthService authService, IDeviceTokenService deviceTokenService)
     {
         _authService = authService;
+        _deviceTokenService = deviceTokenService;
     }
 
     /// <summary>
@@ -179,8 +183,7 @@ public class AuthController : ControllerBaseExtended
     /// Logs out the currently authenticated user.
     /// </summary>
     /// <remarks>
-    /// This endpoint requires authorization (user must be signed in). Upon successful 
-    /// logout, the user's refresh token associated with the access token will be revoked.
+    /// This endpoint requires authorization (user must be signed in). 
     /// </remarks>
     /// <returns>
     /// On success:
@@ -189,10 +192,12 @@ public class AuthController : ControllerBaseExtended
     /// </returns>
     [HttpPost]
     [Authorize]
-    public async Task<IActionResult> LogOut()
+    public async Task<IActionResult> LogOut([FromBody] ClearDeviceIdRequest request)
     {
-        var email = this.GetUserEmailOrDefaultFromHttpContext();
-        await _authService.RevokeRefreshTokenAsync(email ?? string.Empty);
+        //var email = this.GetUserEmailOrDefaultFromHttpContext();
+        //await _authService.RevokeRefreshTokenAsync(email ?? string.Empty);
+        var userId = this.GetCurrentUserGuid();
+        await _deviceTokenService.RemoveDeviceTokenAsync(userId, request.DeviceId);
         return Ok();
     }
 }

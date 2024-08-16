@@ -369,6 +369,33 @@ namespace WordCraft.Data.Migrations
                     b.ToTable("Users");
                 });
 
+            modelBuilder.Entity("WordCraft.Data.Models.Users.UserDeviceToken", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasDefaultValueSql("gen_random_uuid()");
+
+                    b.Property<string>("DeviceId")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
+                    b.Property<string>("Token")
+                        .HasMaxLength(1024)
+                        .HasColumnType("character varying(1024)");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId", "DeviceId")
+                        .IsUnique();
+
+                    b.ToTable("UserDeviceTokens");
+                });
+
             modelBuilder.Entity("WordCraft.Data.Models.Users.UserRole", b =>
                 {
                     b.Property<int>("RoleId")
@@ -500,6 +527,17 @@ namespace WordCraft.Data.Migrations
                     b.Navigation("Tag");
                 });
 
+            modelBuilder.Entity("WordCraft.Data.Models.Users.UserDeviceToken", b =>
+                {
+                    b.HasOne("WordCraft.Data.Models.Users.User", "User")
+                        .WithMany("UserDeviceTokens")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("WordCraft.Data.Models.Users.UserRole", b =>
                 {
                     b.HasOne("WordCraft.Data.Models.Users.Role", "Roles")
@@ -558,6 +596,8 @@ namespace WordCraft.Data.Migrations
                     b.Navigation("CompanyUsers");
 
                     b.Navigation("TranslatorOrders");
+
+                    b.Navigation("UserDeviceTokens");
 
                     b.Navigation("UserFiles");
 

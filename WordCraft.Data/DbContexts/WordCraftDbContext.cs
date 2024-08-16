@@ -22,6 +22,7 @@ public class WordCraftDbContext : DbContext
     public DbSet<CompanyWorkTime> CompanyWorkTimes { get; set; }
     public DbSet<WcTag> Tags { get; set; }
     public DbSet<CompanyTag> CompanyTags { get; set; }
+    public DbSet<UserDeviceToken> UserDeviceTokens { get; set; }
     
     public WordCraftDbContext(DbContextOptions<WordCraftDbContext> options) : base(options)
     {
