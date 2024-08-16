@@ -2,7 +2,9 @@
 using Microsoft.AspNetCore.Mvc;
 using WordCraft.Extensions;
 using WordCraft.Models.StreamIo;
+using WordCraft.Models.Users;
 using WordCraft.StreamIo;
+using WordCraft.Users.Services;
 
 namespace WordCraft.Web.Controllers;
 
@@ -11,10 +13,12 @@ namespace WordCraft.Web.Controllers;
 public class StreamController : ControllerBaseExtended
 {
     private readonly IStreamChatService _streamChatService;
+    private readonly IDeviceTokenService _deviceTokenService;
     
-    public StreamController(IStreamChatService streamChatService)
+    public StreamController(IStreamChatService streamChatService, IDeviceTokenService deviceTokenService)
     {
         _streamChatService = streamChatService;
+        _deviceTokenService = deviceTokenService;
     }
 
     /// <summary>
@@ -33,5 +37,24 @@ public class StreamController : ControllerBaseExtended
         var userId = this.GetCurrentUserGuid();
         var token = await _streamChatService.CreateToken(userId.ToString());
         return Ok(new StreamToken { UserId = userId, Token = token });
+    }
+
+    /// <summary>
+    /// Updates the device ID and FirebaseToken for the currently authenticated user.
+    /// </summary>
+    /// <param name="request">Contains the new device ID and token.</param>
+    /// <returns>No content (200) on success.</returns>
+    /// <response code="200">OK - Device ID updated successfully.</response>
+    /// <remarks>
+    /// Requires any authenticated user role.
+    /// </remarks>
+    [HttpPost]
+    [Authorize]
+    [ProducesResponseType( StatusCodes.Status200OK)]
+    public async Task<IActionResult> UpdateDeviceIdAndToken([FromBody] UpdateDeviceIdRequest request)
+    {
+        var userId = this.GetCurrentUserGuid();
+        await _deviceTokenService.UpdateDeviceIdAsync(userId, request.Token, request.DeviceId);
+        return Ok();
     }
 }

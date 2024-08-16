@@ -27,6 +27,7 @@ public static class DIExtensions
         service.AddTransient<IOrderService, OrderService>();
         service.AddTransient<ICompanyService, CompanyService>();
         service.AddTransient<ITagService, TagService>();
+        service.AddTransient<IDeviceTokenService, DeviceTokenService>();
         
         // Repositories
         service.AddTransient<IUserRepository, UserRepository>();
@@ -37,5 +38,6 @@ public static class DIExtensions
         service.AddTransient<ICompanyUserRepository, CompanyUserRepository>();
         service.AddTransient<ICompanyRepository, CompanyRepository>();
         service.AddTransient<ITagRepository, TagRepository>();
+        service.AddTransient<IUserDeviceTokenRepository, UserDeviceTokenRepository>();
     }
 }
