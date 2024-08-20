@@ -88,32 +88,43 @@ public static class ServiceExtensions
         var environment = EnvironmentExtension.MapEnvironmentNameToEnum(environmentName);
         
         service.AddCors(options =>
-            options.AddPolicy("Dev", builder =>
             {
-                // Allow multiple methods
-                builder.WithMethods("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS")
-                    .WithHeaders(
-                        HeaderNames.Accept,
-                        HeaderNames.ContentType,
-                        HeaderNames.Authorization,
-                        HeaderNames.Baggage,
-                        "sentry-trace")
-                    .AllowCredentials()
-                    .SetIsOriginAllowed(origin =>
-                    {
-                        if (environment is EnvironmentNames.Dev)
+                options.AddPolicy("Dev", builder =>
+                {
+                    // Allow multiple methods
+                    builder.WithMethods("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS")
+                        .WithHeaders(
+                            HeaderNames.Accept,
+                            HeaderNames.ContentType,
+                            HeaderNames.Authorization,
+                            HeaderNames.Baggage,
+                            "sentry-trace")
+                        .AllowCredentials()
+                        .SetIsOriginAllowed(origin =>
                         {
-                            if (origin.Contains("web-dev.word-craft.surdo.org.ua")) return true;
-                            if (origin.Contains("web-staging.word-craft.surdo.org.ua")) return true;
-                        }
-                        if (string.IsNullOrWhiteSpace(origin)) return false;
-                        // Allow testing for Local environment
-                        if (environment is EnvironmentNames.Local || (environment is EnvironmentNames.Dev && origin.StartsWith("https://localhost")))
-                            return true;
-                        // Check if it's correct for Dev, Stage and Prod environments
-                        return ValidateHost(origin, authOptions!.BaseDomain);
-                    });
-            })
+                            if (environment is EnvironmentNames.Dev)
+                            {
+                                if (origin.Contains("web-dev.word-craft.surdo.org.ua")) return true;
+                                if (origin.Contains("web-staging.word-craft.surdo.org.ua")) return true;
+                            }
+
+                            if (string.IsNullOrWhiteSpace(origin)) return false;
+                            // Allow testing for Local environment
+                            if (environment is EnvironmentNames.Local || (environment is EnvironmentNames.Dev &&
+                                                                          origin.StartsWith("https://localhost")))
+                                return true;
+                            // Check if it's correct for Dev, Stage and Prod environments
+                            return ValidateHost(origin, authOptions!.BaseDomain);
+                        });
+                });
+                
+                options.AddPolicy("AllowSpecificEndpoint", policy =>
+                {
+                    policy.AllowAnyOrigin()
+                        .AllowAnyMethod()
+                        .AllowAnyHeader();
+                });
+            }
         );
     }
     

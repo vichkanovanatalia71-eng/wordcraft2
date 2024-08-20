@@ -346,6 +346,9 @@ namespace WordCraft.Data.Migrations
                         .HasMaxLength(13)
                         .HasColumnType("character varying(13)");
 
+                    b.Property<byte?>("PlanId")
+                        .HasColumnType("smallint");
+
                     b.Property<string>("RefreshToken")
                         .HasMaxLength(1024)
                         .HasColumnType("character varying(1024)");

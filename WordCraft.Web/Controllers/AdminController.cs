@@ -8,6 +8,7 @@ using WordCraft.Models;
 using WordCraft.Models.Admin;
 using WordCraft.Models.Company;
 using WordCraft.Models.Pagination;
+using WordCraft.Models.Plans;
 using WordCraft.Models.Users.Dto;
 using WordCraft.Models.UsersWorkSchedule;
 using WordCraft.Users.Services;
@@ -46,6 +47,25 @@ public class AdminController : ControllerBaseExtended
     public async Task<IActionResult> GetTranslatorsList([FromBody] PaginatedListSearchRequest request)
     {
         var translatorsList = await _userService.GetTranslatorsListAsync(request);
+        return Ok(translatorsList);
+    }
+    
+    /// <summary>
+    /// Gets a paginated list of user plans.
+    /// </summary>
+    /// <param name="request">The search criteria for filtering user plans.</param>
+    /// <returns>A paginated list of user plan data.</returns>
+    /// <response code="200">OK - The list of user plans was retrieved successfully.</response>
+    /// <remarks>
+    /// Requires SuperAdmin or Admin role.
+    /// </remarks>
+    [HttpPost]
+    [Route("[Action]")]
+    [Authorize(Roles = nameof(Roles.SuperAdmin) + "," + nameof(Roles.Admin))]
+    [ProducesResponseType(typeof(PaginatedList<UserPlanDto>), StatusCodes.Status200OK)]
+    public async Task<IActionResult> GetClientsPlansList([FromBody] PaginatedListSearchRequest request)
+    {
+        var translatorsList = await _userService.GetPlansListAsync(request);
         return Ok(translatorsList);
     }
 
@@ -279,6 +299,42 @@ public class AdminController : ControllerBaseExtended
     }
     
     /// <summary>
+    /// Updates a client's plan.
+    /// </summary>
+    /// <param name="request">Contains the client ID and the new plan ID.</param>
+    /// <returns>No content (200) on success.</returns>
+    /// <response code="200">OK - Client's plan updated successfully.</response>
+    /// <remarks>
+    /// Requires SuperAdmin or Admin role.
+    /// </remarks>
+    [HttpPatch]
+    [Route("[Action]")]
+    [Authorize(Roles = nameof(Roles.SuperAdmin) + "," + nameof(Roles.Admin))]
+    public async Task<IActionResult> UpdateClientPlan([FromBody] UpdatePlanRequest request)
+    {
+        await _userService.UpdateClientPlanAsync(request.ClientId, request.PlanId);
+        return Ok();
+    }
+    
+    /// <summary>
+    /// Removes a client's plan.
+    /// </summary>
+    /// <param name="clientId">The ID of the client.</param>
+    /// <returns>No content (200) on success.</returns>
+    /// <response code="200">OK - Client's plan removed successfully.</response>
+    /// <remarks>
+    /// Requires SuperAdmin or Admin role.
+    /// </remarks>
+    [HttpDelete]
+    [Route("[Action]")]
+    [Authorize(Roles = nameof(Roles.SuperAdmin) + "," + nameof(Roles.Admin))]
+    public async Task<IActionResult> RemoveClientPlan([FromQuery] Guid clientId)
+    {
+        await _userService.UpdateClientPlanAsync(clientId, null);
+        return Ok();
+    }
+    
+    /// <summary>
     /// Disables a translator by ID.
     /// </summary>
     /// <param name="translatorId">The unique identifier of the translator to disable.</param>
@@ -426,5 +482,4 @@ public class AdminController : ControllerBaseExtended
         await _userService.ResendCompanyPasswordAndQr(request);
         return Ok();
     }
-    
 }

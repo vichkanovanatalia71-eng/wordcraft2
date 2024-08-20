@@ -25,6 +25,7 @@ public class User
     public bool EmailConfirmed { get; set; }
     public string Password { get; set; }
     public DateTime CreatedAt { get; set; }
+    public byte? PlanId { get; set; }
     public bool Disabled { get; set; }
     public DateTime? DisabledAt { get; set; }
     public string Comment { get; set; }
