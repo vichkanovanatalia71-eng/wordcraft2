@@ -46,6 +46,9 @@ public class UserConfiguration : IEntityTypeConfiguration<User>
             .Property(u => u.DisabledAt)
             .IsRequired(false);
         builder
+            .Property(u => u.PlanId)
+            .IsRequired(false);
+        builder
             .Property(u => u.OtpExpiredAt)
             .IsRequired(false);
         builder

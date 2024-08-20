@@ -11,6 +11,7 @@ public interface IUserService
     Task UpdateUserAvatarAsync(string url, Guid userGuid);
     Task<TranslatorDto> GetTranslatorByGuidAsync(Guid id);
     Task<PaginatedList<TranslatorDto>> GetTranslatorsListAsync(PaginatedListSearchRequest request);
+    Task<PaginatedList<UserPlanDto>> GetPlansListAsync(PaginatedListSearchRequest request);
     Task<PaginatedList<WorkerDto>> GetWorkersListAsync(CompanyWorkersSearchRequest request);
     Task<PaginatedList<AdminDto>> GetAdminListAsync(PaginatedListSearchRequest request);
     Task<PaginatedList<CompanyDto>> GetCompanyListAsync(PaginatedListSearchRequest request);
@@ -26,5 +27,6 @@ public interface IUserService
     Task DisableCompanyAsync(Guid companyId);
     Task<TranslatorDto> UpdateTranslatorAsync(UpdateTranslatorRequest request);
     Task<CompanyDto> UpdateCompanyAsync(UpdateCompanyRequest request);
+    Task UpdateClientPlanAsync(Guid clientId, byte? planId);
     Task ResendCompanyPasswordAndQr(ResendCompanyPasswordAndQrRequest request);
 }
