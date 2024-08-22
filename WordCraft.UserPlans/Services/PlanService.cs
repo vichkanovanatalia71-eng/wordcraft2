@@ -30,4 +30,15 @@ public class PlanService : IPlanService
         var newPlanRequest = _mapper.Map<PlanRequest>(planRequest);
         await _planRequestRepository.AddPlanRequestAsync(newPlanRequest);
     }
+
+    public async Task RemovePlanRequestAsync(Guid requestPlanId)
+    {
+        var plan = await _planRequestRepository.GetPlanRequestByIdAsync(requestPlanId);
+        if (plan == null)
+        {
+            throw new BadRequestException("RequestPlanId not found", "9007");
+        }
+
+        await _planRequestRepository.RemovePlanRequestAsync(plan);
+    }
 }

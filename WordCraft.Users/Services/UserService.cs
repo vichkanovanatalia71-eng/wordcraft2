@@ -4,9 +4,11 @@ using WordCraft.Auth.Security;
 using WordCraft.Constants.Enums;
 using WordCraft.Data.Access.Repositories.Companies;
 using WordCraft.Data.Access.Repositories.Tags;
+using WordCraft.Data.Access.Repositories.UserPlans;
 using WordCraft.Data.Access.Repositories.Users;
 using WordCraft.Data.Access.Repositories.WorkSchedules;
 using WordCraft.Data.Models.Companies;
+using WordCraft.Data.Models.Plans;
 using WordCraft.Data.Models.Tags;
 using WordCraft.Data.Models.Users;
 using WordCraft.Data.Models.WorkSchedule;
@@ -35,10 +37,12 @@ public class UserService : IUserService
     private readonly IMapper _mapper;
     private readonly IMailerService _mailerService;
     private readonly ITagRepository _tagRepository;
+    private readonly IPlanRequestRepository _planRequestRepository;
     
     public UserService(IUserRepository userRepository, IMapper mapper, IUserRoleRepository userRoleRepository,
         IUserWorkScheduleRepository userWorkScheduleRepository, IMailerService mailerService,
-        ICompanyRepository companyRepository, ICompanyUserRepository companyUserRepository, ITagRepository tagRepository)
+        ICompanyRepository companyRepository, ICompanyUserRepository companyUserRepository, ITagRepository tagRepository,
+        IPlanRequestRepository planRequestRepository)
     {
         _userRepository = userRepository;
         _userRoleRepository = userRoleRepository;
@@ -48,6 +52,7 @@ public class UserService : IUserService
         _companyRepository = companyRepository;
         _companyUserRepository = companyUserRepository;
         _tagRepository = tagRepository;
+        _planRequestRepository = planRequestRepository;
     }
 
     public async Task UpdateUserAvatarAsync(string url, Guid userGuid)
@@ -436,6 +441,48 @@ public class UserService : IUserService
     {
         var users =  await GetUserListByRoleAsync(request, new List<Roles> { Roles.User, Roles.Company });
         return await GetPlansListAsync(users, request);
+    }
+
+    public async Task<PaginatedList<UserPlanModel>> GetPlanRequestsListAsync(PaginatedListSearchRequest request)
+    {
+        var requests = _planRequestRepository.GetAllPlanRequests();
+        var users =  await GetUserListByRoleAsync(request, new List<Roles> { Roles.User, Roles.Company });
+        var res = requests.GroupJoin(users, r => r.Email, u => u.Email, (req, usr) => new { req, usr })
+            .SelectMany(
+                x => x.usr.DefaultIfEmpty(),
+                (x, usr) => new UserPlanModel()
+                {
+                    OldPlanId = usr != null ? usr.PlanId : (byte?)null,
+                    NewPlanId = x.req.PlanId,
+                    AvatarUrl = usr != null ? usr.AvatarUrl : null,
+                    DirectorPosition = x.req.DirectorPosition,
+                    IBAN = x.req.IBAN,
+                    Edrpou = x.req.Edrpou,
+                    Name = x.req.Name,
+                    Email = x.req.Email,
+                    UserId = usr != null ? usr.Id : null,
+                    RequestId = x.req.Id,
+                    Phone = x.req.Phone,
+                    UserName = x.req.UserName,
+                    OldPlan = usr != null ? EnumExtension.GetEnumDescription((Plans)usr.PlanId!) : null,
+                    NewPlan = EnumExtension.GetEnumDescription((Plans)x.req.PlanId)
+                }
+            );
+        
+        if (request.OrderDirection.Equals("DESC", StringComparison.CurrentCultureIgnoreCase))
+        {
+            res = res
+                .OrderBy(s => s.UserId)
+                .ThenByDescending(u => u.UserName);
+        }
+        else if (request.OrderDirection.Equals("ASC", StringComparison.CurrentCultureIgnoreCase))
+        {
+            res = res
+                .OrderBy(s => s.UserId)
+                .ThenBy(u => u.UserName);
+        }
+        
+        return await res.ToPaginatedListAsync(request.PageIndex, request.PageSize);
     }
     
     public async Task<PaginatedList<AdminDto>> GetAdminListAsync(PaginatedListSearchRequest request)
