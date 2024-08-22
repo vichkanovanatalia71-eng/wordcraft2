@@ -3,6 +3,8 @@ using Microsoft.AspNetCore.Mvc;
 using WordCraft.Constants.Enums;
 using WordCraft.Extensions;
 using WordCraft.Models;
+using WordCraft.Models.UserPlans;
+using WordCraft.UserPlans.Services;
 
 namespace WordCraft.Web.Controllers;
 
@@ -10,6 +12,13 @@ namespace WordCraft.Web.Controllers;
 [Route("[controller]/[action]")]
 public class PlansController : ControllerBaseExtended
 {
+    private readonly IPlanService _planService;
+
+    public PlansController(IPlanService planService)
+    {
+        _planService = planService;
+    }
+    
     /// <summary>
     /// Gets a list of available plans with their values and names.
     /// </summary>
@@ -31,4 +40,25 @@ public class PlansController : ControllerBaseExtended
 
         return Ok(listOfPlans);
     }
+
+    /// <summary>
+    /// Orders a plan.
+    /// </summary>
+    /// <param name="request">Contains the plan ID and optional details.</param>
+    /// <returns>No content (200) on success.</returns>
+    /// <response code="200">OK - The plan was ordered successfully.</response>
+    /// <response code="400">BadRequest - Invalid request data (e.g., plan not found or insufficient funds).</response>
+    /// <remarks>
+    /// Allows CORS from specific origins (configured in 'AllowSpecificEndpoint').
+    /// </remarks>
+    [HttpPost]
+    [EnableCors("AllowSpecificEndpoint")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ErrorHandlerResponse), StatusCodes.Status400BadRequest)]
+    public async Task<IActionResult> OrderPlan([FromBody] OrderPlanRequest request)
+    {
+        await _planService.AddPlanRequestAsync(request);
+        return Ok();
+    }
+    
 }
