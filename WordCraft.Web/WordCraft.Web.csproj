@@ -57,6 +57,7 @@
       <ProjectReference Include="..\WordCraft.Extensions\WordCraft.Extensions.csproj" />
       <ProjectReference Include="..\WordCraft.Models\WordCraft.Models.csproj" />
       <ProjectReference Include="..\WordCraft.Orders\WordCraft.Orders.csproj" />
+      <ProjectReference Include="..\WordCraft.UserPlans\WordCraft.UserPlans.csproj" />
       <ProjectReference Include="..\WordCraft.Storage\WordCraft.Storage.csproj" />
       <ProjectReference Include="..\WordCraft.StreamIo\WordCraft.StreamIo.csproj" />
       <ProjectReference Include="..\WordCraft.Tags\WordCraft.Tags.csproj" />

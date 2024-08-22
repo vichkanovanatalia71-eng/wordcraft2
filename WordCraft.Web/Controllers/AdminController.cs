@@ -8,7 +8,7 @@ using WordCraft.Models;
 using WordCraft.Models.Admin;
 using WordCraft.Models.Company;
 using WordCraft.Models.Pagination;
-using WordCraft.Models.Plans;
+using WordCraft.Models.UserPlans;
 using WordCraft.Models.Users.Dto;
 using WordCraft.Models.UsersWorkSchedule;
 using WordCraft.Users.Services;

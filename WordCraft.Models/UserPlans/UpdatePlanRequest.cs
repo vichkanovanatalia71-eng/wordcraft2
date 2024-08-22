@@ -1,4 +1,4 @@
-﻿namespace WordCraft.Models.Plans;
+﻿namespace WordCraft.Models.UserPlans;
 
 public class UpdatePlanRequest
 {
