@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Mvc;
 using WordCraft.Companies.Services;
 using WordCraft.Constants.Enums;
+using WordCraft.Data.Models.Plans;
 using WordCraft.Extensions;
 using WordCraft.Extensions.Pagination;
 using WordCraft.Models;
@@ -11,6 +12,7 @@ using WordCraft.Models.Pagination;
 using WordCraft.Models.UserPlans;
 using WordCraft.Models.Users.Dto;
 using WordCraft.Models.UsersWorkSchedule;
+using WordCraft.UserPlans.Services;
 using WordCraft.Users.Services;
 
 namespace WordCraft.Web.Controllers;
@@ -23,12 +25,15 @@ public class AdminController : ControllerBaseExtended
     private readonly IUserService _userService;
     private readonly IUserWorkScheduleService _userWorkScheduleService;
     private readonly ICompanyService _companyService;
+    private readonly IPlanService _planService;
     
-    public AdminController(IUserService userService, IUserWorkScheduleService userWorkScheduleService, ICompanyService companyService)
+    public AdminController(IUserService userService, IUserWorkScheduleService userWorkScheduleService, ICompanyService companyService,
+        IPlanService planService)
     {
         _userService = userService;
         _userWorkScheduleService = userWorkScheduleService;
         _companyService = companyService;
+        _planService = planService;
     }
 
     /// <summary>
@@ -65,8 +70,27 @@ public class AdminController : ControllerBaseExtended
     [ProducesResponseType(typeof(PaginatedList<UserPlanDto>), StatusCodes.Status200OK)]
     public async Task<IActionResult> GetClientsPlansList([FromBody] PaginatedListSearchRequest request)
     {
-        var translatorsList = await _userService.GetPlansListAsync(request);
-        return Ok(translatorsList);
+        var clientPlanList = await _userService.GetPlansListAsync(request);
+        return Ok(clientPlanList);
+    }
+    
+    /// <summary>
+    /// Gets a paginated list of client plan requests.
+    /// </summary>
+    /// <param name="request">The search criteria for filtering plan requests.</param>
+    /// <returns>A paginated list of user plan model data.</returns>
+    /// <response code="200">OK - The list of plan requests was retrieved successfully.</response>
+    /// <remarks>
+    /// Requires SuperAdmin or Admin role.
+    /// </remarks>
+    [HttpPost]
+    [Route("[Action]")]
+    [Authorize(Roles = nameof(Roles.SuperAdmin) + "," + nameof(Roles.Admin))]
+    [ProducesResponseType(typeof(PaginatedList<UserPlanModel>), StatusCodes.Status200OK)]
+    public async Task<IActionResult> GetClientsPlanRequestsList([FromBody] PaginatedListSearchRequest request)
+    {
+        var list = await _userService.GetPlanRequestsListAsync(request);
+        return Ok(list);
     }
 
     /// <summary>
@@ -403,6 +427,24 @@ public class AdminController : ControllerBaseExtended
     public async Task<IActionResult> RemoveAdmin([FromQuery] Guid adminId)
     {
         await _userService.DisableAdminAsync(adminId);
+        return Ok();
+    }
+    
+    /// <summary>
+    /// Removes a plan request.
+    /// </summary>
+    /// <param name="requestPlanId">The ID of the plan request to remove.</param>
+    /// <returns>No content (200) on success.</returns>
+    /// <response code="200">OK - The plan request was removed successfully.</response>
+    /// <remarks>
+    /// Requires SuperAdmin or Admin role.
+    /// </remarks>
+    [HttpDelete]
+    [Route("[Action]")]
+    [Authorize(Roles = nameof(Roles.SuperAdmin) + "," + nameof(Roles.Admin))]
+    public async Task<IActionResult> RemovePlanRequest([FromQuery] Guid requestPlanId)
+    {
+        await _planService.RemovePlanRequestAsync(requestPlanId);
         return Ok();
     }
     

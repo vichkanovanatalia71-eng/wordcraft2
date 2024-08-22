@@ -1,4 +1,5 @@
-﻿using WordCraft.Extensions.Pagination;
+﻿using WordCraft.Data.Models.Plans;
+using WordCraft.Extensions.Pagination;
 using WordCraft.Models.Admin;
 using WordCraft.Models.Company;
 using WordCraft.Models.Pagination;
@@ -12,6 +13,7 @@ public interface IUserService
     Task<TranslatorDto> GetTranslatorByGuidAsync(Guid id);
     Task<PaginatedList<TranslatorDto>> GetTranslatorsListAsync(PaginatedListSearchRequest request);
     Task<PaginatedList<UserPlanDto>> GetPlansListAsync(PaginatedListSearchRequest request);
+    Task<PaginatedList<UserPlanModel>> GetPlanRequestsListAsync(PaginatedListSearchRequest request);
     Task<PaginatedList<WorkerDto>> GetWorkersListAsync(CompanyWorkersSearchRequest request);
     Task<PaginatedList<AdminDto>> GetAdminListAsync(PaginatedListSearchRequest request);
     Task<PaginatedList<CompanyDto>> GetCompanyListAsync(PaginatedListSearchRequest request);
