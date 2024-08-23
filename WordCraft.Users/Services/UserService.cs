@@ -21,6 +21,7 @@ using WordCraft.Models.Admin;
 using WordCraft.Models.Company;
 using WordCraft.Models.Mailer;
 using WordCraft.Models.Pagination;
+using WordCraft.Models.UserPlans;
 using WordCraft.Models.Users.Dto;
 using WordCraft.Models.UsersWorkSchedule;
 using WordCraft.Users.Helpers;
@@ -302,10 +303,10 @@ public class UserService : IUserService
         return await GetCompanyByGuidAsync(user.Id);
     }
 
-    public async Task UpdateClientPlanAsync(Guid clientId, byte? planId)
+    public async Task UpdateClientPlanAsync(Guid clientId, UpdatePlanRequest request)
     {
         var planIds = EnumExtension.GetIntEnumIds<Plans>();
-        if (planId != null && !planIds.Contains((int)planId))
+        if (request.PlanId != null && !planIds.Contains((int)request.PlanId))
         {
             throw new BadRequestException("Wrong plan id", "9004");
         }
@@ -316,7 +317,11 @@ public class UserService : IUserService
             throw new BadRequestException("Wrong user id", "9005");
         }
 
-        user.PlanId = planId;
+        user.PlanId = request.PlanId;
+        user.ContractNumber = request.ContractNumber;
+        user.ContractStartAt = request.ContractStartAt;
+        user.ContractFinishAt = request.ContractFinishAt;
+        
         await _userRepository.UpdateUserAsync(user);
     }
 

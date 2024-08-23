@@ -3,6 +3,7 @@ using WordCraft.Extensions.Pagination;
 using WordCraft.Models.Admin;
 using WordCraft.Models.Company;
 using WordCraft.Models.Pagination;
+using WordCraft.Models.UserPlans;
 using WordCraft.Models.Users.Dto;
 
 namespace WordCraft.Users.Services;
@@ -29,6 +30,6 @@ public interface IUserService
     Task DisableCompanyAsync(Guid companyId);
     Task<TranslatorDto> UpdateTranslatorAsync(UpdateTranslatorRequest request);
     Task<CompanyDto> UpdateCompanyAsync(UpdateCompanyRequest request);
-    Task UpdateClientPlanAsync(Guid clientId, byte? planId);
+    Task UpdateClientPlanAsync(Guid clientId, UpdatePlanRequest request);
     Task ResendCompanyPasswordAndQr(ResendCompanyPasswordAndQrRequest request);
 }
