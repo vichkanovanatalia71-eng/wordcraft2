@@ -34,6 +34,9 @@ public class User
     public string? RefreshToken { get; set; }
     public string Otp { get; set; }
     public DateTime? OtpExpiredAt { get; set; }
+    public string ContractNumber { get; set; }
+    public DateTime? ContractStartAt { get; set; }
+    public DateTime? ContractFinishAt { get; set; }
     
     [NotMapped]
     public virtual ICollection<UserRole> UserRoles { get; set; }

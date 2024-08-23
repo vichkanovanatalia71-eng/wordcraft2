@@ -78,6 +78,10 @@ public class UserConfiguration : IEntityTypeConfiguration<User>
             .Property(u => u.Comment)
             .IsRequired(false)
             .HasMaxLength(1024);
+        builder
+            .Property(u => u.ContractNumber)
+            .IsRequired(false)
+            .HasMaxLength(50);
         
         builder
             .HasMany(u => u.UserWorkSchedule)

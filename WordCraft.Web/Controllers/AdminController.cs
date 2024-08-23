@@ -336,7 +336,7 @@ public class AdminController : ControllerBaseExtended
     [Authorize(Roles = nameof(Roles.SuperAdmin) + "," + nameof(Roles.Admin))]
     public async Task<IActionResult> UpdateClientPlan([FromBody] UpdatePlanRequest request)
     {
-        await _userService.UpdateClientPlanAsync(request.ClientId, request.PlanId);
+        await _userService.UpdateClientPlanAsync(request.ClientId, request);
         return Ok();
     }
     
