@@ -343,6 +343,35 @@ namespace WordCraft.Data.Migrations
                         });
                 });
 
+            modelBuilder.Entity("WordCraft.Data.Models.Users.TranslatorHistory", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasDefaultValueSql("gen_random_uuid()");
+
+                    b.Property<string>("Comment")
+                        .HasMaxLength(512)
+                        .HasColumnType("character varying(512)");
+
+                    b.Property<bool>("IsWorking")
+                        .HasColumnType("boolean");
+
+                    b.Property<DateTime>("TimeChanged")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasDefaultValueSql("current_timestamp");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("TranslatorHistories");
+                });
+
             modelBuilder.Entity("WordCraft.Data.Models.Users.User", b =>
                 {
                     b.Property<Guid>("Id")
@@ -590,6 +619,17 @@ namespace WordCraft.Data.Migrations
                     b.Navigation("Tag");
                 });
 
+            modelBuilder.Entity("WordCraft.Data.Models.Users.TranslatorHistory", b =>
+                {
+                    b.HasOne("WordCraft.Data.Models.Users.User", "User")
+                        .WithMany("TranslatorHistories")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("WordCraft.Data.Models.Users.UserDeviceToken", b =>
                 {
                     b.HasOne("WordCraft.Data.Models.Users.User", "User")
@@ -657,6 +697,8 @@ namespace WordCraft.Data.Migrations
                         .IsRequired();
 
                     b.Navigation("CompanyUsers");
+
+                    b.Navigation("TranslatorHistories");
 
                     b.Navigation("TranslatorOrders");
 
