@@ -31,6 +31,7 @@ public static class DIExtensions
         service.AddTransient<ITagService, TagService>();
         service.AddTransient<IDeviceTokenService, DeviceTokenService>();
         service.AddTransient<IPlanService, PlanService>();
+        service.AddTransient<ITranslatorService, TranslatorService>();
         
         // Repositories
         service.AddTransient<IUserRepository, UserRepository>();
@@ -43,5 +44,6 @@ public static class DIExtensions
         service.AddTransient<ITagRepository, TagRepository>();
         service.AddTransient<IUserDeviceTokenRepository, UserDeviceTokenRepository>();
         service.AddTransient<IPlanRequestRepository, PlanRequestRepository>();
+        service.AddTransient<ITranslatorHistoryRepository, TranslatorHistoryRepository>();
     }
 }

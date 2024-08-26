@@ -54,4 +54,8 @@ public class User
     public virtual Company Company { get; set; }
     [NotMapped]
     public virtual ICollection<CompanyUser> CompanyUsers { get; set; }
+    
+    [NotMapped]
+    public virtual ICollection<TranslatorHistory> TranslatorHistories { get; set; }
+
 }
