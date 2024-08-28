@@ -30,6 +30,6 @@ public interface IUserService
     Task DisableCompanyAsync(Guid companyId);
     Task<TranslatorDto> UpdateTranslatorAsync(UpdateTranslatorRequest request);
     Task<CompanyDto> UpdateCompanyAsync(UpdateCompanyRequest request);
-    Task UpdateClientPlanAsync(Guid clientId, UpdatePlanRequest request);
+    Task UpdateClientPlanAsync(UpdatePlanRequest request);
     Task ResendCompanyPasswordAndQr(ResendCompanyPasswordAndQrRequest request);
 }

@@ -303,15 +303,18 @@ public class UserService : IUserService
         return await GetCompanyByGuidAsync(user.Id);
     }
 
-    public async Task UpdateClientPlanAsync(Guid clientId, UpdatePlanRequest request)
+    public async Task UpdateClientPlanAsync(UpdatePlanRequest request)
     {
-        var planIds = EnumExtension.GetIntEnumIds<Plans>();
-        if (request.PlanId != null && !planIds.Contains((int)request.PlanId))
+        if (request.PlanId != null)
         {
-            throw new BadRequestException("Wrong plan id", "9004");
+            var planIds = EnumExtension.GetIntEnumIds<Plans>();
+            if (request.PlanId != null && !planIds.Contains((int)request.PlanId))
+            {
+                throw new BadRequestException("Wrong plan id", "9004");
+            }
         }
 
-        var user = await _userRepository.GetUserByGuidAsync(clientId);
+        var user = await _userRepository.GetUserByGuidAsync(request.ClientId);
         if (user == null)
         {
             throw new BadRequestException("Wrong user id", "9005");
