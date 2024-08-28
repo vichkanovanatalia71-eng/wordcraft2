@@ -336,7 +336,7 @@ public class AdminController : ControllerBaseExtended
     [Authorize(Roles = nameof(Roles.SuperAdmin) + "," + nameof(Roles.Admin))]
     public async Task<IActionResult> UpdateClientPlan([FromBody] UpdatePlanRequest request)
     {
-        await _userService.UpdateClientPlanAsync(request.ClientId, request);
+        await _userService.UpdateClientPlanAsync(request);
         return Ok();
     }
     
@@ -354,7 +354,15 @@ public class AdminController : ControllerBaseExtended
     [Authorize(Roles = nameof(Roles.SuperAdmin) + "," + nameof(Roles.Admin))]
     public async Task<IActionResult> RemoveClientPlan([FromQuery] Guid clientId)
     {
-        await _userService.UpdateClientPlanAsync(clientId, null);
+        var request = new UpdatePlanRequest()
+        {
+            PlanId = null,
+            ClientId = clientId,
+            ContractNumber = null,
+            ContractFinishAt = null,
+            ContractStartAt = null
+        };
+        await _userService.UpdateClientPlanAsync(request);
         return Ok();
     }
     
