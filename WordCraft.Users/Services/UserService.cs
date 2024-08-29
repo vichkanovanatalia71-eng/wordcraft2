@@ -453,7 +453,8 @@ public class UserService : IUserService
 
     public async Task<PaginatedList<UserPlanModel>> GetPlanRequestsListAsync(PaginatedListSearchRequest request)
     {
-        var requests = _planRequestRepository.GetAllPlanRequests();
+        var requests = _planRequestRepository.GetAllPlanRequests()
+            .Where(u => u.UserName.ToLower().Contains(request.SearchString.ToLower()));
         var users =  await GetUserListByRoleAsync(request, new List<Roles> { Roles.User, Roles.Company });
         var res = requests.GroupJoin(users, r => r.Email, u => u.Email, (req, usr) => new { req, usr })
             .SelectMany(
@@ -472,7 +473,7 @@ public class UserService : IUserService
                     RequestId = x.req.Id,
                     Phone = x.req.Phone,
                     UserName = x.req.UserName,
-                    OldPlan = usr != null ? EnumExtension.GetEnumDescription((Plans)usr.PlanId!) : null,
+                    OldPlan = usr != null && usr.PlanId.HasValue ? EnumExtension.GetEnumDescription((Plans)usr.PlanId.Value) : null,
                     NewPlan = EnumExtension.GetEnumDescription((Plans)x.req.PlanId)
                 }
             );
