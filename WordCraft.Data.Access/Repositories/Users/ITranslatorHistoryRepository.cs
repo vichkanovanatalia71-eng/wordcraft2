@@ -7,4 +7,6 @@ public interface ITranslatorHistoryRepository
     IQueryable<TranslatorHistory> GetAllTranslatorHistory();
 
     Task AddTranslatorHistoryAsync(TranslatorHistory translatorHistory);
+
+    Task<List<Guid>> GetCurrentlyWorkingUsersAsync();
 }

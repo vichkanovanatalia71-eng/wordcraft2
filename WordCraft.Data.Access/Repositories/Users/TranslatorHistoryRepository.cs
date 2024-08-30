@@ -1,4 +1,5 @@
-﻿using WordCraft.Data.DbContexts;
+﻿using Microsoft.EntityFrameworkCore;
+using WordCraft.Data.DbContexts;
 using WordCraft.Data.Models.Users;
 
 namespace WordCraft.Data.Access.Repositories.Users;
@@ -21,5 +22,26 @@ public class TranslatorHistoryRepository : ITranslatorHistoryRepository
     {
         await _context.AddAsync(translatorHistory);
         await _context.SaveChangesAsync();
+    }
+    
+    public async Task<List<Guid>> GetCurrentlyWorkingUsersAsync()
+    {
+        var latestStatuses = await _context.TranslatorHistories
+            .GroupBy(th => th.UserId)
+            .Select(g => new
+            {
+                UserId = g.Key,
+                LatestStatus = g.OrderByDescending(th => th.TimeChanged)
+                    .Select(th => new { th.IsWorking, th.TimeChanged })
+                    .FirstOrDefault()
+            })
+            .ToListAsync();
+
+        var currentlyWorkingUsers = latestStatuses
+            .Where(x => x.LatestStatus != null && x.LatestStatus.IsWorking)
+            .Select(x => x.UserId)
+            .ToList();
+
+        return currentlyWorkingUsers;
     }
 }
