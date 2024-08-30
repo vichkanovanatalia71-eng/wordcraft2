@@ -76,4 +76,18 @@ public class TranslatorService : ITranslatorService
 
         await _translatorHistoryRepository.AddTranslatorHistoryAsync(newStatus);
     }
+
+    public async Task<Guid?> GetAvailableTranslator()
+    {
+        var availableUsers = await _translatorHistoryRepository.GetCurrentlyWorkingUsersAsync();
+
+        if (availableUsers.Count == 0)
+        {
+            return null;
+        }
+        
+        var random = new Random();
+        var randomTranslatorId = availableUsers[random.Next(availableUsers.Count)];
+        return randomTranslatorId;
+    }
 }
