@@ -1,0 +1,35 @@
+﻿using Microsoft.EntityFrameworkCore;
+using WordCraft.Data.DbContexts;
+using WordCraft.Data.Models.Calls;
+
+namespace WordCraft.Data.Access.Repositories.Calls;
+
+public class CallsRepository : ICallsRepository
+{
+    private readonly WordCraftDbContext _context;
+
+    public CallsRepository(WordCraftDbContext context)
+    {
+        _context = context;
+    }
+    
+    public IQueryable<CallHistory> GetAllCallHistories()
+    {
+        return _context.CallHistories
+            .Include(c => c.ReceiverUser)
+            .Include(c => c.RequesterUser)
+            .Include(c => c.GuestUser);
+    }
+
+    public async Task AddCallHistoryAsync(CallHistory callHistory)
+    {
+        await _context.AddAsync(callHistory);
+        await _context.SaveChangesAsync();
+    }
+
+    public async Task UpdateUserAsync(CallHistory callHistory)
+    {
+        _context.Update(callHistory);
+        await _context.SaveChangesAsync();
+    }
+}
