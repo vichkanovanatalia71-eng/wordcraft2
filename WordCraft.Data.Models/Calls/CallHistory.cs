@@ -1,4 +1,5 @@
 ﻿using System.ComponentModel.DataAnnotations.Schema;
+using WordCraft.Data.Models.Orders;
 using WordCraft.Data.Models.Users;
 
 namespace WordCraft.Data.Models.Calls;
@@ -14,6 +15,7 @@ public class CallHistory
     public Guid RequesterId { get; set; } // Foreign key to User table
     public Guid ReceiverId { get; set; } // Foreign key to User table
     public Guid? GuestId { get; set; } // Foreign key to User table (nullable)
+    public int? OrderId { get; set; }
 
     public byte StatusId { get; set; }
     public byte CallType { get; set; }
@@ -26,4 +28,6 @@ public class CallHistory
     public virtual User ReceiverUser { get; set; }
     [NotMapped]
     public virtual User GuestUser { get; set; }
+    [NotMapped]
+    public virtual Order Order { get; set; }
 }

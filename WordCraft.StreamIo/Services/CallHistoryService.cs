@@ -21,4 +21,9 @@ public class CallHistoryService : ICallHistoryService
         
         await _callsRepository.AddCallHistoryAsync(callHistory);
     }
+
+    public async Task UpdateCallStatus()
+    {
+        
+    }
 }

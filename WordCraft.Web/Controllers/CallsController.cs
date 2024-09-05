@@ -17,6 +17,20 @@ public class CallsController : ControllerBaseExtended
         _orderService = orderService;
     }
 
+    [HttpPut]
+    [Authorize]
+    public async Task<IActionResult> StartCall()
+    {
+        return Ok();
+    }
+
+    [HttpPatch]
+    [Authorize]
+    public async Task<IActionResult> UpdateCallStatus()
+    {
+        return Ok();
+    }
+
     /// <summary>
     /// Marks an order as completed (archived) for the currently authenticated user.
     /// </summary>
