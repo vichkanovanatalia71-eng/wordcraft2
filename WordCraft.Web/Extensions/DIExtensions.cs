@@ -1,5 +1,6 @@
 ﻿using WordCraft.Auth.Services;
 using WordCraft.Companies.Services;
+using WordCraft.Data.Access.Repositories.Calls;
 using WordCraft.Data.Access.Repositories.Companies;
 using WordCraft.Data.Access.Repositories.Orders;
 using WordCraft.Data.Access.Repositories.Tags;
@@ -10,6 +11,7 @@ using WordCraft.Mailer.Services;
 using WordCraft.Orders.Services;
 using WordCraft.UserPlans.Services;
 using WordCraft.Storage.Services;
+using WordCraft.StreamIo.Services;
 using WordCraft.Tags.Services;
 using WordCraft.Users.Services;
 
@@ -32,6 +34,7 @@ public static class DIExtensions
         service.AddTransient<IDeviceTokenService, DeviceTokenService>();
         service.AddTransient<IPlanService, PlanService>();
         service.AddTransient<ITranslatorService, TranslatorService>();
+        service.AddTransient<ICallHistoryService, CallHistoryService>();
         
         // Repositories
         service.AddTransient<IUserRepository, UserRepository>();
@@ -45,5 +48,6 @@ public static class DIExtensions
         service.AddTransient<IUserDeviceTokenRepository, UserDeviceTokenRepository>();
         service.AddTransient<IPlanRequestRepository, PlanRequestRepository>();
         service.AddTransient<ITranslatorHistoryRepository, TranslatorHistoryRepository>();
+        service.AddTransient<ICallsRepository, CallsRepository>();
     }
 }

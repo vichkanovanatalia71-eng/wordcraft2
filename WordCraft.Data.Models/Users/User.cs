@@ -1,4 +1,5 @@
 ﻿using System.ComponentModel.DataAnnotations.Schema;
+using WordCraft.Data.Models.Calls;
 using WordCraft.Data.Models.Companies;
 using WordCraft.Data.Models.Files;
 using WordCraft.Data.Models.Orders;
@@ -57,5 +58,12 @@ public class User
     
     [NotMapped]
     public virtual ICollection<TranslatorHistory> TranslatorHistories { get; set; }
+    
+    [NotMapped]
+    public virtual ICollection<CallHistory> RequesterCallHistories { get; set; }
+    [NotMapped]
+    public virtual ICollection<CallHistory> ReceiverCallHistories { get; set; }
+    [NotMapped]
+    public virtual ICollection<CallHistory> GuestCallHistories { get; set; }
 
 }

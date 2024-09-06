@@ -10,4 +10,11 @@
       <PackageReference Include="stream-chat-net" Version="2.6.0" />
     </ItemGroup>
 
+    <ItemGroup>
+      <ProjectReference Include="..\WordCraft.Data.Access\WordCraft.Data.Access.csproj" />
+      <ProjectReference Include="..\WordCraft.Exceptions\WordCraft.Exceptions.csproj" />
+      <ProjectReference Include="..\WordCraft.Models\WordCraft.Models.csproj" />
+      <ProjectReference Include="..\WordCraft.Orders\WordCraft.Orders.csproj" />
+    </ItemGroup>
+
 </Project>

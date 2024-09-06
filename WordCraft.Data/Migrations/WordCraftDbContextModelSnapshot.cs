@@ -22,6 +22,65 @@ namespace WordCraft.Data.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("WordCraft.Data.Models.Calls.CallHistory", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Comment")
+                        .HasMaxLength(400)
+                        .HasColumnType("character varying(400)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasDefaultValueSql("current_timestamp");
+
+                    b.Property<DateTime?>("FinishedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("GuestId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int?>("OrderId")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("ReceiverId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("RequesterId")
+                        .HasColumnType("uuid");
+
+                    b.Property<byte>("StatusId")
+                        .HasColumnType("smallint");
+
+                    b.Property<string>("UniqueId")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("GuestId");
+
+                    b.HasIndex("OrderId");
+
+                    b.HasIndex("ReceiverId");
+
+                    b.HasIndex("RequesterId");
+
+                    b.HasIndex("UniqueId")
+                        .IsUnique();
+
+                    b.ToTable("CallHistories");
+                });
+
             modelBuilder.Entity("WordCraft.Data.Models.Companies.Company", b =>
                 {
                     b.Property<int>("Id")
@@ -530,6 +589,39 @@ namespace WordCraft.Data.Migrations
                     b.ToTable("UserWorkSchedules");
                 });
 
+            modelBuilder.Entity("WordCraft.Data.Models.Calls.CallHistory", b =>
+                {
+                    b.HasOne("WordCraft.Data.Models.Users.User", "GuestUser")
+                        .WithMany("GuestCallHistories")
+                        .HasForeignKey("GuestId");
+
+                    b.HasOne("WordCraft.Data.Models.Orders.Order", "Order")
+                        .WithMany("CallHistory")
+                        .HasForeignKey("OrderId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("WordCraft.Data.Models.Users.User", "ReceiverUser")
+                        .WithMany("ReceiverCallHistories")
+                        .HasForeignKey("ReceiverId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("WordCraft.Data.Models.Users.User", "RequesterUser")
+                        .WithMany("RequesterCallHistories")
+                        .HasForeignKey("RequesterId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("GuestUser");
+
+                    b.Navigation("Order");
+
+                    b.Navigation("ReceiverUser");
+
+                    b.Navigation("RequesterUser");
+                });
+
             modelBuilder.Entity("WordCraft.Data.Models.Companies.Company", b =>
                 {
                     b.HasOne("WordCraft.Data.Models.Users.User", "Owner")
@@ -681,6 +773,11 @@ namespace WordCraft.Data.Migrations
                     b.Navigation("CompanyWorkTimes");
                 });
 
+            modelBuilder.Entity("WordCraft.Data.Models.Orders.Order", b =>
+                {
+                    b.Navigation("CallHistory");
+                });
+
             modelBuilder.Entity("WordCraft.Data.Models.Tags.WcTag", b =>
                 {
                     b.Navigation("CompanyTags");
@@ -697,6 +794,12 @@ namespace WordCraft.Data.Migrations
                         .IsRequired();
 
                     b.Navigation("CompanyUsers");
+
+                    b.Navigation("GuestCallHistories");
+
+                    b.Navigation("ReceiverCallHistories");
+
+                    b.Navigation("RequesterCallHistories");
 
                     b.Navigation("TranslatorHistories");
 
