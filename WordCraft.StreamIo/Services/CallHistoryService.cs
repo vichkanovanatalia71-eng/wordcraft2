@@ -73,6 +73,9 @@ public class CallHistoryService : ICallHistoryService
                 {
                     await _orderService.ArchiveOrderAsync(userId, (int)callHistory.OrderId);
                 }
+                
+                callHistory.FinishedAt = DateTime.UtcNow;
+                
                 break;
         }
         
