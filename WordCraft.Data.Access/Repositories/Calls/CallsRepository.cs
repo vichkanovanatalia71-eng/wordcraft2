@@ -23,12 +23,14 @@ public class CallsRepository : ICallsRepository
 
     public async Task AddCallHistoryAsync(CallHistory callHistory)
     {
+        callHistory.UpdatedAt = DateTime.UtcNow;
         await _context.AddAsync(callHistory);
         await _context.SaveChangesAsync();
     }
 
-    public async Task UpdateUserAsync(CallHistory callHistory)
+    public async Task UpdateCallHistoryAsync(CallHistory callHistory)
     {
+        callHistory.UpdatedAt = DateTime.UtcNow;
         _context.Update(callHistory);
         await _context.SaveChangesAsync();
     }

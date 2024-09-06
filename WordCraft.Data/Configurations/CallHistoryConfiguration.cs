@@ -30,6 +30,10 @@ public class CallHistoryConfiguration : IEntityTypeConfiguration<CallHistory>
             .IsRequired(false)
             .HasMaxLength(400);
 
+        builder
+            .Property(ch => ch.OrderId)
+            .IsRequired(false);
+
         // Foreign key configurations
         builder
             .HasOne(s => s.RequesterUser)
@@ -45,5 +49,10 @@ public class CallHistoryConfiguration : IEntityTypeConfiguration<CallHistory>
             .HasOne(s => s.GuestUser)
             .WithMany(m => m.GuestCallHistories)
             .HasForeignKey(ch => ch.GuestId);
+        
+        builder
+            .HasOne(s => s.Order)
+            .WithMany(s => s.CallHistory)
+            .HasForeignKey(ch => ch.OrderId);
     }
 }

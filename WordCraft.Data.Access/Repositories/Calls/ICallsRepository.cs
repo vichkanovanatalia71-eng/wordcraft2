@@ -8,5 +8,5 @@ public interface ICallsRepository
 
     Task AddCallHistoryAsync(CallHistory callHistory);
 
-    Task UpdateUserAsync(CallHistory callHistory);
+    Task UpdateCallHistoryAsync(CallHistory callHistory);
 }

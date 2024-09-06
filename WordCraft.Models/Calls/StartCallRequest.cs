@@ -6,6 +6,5 @@ public class StartCallRequest
     public Guid RequesterId { get; set; }
     public Guid ReceiverId { get; set; }
     public Guid? GuestId { get; set; }
-    public byte CallType { get; set; }
     public int? OrderId { get; set; }
 }

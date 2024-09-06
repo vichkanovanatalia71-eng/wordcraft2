@@ -15,7 +15,7 @@ public class Order
     [NotMapped]
     public virtual User User { get; set; }
     [NotMapped]
-    public virtual CallHistory CallHistory { get; set; }
+    public virtual ICollection<CallHistory> CallHistory { get; set; }
     [NotMapped]
     public virtual User Translator { get; set; }
 }

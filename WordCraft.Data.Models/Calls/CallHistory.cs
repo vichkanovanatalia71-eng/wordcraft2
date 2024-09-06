@@ -15,10 +15,9 @@ public class CallHistory
     public Guid RequesterId { get; set; } // Foreign key to User table
     public Guid ReceiverId { get; set; } // Foreign key to User table
     public Guid? GuestId { get; set; } // Foreign key to User table (nullable)
-    public int? OrderId { get; set; }
+    public int? OrderId { get; set; } // Foreign key (nullable)
 
     public byte StatusId { get; set; }
-    public byte CallType { get; set; }
     public string? Comment { get; set; } // 400 nvarchar
     
     

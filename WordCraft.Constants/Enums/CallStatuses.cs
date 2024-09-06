@@ -6,7 +6,8 @@ public enum CallStatuses
     Active = 2,
     FinishedByReceiver = 3,
     FinishedByRequester = 4,
-    Canceled = 5
+    Finished = 5,
+    Canceled = 6
 }
 
 public enum CallUpdateStatuses
