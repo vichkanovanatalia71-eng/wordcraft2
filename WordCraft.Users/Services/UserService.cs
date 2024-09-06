@@ -559,6 +559,28 @@ public class UserService : IUserService
         
         var companyListDto = _mapper.Map<PaginatedList<CompanyDto>>(companyList);
         
+        foreach (var companyItem in companyListDto.Items)
+        {
+            if (companyItem.PlanId != null)
+            {
+                var planEnum = (Plans)companyItem.PlanId!;
+                var plan = EnumExtension.GetEnumDescription(planEnum);
+                if (plan == null)
+                {
+                    companyItem.Plan = "Без тарифу";
+                    companyItem.PlanId = null;
+                }
+                else
+                {
+                    companyItem.Plan = plan;
+                }
+            }
+            else
+            {
+                companyItem.Plan = "Без тарифу";
+            }
+        }
+        
         return companyListDto;
     }
 

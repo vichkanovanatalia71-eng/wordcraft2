@@ -17,6 +17,7 @@ public class CompanyProfile : Profile
             .ForMember(dest => dest.Email, opt => opt.MapFrom(src => src.Owner.Email))
             .ForMember(dest => dest.AvatarUrl, opt => opt.MapFrom(src => src.Owner.AvatarUrl))
             .ForMember(dest => dest.Phone, opt => opt.MapFrom(src => src.Owner.Phone))
+            .ForMember(dest => dest.PlanId, opt => opt.MapFrom(src => src.Owner.PlanId))
             .ForMember(dest => dest.Tags, opt => opt.MapFrom(src => src.CompanyTags.Select(ct => ct.Tag)))
             .ReverseMap();
     }
