@@ -89,18 +89,18 @@ public class OrderService : IOrderService
         var user = await _userRepository.GetUserByGuidAsync(userId);
         if (user == null)
         {
-            throw new BadRequestException("Wrong user");
+            throw new BadRequestException("Wrong user", "9014");
         }
 
         var order = await _orderRepository.GetOrderById(orderId).FirstOrDefaultAsync();
         if (order == null)
         {
-            throw new BadRequestException("Wrong order");
+            throw new BadRequestException("Wrong order","9013");
         }
 
-        if (order.TranslatorId != userId || order.UserId != userId)
+        if (order.TranslatorId != userId && order.UserId != userId)
         {
-            throw new BadRequestException("Wrong order");
+            throw new BadRequestException("Wrong order", "9012");
         }
 
         order.IsArchived = true;
