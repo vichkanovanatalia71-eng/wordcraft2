@@ -24,6 +24,7 @@ public class CallsRepository : ICallsRepository
     public async Task AddCallHistoryAsync(CallHistory callHistory)
     {
         callHistory.UpdatedAt = DateTime.UtcNow;
+        callHistory.CreatedAt = DateTime.UtcNow;
         await _context.AddAsync(callHistory);
         await _context.SaveChangesAsync();
     }
