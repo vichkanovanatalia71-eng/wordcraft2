@@ -16,4 +16,7 @@ public class CompanyDto : UserDto
     public string Website { get; set; }
     public string Plan { get; set; }
     public byte? PlanId { get; set; }
+    public string ContractNumber { get; set; }
+    public DateTime? ContractStartAt { get; set; }
+    public DateTime? ContractFinishAt { get; set; }
 }
