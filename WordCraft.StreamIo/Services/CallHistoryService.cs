@@ -21,6 +21,15 @@ public class CallHistoryService : ICallHistoryService
 
     public async Task AddCallHistory(StartCallRequest request)
     {
+        var call = await _callsRepository.GetAllCallHistories()
+            .Where(s => s.UniqueId == request.UniqueId)
+            .FirstOrDefaultAsync();
+
+        if (call != null)
+        {
+            throw new BadRequestException("call already started", "9011");
+        }
+        
         var callHistory = new CallHistory()
         {
             OrderId = request.OrderId,
