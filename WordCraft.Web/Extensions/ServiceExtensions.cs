@@ -144,6 +144,7 @@ public static class ServiceExtensions
         service.AddAutoMapper(typeof(CompanyProfile));
         service.AddAutoMapper(typeof(TagsProfile));
         service.AddAutoMapper(typeof(PlanProfile));
+        service.AddAutoMapper(typeof(CallsProfile));
     }
     
     public static void ConfigureStorage(this IServiceCollection service, IConfiguration configuration)
