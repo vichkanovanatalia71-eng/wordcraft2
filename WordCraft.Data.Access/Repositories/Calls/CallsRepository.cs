@@ -17,8 +17,11 @@ public class CallsRepository : ICallsRepository
     {
         return _context.CallHistories
             .Include(c => c.ReceiverUser)
+            .ThenInclude(u => u.UserRoles)
             .Include(c => c.RequesterUser)
-            .Include(c => c.GuestUser);
+            .ThenInclude(u => u.UserRoles)
+            .Include(c => c.GuestUser)
+            .ThenInclude(u => u.UserRoles);
     }
 
     public async Task AddCallHistoryAsync(CallHistory callHistory)

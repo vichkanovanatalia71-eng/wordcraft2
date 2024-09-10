@@ -7,11 +7,13 @@ using WordCraft.Extensions;
 using WordCraft.Extensions.Pagination;
 using WordCraft.Models;
 using WordCraft.Models.Admin;
+using WordCraft.Models.Calls.Dto;
 using WordCraft.Models.Company;
 using WordCraft.Models.Pagination;
 using WordCraft.Models.UserPlans;
 using WordCraft.Models.Users.Dto;
 using WordCraft.Models.UsersWorkSchedule;
+using WordCraft.StreamIo.Services;
 using WordCraft.UserPlans.Services;
 using WordCraft.Users.Services;
 
@@ -26,14 +28,16 @@ public class AdminController : ControllerBaseExtended
     private readonly IUserWorkScheduleService _userWorkScheduleService;
     private readonly ICompanyService _companyService;
     private readonly IPlanService _planService;
+    private readonly ICallHistoryService _callHistoryService;
     
     public AdminController(IUserService userService, IUserWorkScheduleService userWorkScheduleService, ICompanyService companyService,
-        IPlanService planService)
+        IPlanService planService, ICallHistoryService callHistoryService)
     {
         _userService = userService;
         _userWorkScheduleService = userWorkScheduleService;
         _companyService = companyService;
         _planService = planService;
+        _callHistoryService = callHistoryService;
     }
 
     /// <summary>
@@ -167,6 +171,44 @@ public class AdminController : ControllerBaseExtended
     {
         var workerList = await _userService.GetWorkersListAsync(request);
         return Ok(workerList);
+    }
+    
+    /// <summary>
+    /// Gets a paginated list of call translation history.
+    /// </summary>
+    /// <param name="request">The search criteria for filtering call history.</param>
+    /// <returns>A paginated list of call history data.</returns>
+    /// <response code="200">OK - The list of call translation history was retrieved successfully.</response>
+    /// <remarks>
+    /// Requires SuperAdmin or Admin role. Order fields: client, translator, date
+    /// </remarks>
+    [HttpPost]
+    [Route("[Action]")]
+    [Authorize(Roles = nameof(Roles.SuperAdmin) + "," + nameof(Roles.Admin))]
+    [ProducesResponseType(typeof(PaginatedList<CallHistoryDto>), StatusCodes.Status200OK)]
+    public async Task<IActionResult> GetCallTranslationHistoryList([FromBody] PaginatedListCallHistoryRequest request)
+    {
+        var list = await _callHistoryService.GetCallTranslationHistoryListAsync(request);
+        return Ok(list);
+    }
+    
+    /// <summary>
+    /// Gets a paginated list of canceled call translations.
+    /// </summary>
+    /// <param name="request">The search criteria for filtering canceled translations.</param>
+    /// <returns>A paginated list of canceled translation data.</returns>
+    /// <response code="200">OK - The list of canceled call translations was retrieved successfully.</response>
+    /// <remarks>
+    /// Requires SuperAdmin or Admin role. Order fields: translator, date
+    /// </remarks>
+    [HttpPost]
+    [Route("[Action]")]
+    [Authorize(Roles = nameof(Roles.SuperAdmin) + "," + nameof(Roles.Admin))]
+    [ProducesResponseType(typeof(PaginatedList<CallCancellationDto>), StatusCodes.Status200OK)]
+    public async Task<IActionResult> GetCallTranslationCancellationList([FromBody] PaginatedListCallHistoryRequest request)
+    {
+        var list = await _callHistoryService.GetCanceledTranslationsAsync(request);
+        return Ok(list);
     }
 
     /// <summary>

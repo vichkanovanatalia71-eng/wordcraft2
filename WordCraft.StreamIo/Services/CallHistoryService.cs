@@ -1,9 +1,14 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using System.Linq.Expressions;
+using AutoMapper;
+using Microsoft.EntityFrameworkCore;
 using WordCraft.Constants.Enums;
 using WordCraft.Data.Access.Repositories.Calls;
 using WordCraft.Data.Models.Calls;
 using WordCraft.Exceptions.Exceptions;
+using WordCraft.Extensions.Pagination;
 using WordCraft.Models.Calls;
+using WordCraft.Models.Calls.Dto;
+using WordCraft.Models.Pagination;
 using WordCraft.Orders.Services;
 
 namespace WordCraft.StreamIo.Services;
@@ -12,13 +17,128 @@ public class CallHistoryService : ICallHistoryService
 {
     private readonly ICallsRepository _callsRepository;
     private readonly IOrderService _orderService;
+    private readonly IMapper _mapper;
     
-    public CallHistoryService(ICallsRepository callsRepository, IOrderService orderService)
+    public CallHistoryService(ICallsRepository callsRepository, IOrderService orderService, IMapper mapper)
     {
         _callsRepository = callsRepository;
         _orderService = orderService;
+        _mapper = mapper;
     }
 
+    public async Task GetUserCallHistoryListAsync(Guid userId, PaginatedListRequest request)
+    {
+        
+    }
+
+    public async Task<PaginatedList<CallCancellationDto>> GetCanceledTranslationsAsync(PaginatedListCallHistoryRequest request)
+    {
+        var query = _callsRepository.GetAllCallHistories()
+            .Where(s => s.StatusId == (int)CallStatuses.Canceled && s.OrderId != null);
+        
+        request.SearchString ??= "";
+        query = query
+            .Where(u => u.RequesterUser.UserName.ToLower().Contains(request.SearchString.ToLower()) 
+                        || u.ReceiverUser.UserName.ToLower().Contains(request.SearchString.ToLower()));
+        
+        if (request.StartAt.HasValue)
+        {
+            query = query.Where(u => u.UpdatedAt >= request.StartAt);
+        }
+        if (request.FinishedAt.HasValue)
+        {
+            query = query.Where(u => u.UpdatedAt <= request.FinishedAt);
+        }
+        
+        // translator, date
+        if (!string.IsNullOrEmpty(request.OrderField))
+        {
+            var orderMappings = new Dictionary<string, Expression<Func<CallHistory, object>>>(StringComparer.CurrentCultureIgnoreCase)
+            {
+                { "translator", u => u.RequesterId },
+                { "date", u => u.UpdatedAt! }
+            };
+            if (orderMappings.TryGetValue(request.OrderField, out var orderByExpression))
+            {
+                query = request.OrderDirection.Equals("DESC", StringComparison.CurrentCultureIgnoreCase)
+                    ? query.OrderByDescending(orderByExpression)
+                    : query.OrderBy(orderByExpression);
+            }
+        } 
+        
+        var list = await query.ToPaginatedListAsync(request.PageIndex, request.PageSize);
+        var mappedList = _mapper.Map<PaginatedList<CallCancellationDto>>(list);
+        
+        return mappedList;
+    }
+
+    public async Task<PaginatedList<CallHistoryDto>> GetCallTranslationHistoryListAsync(PaginatedListCallHistoryRequest request)
+    {
+        var finishedStatuses = new List<int>()
+        {
+            (int)CallStatuses.Finished, (int)CallStatuses.FinishedByRequester, (int)CallStatuses.FinishedByReceiver
+        };
+        var query = _callsRepository.GetAllCallHistories()
+            .Where(s => finishedStatuses.Contains(s.StatusId) && s.OrderId != null);
+        
+        request.SearchString ??= "";
+        query = query
+            .Where(u => u.RequesterUser.UserName.ToLower().Contains(request.SearchString.ToLower()) 
+                        || u.ReceiverUser.UserName.ToLower().Contains(request.SearchString.ToLower()));
+
+        if (request.StartAt.HasValue)
+        {
+            query = query.Where(u => u.FinishedAt >= request.StartAt);
+        }
+        if (request.FinishedAt.HasValue)
+        {
+            query = query.Where(u => u.FinishedAt <= request.FinishedAt);
+        }
+        
+        // client, translator, date
+        if (!string.IsNullOrEmpty(request.OrderField))
+        {
+            var orderMappings = new Dictionary<string, Expression<Func<CallHistory, object>>>(StringComparer.CurrentCultureIgnoreCase)
+            {
+                { "client", u => u.ReceiverId },
+                { "translator", u => u.RequesterId },
+                { "date", u => u.FinishedAt! }
+            };
+            if (orderMappings.TryGetValue(request.OrderField, out var orderByExpression))
+            {
+                query = request.OrderDirection.Equals("DESC", StringComparison.CurrentCultureIgnoreCase)
+                    ? query.OrderByDescending(orderByExpression)
+                    : query.OrderBy(orderByExpression);
+            }
+        } 
+        
+        var list = await query.ToPaginatedListAsync(request.PageIndex, request.PageSize);
+        var mappedList = _mapper.Map<PaginatedList<CallHistoryDto>>(list);
+
+        foreach (var item in mappedList.Items)
+        {
+            if (item.StatusId == (int)CallStatuses.Finished)
+            {
+                item.FinishedBy = "";
+            }
+            else if (item.Translator.Id == item.ReceiverId && item.StatusId == (int)CallStatuses.FinishedByReceiver)
+            {
+                item.FinishedBy = "Перекладач";
+            }
+            else if (item.Translator.Id == item.RequesterId && item.StatusId == (int)CallStatuses.FinishedByRequester)
+            {
+                item.FinishedBy = "Перекладач";
+            }
+            else
+            {
+                item.FinishedBy = "Клієнт";
+            }
+            
+            item.CallDuration = (TimeSpan)(item.FinishedAt - item.CreatedAt)!;
+        }
+        return mappedList;
+    }
+    
     public async Task AddCallHistory(StartCallRequest request)
     {
         var call = await _callsRepository.GetAllCallHistories()
