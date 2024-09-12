@@ -10,7 +10,7 @@ public interface ICallHistoryService
     Task AddCallHistory(StartCallRequest request);
 
     Task UpdateCallStatus(Guid userId, UpdateCallStatusRequest request);
-    Task GetUserCallHistoryListAsync(Guid userId, PaginatedListRequest request);
+    Task<PaginatedList<UserCallHistoryDto>> GetUserCallHistoryListAsync(Guid userId, PaginatedListRequest request);
     Task<PaginatedList<CallHistoryDto>> GetCallTranslationHistoryListAsync(PaginatedListCallHistoryRequest request);
     Task<PaginatedList<CallCancellationDto>> GetCanceledTranslationsAsync(PaginatedListCallHistoryRequest request);
 }
