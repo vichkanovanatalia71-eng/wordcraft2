@@ -68,15 +68,22 @@ public class UserService : IUserService
         await _userRepository.UpdateUserAsync(user);
     }
 
-    public async Task<UserDto> GetUserByGuidAsync(Guid id)
+    public async Task<ExtendedUserDto> GetUserByGuidAsync(Guid id)
     {
         var user = await _userRepository.GetUserByGuidAsync(id);
         if (user == null)
         {
             throw new BadRequestException("Wrong user id");
         }
+        
+        var mappedUser = _mapper.Map<ExtendedUserDto>(user);
+        var userCompanies = await _companyUserRepository.GetCompanyUserAsync()
+            .Where(s => s.UserId == user.Id)
+            .ToListAsync();
 
-        return _mapper.Map<UserDto>(user);
+        mappedUser.Companies = userCompanies.Select(compUser => _mapper.Map<UserCompanyDto>(compUser.Company)).ToList();
+
+        return mappedUser;
     }
 
     public async Task<TranslatorDto> AddTranslatorAsync(AddTranslatorRequest request)

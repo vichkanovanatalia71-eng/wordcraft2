@@ -19,6 +19,7 @@ public class UserProfile : Profile
         CreateMap<User, WorkerDto>();
         CreateMap<User, UserPlanDto>();
         CreateMap<User, UserDto>();
+        CreateMap<User, ExtendedUserDto>();
         CreateMap<User, UpdateUserRequest>().ReverseMap();
         CreateMap<User, UpdateUserDataRequest>().ReverseMap();
         CreateMap<Role, RoleDto>();

@@ -10,6 +10,11 @@ public class CompanyProfile : Profile
     public CompanyProfile()
     {
         CreateMap<CompanyWorkTimeDto, CompanyWorkTime>().ReverseMap();
+        CreateMap<Company, UserCompanyDto>()
+            .ForMember(dest => dest.ContractNumber, opt => opt.MapFrom(src => src.Owner.ContractNumber))
+            .ForMember(dest => dest.ContractStartAt, opt => opt.MapFrom(src => src.Owner.ContractStartAt))
+            .ForMember(dest => dest.ContractFinishAt, opt => opt.MapFrom(src => src.Owner.ContractFinishAt))
+            .ReverseMap();
         CreateMap<Company, CompanyDto>()
             .ForMember(dest => dest.WorkTime, opt => opt.MapFrom(src => src.CompanyWorkTimes))
             .ForMember(dest => dest.Id, opt => opt.MapFrom(src => src.Owner.Id))
