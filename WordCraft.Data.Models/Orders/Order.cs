@@ -11,7 +11,10 @@ public class Order
     public Guid TranslatorId { get; set; }
     public DateTime OrderDate { get; set; }
     public string Comment { get; set; }
-    public bool IsArchived { get; set; }
+    public bool IsManuallyArchived { get; set; }
+
+    // Computed property based on both manual and automatic archiving logic
+    public bool IsArchived { get; private set; }
     [NotMapped]
     public virtual User User { get; set; }
     [NotMapped]
