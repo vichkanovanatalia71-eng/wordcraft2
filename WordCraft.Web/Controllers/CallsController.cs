@@ -1,8 +1,11 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using WordCraft.Extensions;
+using WordCraft.Extensions.Pagination;
 using WordCraft.Models;
 using WordCraft.Models.Calls;
+using WordCraft.Models.Calls.Dto;
+using WordCraft.Models.Pagination;
 using WordCraft.Orders.Services;
 using WordCraft.StreamIo.Services;
 
@@ -19,6 +22,25 @@ public class CallsController : ControllerBaseExtended
     {
         _orderService = orderService;
         _callHistoryService = callHistoryService;
+    }
+    
+    /// <summary>
+    /// Gets a paginated list of the authenticated user's call history.
+    /// </summary>
+    /// <param name="paginationListRequest">The pagination request.</param>
+    /// <returns>A paginated list of user call history data.</returns>
+    /// <response code="200">OK - The list of user call history was retrieved successfully.</response>
+    /// <remarks>
+    /// Requires any authenticated user role.
+    /// </remarks>
+    [HttpPost]
+    [Authorize]
+    [ProducesResponseType(typeof(PaginatedList<UserCallHistoryDto>), StatusCodes.Status200OK)]
+    public async Task<IActionResult> GetPersonalCalls([FromBody] PaginatedListRequest paginationListRequest)
+    {
+        var userId = this.GetCurrentUserGuid();
+        var callList = await _callHistoryService.GetUserCallHistoryListAsync(userId, paginationListRequest);
+        return Ok(callList);
     }
 
     /// <summary>

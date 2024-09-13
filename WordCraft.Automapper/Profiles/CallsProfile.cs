@@ -18,6 +18,11 @@ public class CallsProfile : Profile
         CreateMap<CallHistory, CallCancellationDto>()
             .ForMember(dest => dest.Translator, opt => opt.MapFrom<CancelTranslatorResolver>())
             .ReverseMap();
+        CreateMap<CallHistory, UserCallHistoryDto>()
+            .ForMember(dest => dest.Date, opt => opt.MapFrom(src => src.UpdatedAt))
+            .ForMember(dest => dest.Requester, opt => opt.MapFrom(src => src.RequesterUser))
+            .ForMember(dest => dest.Receiver, opt => opt.MapFrom(src => src.ReceiverUser))
+            .ReverseMap();
     }
 }
 

@@ -26,9 +26,34 @@ public class CallHistoryService : ICallHistoryService
         _mapper = mapper;
     }
 
-    public async Task GetUserCallHistoryListAsync(Guid userId, PaginatedListRequest request)
+    public async Task<PaginatedList<UserCallHistoryDto>> GetUserCallHistoryListAsync(Guid userId, PaginatedListRequest request)
     {
+        var query = _callsRepository.GetAllCallHistories()
+            .Where(s => s.RequesterId == userId || s.ReceiverId == userId || s.GuestId == userId)
+            .OrderByDescending(d => d.UpdatedAt);
         
+        var list = await query.ToPaginatedListAsync(request.PageIndex, request.PageSize);
+        var mappedList = _mapper.Map<PaginatedList<UserCallHistoryDto>>(list);
+
+        foreach (var item in mappedList.Items)
+        {
+            item.Status = Enum.GetName(typeof(CallStatuses), item.StatusId);
+            
+            if (item.RequesterId == userId)
+            {
+                item.User = item.Receiver;
+            } 
+            else if (item.ReceiverId == userId)
+            {
+                item.User = item.Requester;
+            }
+            else
+            {
+                item.User = item.Requester;
+            }
+        }
+        
+        return mappedList;
     }
 
     public async Task<PaginatedList<CallCancellationDto>> GetCanceledTranslationsAsync(PaginatedListCallHistoryRequest request)
