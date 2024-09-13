@@ -28,6 +28,11 @@ public class OrderConfiguration : IEntityTypeConfiguration<Order>
         builder
             .Property(o => o.IsArchived)
             .IsRequired()
+            .HasComputedColumnSql("calculate_is_archived(\"OrderDate\")", stored: true);
+        
+        builder
+            .Property(o => o.IsManuallyArchived)
+            .IsRequired()
             .HasDefaultValue(false);
 
         builder

@@ -76,8 +76,7 @@ public class OrderService : IOrderService
             Comment = request.Comment,
             UserId = userId,
             TranslatorId = randomTranslatorId,
-            OrderDate = request.OrderDate,
-            IsArchived = false
+            OrderDate = request.OrderDate
         };
 
         await _orderRepository.AddOrderAsync(newOrder);
@@ -103,7 +102,7 @@ public class OrderService : IOrderService
             throw new BadRequestException("Wrong order", "9012");
         }
 
-        order.IsArchived = true;
+        order.IsManuallyArchived = true;
 
         await _orderRepository.UpdateOrderAsync(order);
         return true;

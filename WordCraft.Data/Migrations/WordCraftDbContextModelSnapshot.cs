@@ -239,6 +239,11 @@ namespace WordCraft.Data.Migrations
                         .HasColumnType("character varying(1000)");
 
                     b.Property<bool>("IsArchived")
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("boolean")
+                        .HasComputedColumnSql("calculate_is_archived(\"OrderDate\")", true);
+
+                    b.Property<bool>("IsManuallyArchived")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("boolean")
                         .HasDefaultValue(false);
