@@ -2,10 +2,9 @@ replicaCount: 1
 
 ingress:
   name: ingress-backend
-  #api-dev-> dev-api
   host: api-dev.word-craft.surdo.org.ua
-  class: nginx-ingress
-  acm_arn: arn:aws:acm:eu-central-1:190506656877:certificate/6ac7e5a9-d27e-495e-be27-c32d7ee5109e
+  class: nginx
+  acm_arn: arn:aws:acm:eu-central-1:190506656877:certificate/bf5b03ee-d330-48df-9f3f-5b9aef695ad1
 
 backend:
   name: backend

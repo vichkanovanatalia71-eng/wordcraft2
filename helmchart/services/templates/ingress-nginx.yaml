@@ -7,19 +7,11 @@ metadata:
   annotations:
     nginx.ingress.kubernetes.io/proxy-body-size: "5m"
     external-dns.alpha.kubernetes.io/hostname: {{ .Values.ingress.host }}
-    cert-manager.io/cluster-issuer: "cert-manager-global"
+    service.beta.kubernetes.io/aws-load-balancer-ssl-cert: "{{ .Values.ingress.acm_arn }}" 
     meta.helm.sh/release-name: backend
     nginx.ingress.kubernetes.io/rewrite-target: /
 spec:
   ingressClassName: nginx
-  tls:
-    {{- range .Values.ingress.tls }}
-    - hosts:
-        {{- range .hosts }}
-        - {{ . }}
-        {{- end }}
-      secretName: {{ .secretName }}
-    {{- end }}
   rules:
     - host: {{ .Values.ingress.host }}
       http:
