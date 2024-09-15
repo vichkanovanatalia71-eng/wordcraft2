@@ -1,18 +1,17 @@
 variables:
-  DOCKER_REGISTRY: exo.container-registry.com
-  DEFAULT_REGION: bg-sof-1
-  PROJECT_REGISTRY: terrasoftware
+  DOCKER_REGISTRY: 190506656877.dkr.ecr.eu-central-1.amazonaws.com
+  DOCKER_HOST: tcp://172.17.0.1:2375
+  AWS_DEFAULT_REGION: eu-central-1
   APP_NAME: word-craft-backend
-  DOCKER_HOST: tcp://docker:2375
+  KUBE_NAMESPACE_PREFIX: word-craft
   RELEASE_NAME: backend
+  DEFAULT_CLUSTER_NAME: infinity-cluster
 
 build-and-publish:
   stage: build
   environment: $CI_COMMIT_BRANCH
   only:
-    - dev
-    - staging
-    - prod
+    - dev_aws
   image:
     name: ubuntu:latest
     entrypoint: [ "" ]
@@ -20,12 +19,17 @@ build-and-publish:
     - docker:dind
   before_script:
     - apt-get update
-    - apt install docker.io -y
+    - apt-get install -y docker.io unzip curl
     - docker --version
-    - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $DOCKER_REGISTRY
+    - curl "https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip" -o "awscliv2.zip"
+    - unzip awscliv2.zip
+    - ./aws/install
+    - aws --version
+    # AWS ECR Login
+    - aws ecr get-login-password --region $AWS_DEFAULT_REGION | docker login --username AWS --password-stdin $DOCKER_REGISTRY
   script:
-    - docker build -t $DOCKER_REGISTRY/$PROJECT_REGISTRY/$APP_NAME:$CI_COMMIT_BRANCH-$CI_COMMIT_SHA  .
-    - docker push $DOCKER_REGISTRY/$PROJECT_REGISTRY/$APP_NAME:$CI_COMMIT_BRANCH-$CI_COMMIT_SHA
+    - docker build -t $DOCKER_REGISTRY/$APP_NAME:$CI_COMMIT_BRANCH-$CI_COMMIT_SHA .
+    - docker push $DOCKER_REGISTRY/$APP_NAME:$CI_COMMIT_BRANCH-$CI_COMMIT_SHA
 
 deploy-dev:
   stage: deploy
@@ -35,60 +39,24 @@ deploy-dev:
   needs: ["build-and-publish"]
   image: ubuntu:latest
   before_script:
-    - apt update
-    - apt install -y curl unzip jq
+    - apt-get update
+    - apt-get install -y curl unzip jq
+    - curl "https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip" -o "awscliv2.zip"
+    - unzip awscliv2.zip
+    - ./aws/install
+    - aws --version
+    # Install kubectl
     - curl -LO "https://dl.k8s.io/release/$(curl -L -s https://dl.k8s.io/release/stable.txt)/bin/linux/amd64/kubectl"
     - install -o root -g root -m 0755 kubectl /usr/local/bin/kubectl
+    # Install Helm
     - curl https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-3 | bash
     - helm version
     - kubectl version --client
-    - printf "%s" "$KUBECONFIG_FILE" > ./kubeconfig
-    - export KUBECONFIG=./kubeconfig
-    - chmod 600 ./kubeconfig
+    # Fetch kubeconfig for EKS
+    - aws eks update-kubeconfig --region $AWS_DEFAULT_REGION --name $DEFAULT_CLUSTER_NAME
 
   script:
-    - helm upgrade --wait --install $RELEASE_NAME ./helmchart/services/ --values ./helmchart/services/values-$CI_COMMIT_BRANCH.yaml --set backend.image.tag=$CI_COMMIT_BRANCH-$CI_COMMIT_SHA  --namespace word-craft-$CI_COMMIT_BRANCH
-
-deploy-staging:
-  stage: deploy
-  environment: $CI_COMMIT_BRANCH
-  only:
-    - staging
-  needs: ["build-and-publish"]
-  image: ubuntu:latest
-  before_script:
-    - apt update
-    - apt install -y curl unzip jq
-    - curl -LO "https://dl.k8s.io/release/$(curl -L -s https://dl.k8s.io/release/stable.txt)/bin/linux/amd64/kubectl"
-    - install -o root -g root -m 0755 kubectl /usr/local/bin/kubectl
-    - curl https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-3 | bash
-    - helm version
-    - kubectl version --client
-    - printf "%s" "$KUBECONFIG_FILE" > ./kubeconfig
-    - export KUBECONFIG=./kubeconfig
-    - chmod 600 ./kubeconfig
-
-  script:
-    - helm upgrade --wait --install $RELEASE_NAME ./helmchart/services/ --values ./helmchart/services/values-$CI_COMMIT_BRANCH.yaml --set backend.image.tag=$CI_COMMIT_BRANCH-$CI_COMMIT_SHA  --namespace word-craft-$CI_COMMIT_BRANCH
-
-deploy-prod:
-  stage: deploy
-  environment: $CI_COMMIT_BRANCH
-  only:
-    - prod
-  needs: ["build-and-publish"]
-  image: ubuntu:latest
-  before_script:
-    - apt update
-    - apt install -y curl unzip jq
-    - curl -LO "https://dl.k8s.io/release/$(curl -L -s https://dl.k8s.io/release/stable.txt)/bin/linux/amd64/kubectl"
-    - install -o root -g root -m 0755 kubectl /usr/local/bin/kubectl
-    - curl https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-3 | bash
-    - helm version
-    - kubectl version --client
-    - printf "%s" "$KUBECONFIG_FILE" > ./kubeconfig
-    - export KUBECONFIG=./kubeconfig
-    - chmod 600 ./kubeconfig
-
-  script:
-    - helm upgrade --wait --install $RELEASE_NAME ./helmchart/services/ --values ./helmchart/services/values-$CI_COMMIT_BRANCH.yaml --set backend.image.tag=$CI_COMMIT_BRANCH-$CI_COMMIT_SHA  --namespace word-craft-$CI_COMMIT_BRANCH
+    - helm upgrade --wait --install $RELEASE_NAME ./helmchart/services/ \
+      --values ./helmchart/services/values-$CI_COMMIT_BRANCH.yaml \
+      --set backend.image.tag=$CI_COMMIT_BRANCH-$CI_COMMIT_SHA \
+      --namespace word-craft-$CI_COMMIT_BRANCH

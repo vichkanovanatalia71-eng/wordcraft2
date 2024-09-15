@@ -2,19 +2,16 @@ replicaCount: 1
 
 ingress:
   name: ingress-backend
+  #api-dev-> dev-api
   host: api-dev.word-craft.surdo.org.ua
-  tls:
-    - hosts:
-        - api-dev.word-craft.surdo.org.ua
-      secretName: dev-certificates-tls
+  class: nginx-ingress
+  acm_arn: arn:aws:acm:eu-central-1:190506656877:certificate/6ac7e5a9-d27e-495e-be27-c32d7ee5109e
 
 backend:
   name: backend
   image:
-    repository: exo.container-registry.com/terrasoftware/word-craft-backend
+    repository: 190506656877.dkr.ecr.eu-central-1.amazonaws.com/word-craft-backend
     imagePullPolicy: IfNotPresent
-    imagePullSecrets:
-      - name: exoscale-registry-secret
   service:
     probe: true
     http: 5003
