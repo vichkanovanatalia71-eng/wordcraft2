@@ -11,7 +11,7 @@ metadata:
     meta.helm.sh/release-name: backend
     nginx.ingress.kubernetes.io/rewrite-target: /
 spec:
-  ingressClassName: nginx
+  ingressClassName: {{ .Values.ingress.class }} 
   rules:
     - host: {{ .Values.ingress.host }}
       http:
