@@ -16,7 +16,9 @@ build-and-publish:
     name: ubuntu:latest
     entrypoint: [ "" ]
   services:
-    - docker:dind
+    - name: docker:20.10.16-dind 
+      command: ["--tls=false"]
+
   before_script:
     - apt-get update
     - apt-get install -y docker.io unzip curl
@@ -26,7 +28,6 @@ build-and-publish:
     - ./aws/install
     - aws --version
     # AWS ECR Login
-    # - aws ecr get-login-password --region $AWS_DEFAULT_REGION | docker login --username AWS --password-stdin $DOCKER_REGISTRY
     - ECR_LOGIN=$(aws ecr get-login-password)
     - docker login --username AWS --password $ECR_LOGIN $DOCKER_REGISTRY
   script:
