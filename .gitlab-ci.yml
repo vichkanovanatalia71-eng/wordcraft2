@@ -1,6 +1,7 @@
 variables:
   DOCKER_REGISTRY: 190506656877.dkr.ecr.eu-central-1.amazonaws.com
-  # DOCKER_HOST: tcp://172.17.0.1:2375
+  DOCKER_HOST: tcp://docker:2375
+  DOCKER_TLS_CERTDIR: ""
   AWS_DEFAULT_REGION: eu-central-1
   APP_NAME: word-craft-backend
   KUBE_NAMESPACE_PREFIX: word-craft
@@ -12,27 +13,26 @@ build-and-publish:
   environment: $CI_COMMIT_BRANCH
   only:
     - dev_aws
-  image:
-    name: ubuntu:latest
-    entrypoint: [ "" ]
+  image: docker:20.10.16
   services:
-    - name: docker:20.10.16-dind 
+    - name: docker:20.10.16-dind
       command: ["--tls=false"]
 
   before_script:
-    - apt-get update
-    - apt-get install -y docker.io unzip curl
-    - docker --version
+    - docker info
+    - apk add --no-cache curl unzip
     - curl "https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip" -o "awscliv2.zip"
     - unzip awscliv2.zip
     - ./aws/install
     - aws --version
     # AWS ECR Login
-    - ECR_LOGIN=$(aws ecr get-login-password)
+    - export ECR_LOGIN=$(aws ecr get-login-password)
     - docker login --username AWS --password $ECR_LOGIN $DOCKER_REGISTRY
+
   script:
     - docker build -t $DOCKER_REGISTRY/$APP_NAME:$CI_COMMIT_BRANCH-$CI_COMMIT_SHA .
     - docker push $DOCKER_REGISTRY/$APP_NAME:$CI_COMMIT_BRANCH-$CI_COMMIT_SHA
+
 
 deploy-dev:
   stage: deploy
