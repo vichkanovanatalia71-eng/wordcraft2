@@ -12,7 +12,7 @@ build-and-publish:
   stage: build-and-publish
   environment: $CI_COMMIT_BRANCH
   only:
-    - dev
+    - dev_aws
   image:
     name: amazon/aws-cli
     entrypoint: [ "" ]
