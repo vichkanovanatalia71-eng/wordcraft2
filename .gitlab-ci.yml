@@ -9,10 +9,11 @@ variables:
   DEFAULT_CLUSTER_NAME: infinity-cluster
 
 build-and-publish:
-  stage: build-and-publish
+  stage: build
   environment: $CI_COMMIT_BRANCH
   only:
     - dev_aws
+
   image:
     name: amazon/aws-cli
     entrypoint: [ "" ]
