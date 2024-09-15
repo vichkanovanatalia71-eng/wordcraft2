@@ -35,7 +35,7 @@ deploy-dev:
   stage: deploy
   environment: $CI_COMMIT_BRANCH
   only:
-    - dev
+    - dev_aws
   needs: ["build-and-publish"]
   image: ubuntu:latest
   before_script:
