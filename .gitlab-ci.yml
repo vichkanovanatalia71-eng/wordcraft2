@@ -18,7 +18,7 @@ build-and-publish:
     name: amazon/aws-cli
     entrypoint: [ "" ]
   services:
-    - docker:18.09.7-dind
+    - docker:dind
   before_script:
     - amazon-linux-extras install docker
     - ECR_LOGIN=$(aws ecr get-login-password)
