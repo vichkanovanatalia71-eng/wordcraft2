@@ -9,28 +9,20 @@ variables:
   DEFAULT_CLUSTER_NAME: infinity-cluster
 
 build-and-publish:
-  stage: build
+  stage: build-and-publish
   environment: $CI_COMMIT_BRANCH
   only:
-    - dev_aws
-  image: docker:20.10.16
+    - dev
+  image:
+    name: amazon/aws-cli
+    entrypoint: [ "" ]
   services:
-    - name: docker:20.10.16-dind
-      command: ["--tls=false"]
-
+    - docker:18.09.7-dind
   before_script:
-    - docker info
-    - apk add --no-cache curl unzip
-    - curl "https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip" -o "awscliv2.zip"
-    - unzip awscliv2.zip
-    - ./aws/install
-    - aws --version
-    # AWS ECR Login
-    - export ECR_LOGIN=$(aws ecr get-login-password)
-    - docker login --username AWS --password $ECR_LOGIN $DOCKER_REGISTRY
-
+    - amazon-linux-extras install docker
+    - ECR_LOGIN=$(aws ecr get-login-password)
   script:
-    - docker build -t $DOCKER_REGISTRY/$APP_NAME:$CI_COMMIT_BRANCH-$CI_COMMIT_SHA .
+    - docker build -t $DOCKER_REGISTRY/$APP_NAME:$CI_COMMIT_BRANCH-$CI_COMMIT_SHA  .
     - docker push $DOCKER_REGISTRY/$APP_NAME:$CI_COMMIT_BRANCH-$CI_COMMIT_SHA
 
 
