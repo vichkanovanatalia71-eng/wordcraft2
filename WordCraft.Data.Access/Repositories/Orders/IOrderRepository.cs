@@ -10,4 +10,5 @@ public interface IOrderRepository
     IQueryable<Order> GetAllUserOrders(Guid userId);
     Task AddOrderAsync(Order order);
     Task UpdateOrderAsync(Order order);
+    Task UpdateOrdersAsync(List<Order> orders);
 }

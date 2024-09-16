@@ -26,6 +26,16 @@ public class OrderService : IOrderService
 
     public async Task<PaginatedList<OrderDto>> GetOrderListByUserIdAndRolesAsync(Guid userId, List<Roles>? rolesList, GetOrderListRequest request)
     {
+        var ordersOld = rolesList!.Contains(Roles.Translator)
+            ? await _orderRepository.GetAllTranslatorOrders(userId).Where(s => s.IsArchived == false && s.OrderDate.AddMinutes(15) < DateTime.UtcNow).ToListAsync()
+            : await _orderRepository.GetAllUserOrders(userId).Where(s => s.IsArchived == false &&  s.OrderDate.AddMinutes(15) < DateTime.UtcNow).ToListAsync();
+
+        foreach (var order in ordersOld)
+        {
+            order.IsManuallyArchived = true;
+        }
+        await _orderRepository.UpdateOrdersAsync(ordersOld);
+        
         var orders = rolesList!.Contains(Roles.Translator)
             ? _orderRepository.GetAllTranslatorOrders(userId).Where(s => s.IsArchived == request.IsArchived)
             : _orderRepository.GetAllUserOrders(userId).Where(s => s.IsArchived == request.IsArchived);
