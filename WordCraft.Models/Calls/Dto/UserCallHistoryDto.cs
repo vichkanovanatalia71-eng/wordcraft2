@@ -5,6 +5,7 @@ namespace WordCraft.Models.Calls.Dto;
 public class UserCallHistoryDto
 {
     public string UniqueId { get; set; }
+    public int? OrderId { get; set; }
     public DateTime Date { get; set; }
     [JsonIgnore]
     public Guid RequesterId { get; set; } // Foreign key to User table
