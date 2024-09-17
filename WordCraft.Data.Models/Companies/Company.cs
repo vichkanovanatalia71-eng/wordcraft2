@@ -15,6 +15,7 @@ public class Company
     public string IBAN { get; set; }
     public string Website { get; set; }
     public Guid InviteToken { get; set; }
+    public Guid CallToken { get; set; }
 
     [NotMapped]
     public virtual User Owner { get; set; }

@@ -424,6 +424,22 @@ public class UserService : IUserService
         Console.WriteLine(res);
     }
 
+    public async Task SetResponsiblePersonAsync(Guid userId, Guid companyOwnerId)
+    {
+        var userCompany = await _companyUserRepository.GetCompanyUserAsync()
+            .Where(s => s.UserId == userId && s.Company.Owner.Id == companyOwnerId)
+            .FirstOrDefaultAsync();
+
+        if (userCompany == null)
+        {
+            throw new BadRequestException("Wrong user id", "9015");
+        }
+        
+        userCompany.IsResponsible = true;
+        await _companyUserRepository.UpdateCompanyUserAsync(userCompany);
+    }
+    
+
     public async Task<TranslatorDto> GetTranslatorByGuidAsync(Guid id)
     {
         var user = await _userRepository.GetUserWithAllDataByGuidAsync(id);

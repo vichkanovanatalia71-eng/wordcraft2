@@ -8,6 +8,7 @@ public class CompanyUser
     public int Id { get; set; }
     public Guid UserId { get; set; }
     public int CompanyId { get; set; }
+    public bool IsResponsible { get; set; }
     
     [NotMapped]
     public virtual User User { get; set; }
