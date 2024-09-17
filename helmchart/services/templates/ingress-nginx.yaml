@@ -19,3 +19,5 @@ spec:
                 name: {{ .Values.backend.name }}
                 port:
                   name: http
+            path: /
+            pathType: Prefix
