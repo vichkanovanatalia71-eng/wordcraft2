@@ -174,6 +174,27 @@ public class AdminController : ControllerBaseExtended
     }
     
     /// <summary>
+    /// Sets the responsible person for a user.
+    /// </summary>
+    /// <param name="request">Contains the user ID and the company ID of the responsible person.</param>
+    /// <returns>No content (200) on success.</returns>
+    /// <response code="200">OK - The responsible person was set successfully.</response>
+    /// <response code="400">BadRequest - Invalid request data (e.g., user or company not found).</response>
+    /// <remarks>
+    /// Requires SuperAdmin or Admin role.
+    /// </remarks>
+    [HttpPatch]
+    [Route("[Action]")]
+    [Authorize(Roles = nameof(Roles.SuperAdmin) + "," + nameof(Roles.Admin))]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ErrorHandlerResponse), StatusCodes.Status400BadRequest)]
+    public async Task<IActionResult> SetResponsiblePerson([FromBody] SetResponsibleRequest request)
+    {
+        await _userService.SetResponsiblePersonAsync(request.Id, request.CompanyId);
+        return Ok();
+    }
+    
+    /// <summary>
     /// Gets a paginated list of call translation history.
     /// </summary>
     /// <param name="request">The search criteria for filtering call history.</param>

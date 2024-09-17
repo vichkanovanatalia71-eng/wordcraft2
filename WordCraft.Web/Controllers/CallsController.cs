@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using WordCraft.Companies.Services;
 using WordCraft.Extensions;
 using WordCraft.Extensions.Pagination;
 using WordCraft.Models;
@@ -8,6 +9,7 @@ using WordCraft.Models.Calls.Dto;
 using WordCraft.Models.Pagination;
 using WordCraft.Orders.Services;
 using WordCraft.StreamIo.Services;
+using WordCraft.Users.Services;
 
 namespace WordCraft.Web.Controllers;
 
@@ -17,11 +19,15 @@ public class CallsController : ControllerBaseExtended
 {
     private readonly IOrderService _orderService;
     private readonly ICallHistoryService _callHistoryService;
+    private readonly ITranslatorService _translatorService;
+    private readonly ICompanyService _companyService;
     
-    public CallsController(IOrderService orderService, ICallHistoryService callHistoryService)
+    public CallsController(IOrderService orderService, ICallHistoryService callHistoryService, ITranslatorService translatorService, ICompanyService companyService)
     {
         _orderService = orderService;
         _callHistoryService = callHistoryService;
+        _translatorService = translatorService;
+        _companyService = companyService;
     }
     
     /// <summary>
@@ -41,6 +47,27 @@ public class CallsController : ControllerBaseExtended
         var userId = this.GetCurrentUserGuid();
         var callList = await _callHistoryService.GetUserCallHistoryListAsync(userId, paginationListRequest);
         return Ok(callList);
+    }
+    
+    /// <summary>
+    /// Gets call participants for a QR code widget request.
+    /// </summary>
+    /// <param name="request">The widget request details.</param>
+    /// <returns>The call participants (responsible person and translator).</returns>
+    /// <response code="200">OK - The call participants were retrieved successfully.</response>
+    /// <response code="400">BadRequest - An error occurred while retrieving the call participants.</response>
+    /// <remarks>
+    /// Requires any authenticated user role.
+    /// </remarks>
+    [HttpPost]
+    [Authorize]
+    [ProducesResponseType(typeof(CallParticipants), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ErrorHandlerResponse) ,StatusCodes.Status400BadRequest)]
+    public async Task<IActionResult> GetCallParticipantsFromWidget([FromBody] GetCallParticipantsFromWidgetRequest request)
+    {
+        var responsiblePersonId = await _companyService.GetResponsiblePersonAsync(request);
+        var translatorId = await _translatorService.GetAvailableTranslator();
+        return Ok(new CallParticipants { ResponsiblePersonId = responsiblePersonId, TranslatorId = translatorId });
     }
 
     /// <summary>

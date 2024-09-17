@@ -19,6 +19,7 @@ public interface IUserService
     Task<PaginatedList<AdminDto>> GetAdminListAsync(PaginatedListSearchRequest request);
     Task<PaginatedList<CompanyDto>> GetCompanyListAsync(PaginatedListSearchRequest request);
     Task<PaginatedList<ClientDto>> GetClientListAsync(PaginatedListSearchRequest request);
+    Task SetResponsiblePersonAsync(Guid userId, Guid companyOwnerId);
     Task Insert1000TranslatorsAsync();
     Task<ExtendedUserDto> GetUserByGuidAsync(Guid id);
     Task<TranslatorDto> AddTranslatorAsync(AddTranslatorRequest request);
