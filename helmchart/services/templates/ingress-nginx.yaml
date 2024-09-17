@@ -7,20 +7,15 @@ metadata:
   annotations:
     nginx.ingress.kubernetes.io/proxy-body-size: "5m"
     external-dns.alpha.kubernetes.io/hostname: {{ .Values.ingress.host }}
-    service.beta.kubernetes.io/aws-load-balancer-ssl-cert: "{{ .Values.ingress.acm_arn }}" 
-    meta.helm.sh/release-name: backend
-    service.beta.kubernetes.io/aws-load-balancer-type: "nlb"
-    nginx.ingress.kubernetes.io/rewrite-target: /
+    ingress.kubernetes.io/rewrite-target: /
 spec:
   ingressClassName: {{ .Values.ingress.class }} 
   rules:
     - host: {{ .Values.ingress.host }}
       http:
         paths:
-          - path: /
-            pathType: Prefix
-            backend:
+          - backend:
               service:
                 name: {{ .Values.backend.name }}
                 port:
-                  number: {{ .Values.backend.service.http }}
+                  name: http
