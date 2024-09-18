@@ -2,6 +2,6 @@
 
 public class CallParticipants
 {
-    public Guid ResponsiblePersonId { get; set; }
+    public Guid? ResponsiblePersonId { get; set; }
     public Guid? TranslatorId { get; set; }
 }
