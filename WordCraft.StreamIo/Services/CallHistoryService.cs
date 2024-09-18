@@ -113,7 +113,7 @@ public class CallHistoryService : ICallHistoryService
 
         if (request.StartAt.HasValue)
         {
-            query = query.Where(u => u.FinishedAt >= request.StartAt);
+            query = query.Where(u => request.StartAt >= u.FinishedAt);
         }
         if (request.FinishedAt.HasValue)
         {
