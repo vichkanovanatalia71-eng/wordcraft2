@@ -68,11 +68,11 @@ public class CallHistoryService : ICallHistoryService
         
         if (request.StartAt.HasValue)
         {
-            query = query.Where(u => u.UpdatedAt >= request.StartAt);
+            query = query.Where(u => request.StartAt <= u.UpdatedAt);
         }
         if (request.FinishedAt.HasValue)
         {
-            query = query.Where(u => u.UpdatedAt <= request.FinishedAt);
+            query = query.Where(u => request.FinishedAt >= u.UpdatedAt);
         }
         
         // translator, date
@@ -113,11 +113,11 @@ public class CallHistoryService : ICallHistoryService
 
         if (request.StartAt.HasValue)
         {
-            query = query.Where(u => request.StartAt >= u.FinishedAt);
+            query = query.Where(u => request.StartAt <= u.FinishedAt);
         }
         if (request.FinishedAt.HasValue)
         {
-            query = query.Where(u => u.FinishedAt <= request.FinishedAt);
+            query = query.Where(u => request.FinishedAt >= u.FinishedAt);
         }
         
         // client, translator, date
