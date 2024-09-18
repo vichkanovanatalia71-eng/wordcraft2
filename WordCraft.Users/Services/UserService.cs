@@ -424,7 +424,7 @@ public class UserService : IUserService
         Console.WriteLine(res);
     }
 
-    public async Task SetResponsiblePersonAsync(Guid userId, Guid companyOwnerId)
+    public async Task SetResponsiblePersonAsync(Guid userId, Guid companyOwnerId, bool isResponsible)
     {
         var userCompany = await _companyUserRepository.GetCompanyUserAsync()
             .Where(s => s.UserId == userId && s.Company.Owner.Id == companyOwnerId)
@@ -435,7 +435,7 @@ public class UserService : IUserService
             throw new BadRequestException("Wrong user id", "9015");
         }
         
-        userCompany.IsResponsible = true;
+        userCompany.IsResponsible = isResponsible;
         await _companyUserRepository.UpdateCompanyUserAsync(userCompany);
     }
     
@@ -551,14 +551,28 @@ public class UserService : IUserService
     
     public async Task<PaginatedList<WorkerDto>> GetWorkersListAsync(CompanyWorkersSearchRequest request)
     {
-        var companyWorkers = await _companyUserRepository
-            .GetCompanyUserAsync()
-            .Where(s => s.Company.Owner.Id == request.CompanyId)
-            .Select(s => s.UserId)
-            .ToListAsync();
-        var users =  await GetUserListByRoleAsync(request);
-        users = users.Where(s => companyWorkers.Contains(s.Id));
-        return await GetWorkerListAsync(users, request);
+        request.SearchString ??= "";
+        var users = _companyUserRepository.GetCompanyUserAsync()
+            .Where(u => u.User.Disabled == false
+                        && u.Company.Owner.Id == request.CompanyId
+                        && u.User.UserName.ToLower().Contains(request.SearchString.ToLower()));
+        
+        if (request.OrderDirection.Equals("DESC", StringComparison.CurrentCultureIgnoreCase))
+        {
+            users = users.OrderByDescending(u => u.User.UserName);
+        }
+        else if (request.OrderDirection.Equals("ASC", StringComparison.CurrentCultureIgnoreCase))
+        {
+            users = users.OrderBy(u => u.User.UserName);
+        }
+
+        users = users.OrderByDescending(u => u.IsResponsible);
+        
+        var userList = await users.ToPaginatedListAsync(request.PageIndex, request.PageSize);
+        
+        var clientListDto = _mapper.Map<PaginatedList<WorkerDto>>(userList);
+        
+        return clientListDto;
     }
 
     public async Task<PaginatedList<CompanyDto>> GetCompanyListAsync(PaginatedListSearchRequest request)
@@ -785,15 +799,6 @@ public class UserService : IUserService
                 client.Plan = "Без тарифу";
             }
         }
-        
-        return clientListDto;
-    }
-
-    private async Task<PaginatedList<WorkerDto>> GetWorkerListAsync(IQueryable<User> users, PaginatedListSearchRequest request)
-    {
-        var userList = await users.ToPaginatedListAsync(request.PageIndex, request.PageSize);
-        
-        var clientListDto = _mapper.Map<PaginatedList<WorkerDto>>(userList);
         
         return clientListDto;
     }

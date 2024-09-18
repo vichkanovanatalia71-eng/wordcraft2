@@ -76,7 +76,7 @@ public class CompanyService : ICompanyService
         }
     }
 
-    public async Task<Guid> GetResponsiblePersonAsync(GetCallParticipantsFromWidgetRequest request)
+    public async Task<Guid?> GetResponsiblePersonAsync(GetCallParticipantsFromWidgetRequest request)
     {
         var company = await _companyRepository.GetCompanyByIdAsync(request.CompanyId);
         if (company == null)
@@ -93,12 +93,7 @@ public class CompanyService : ICompanyService
             .Where(s => s.CompanyId == request.CompanyId && s.IsResponsible == true && s.User.Disabled == false)
             .FirstOrDefaultAsync();
 
-        if (companyUsers == null)
-        {
-            throw new BadRequestException("No responsible person in this company", "9018");
-        }
-        
-        return companyUsers.UserId;
+        return companyUsers?.UserId;
     }
 
     public async Task<byte[]> GetQrCodeForCompanyAsync(int companyId)

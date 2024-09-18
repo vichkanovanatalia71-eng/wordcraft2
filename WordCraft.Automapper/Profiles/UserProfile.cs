@@ -1,4 +1,5 @@
 ﻿using AutoMapper;
+using WordCraft.Data.Models.Companies;
 using WordCraft.Data.Models.Users;
 using WordCraft.Data.Models.WorkSchedule;
 using WordCraft.Models.Admin;
@@ -17,6 +18,13 @@ public class UserProfile : Profile
         CreateMap<User, ClientDto>();
         CreateMap<User, CompanyDto>();
         CreateMap<User, WorkerDto>();
+        CreateMap<CompanyUser, WorkerDto>()
+            .ForMember(dest => dest.UserName, src => src.MapFrom(x => x.User.UserName))
+            .ForMember(dest => dest.Id, src => src.MapFrom(x => x.User.Id))
+            .ForMember(dest => dest.Email, src => src.MapFrom(x => x.User.Email))
+            .ForMember(dest => dest.Phone, src => src.MapFrom(x => x.User.Phone))
+            .ForMember(dest => dest.AvatarUrl, src => src.MapFrom(x => x.User.AvatarUrl))
+            .ReverseMap();
         CreateMap<User, UserPlanDto>();
         CreateMap<User, UserDto>();
         CreateMap<User, ExtendedUserDto>();

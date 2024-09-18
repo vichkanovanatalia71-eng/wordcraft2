@@ -190,7 +190,7 @@ public class AdminController : ControllerBaseExtended
     [ProducesResponseType(typeof(ErrorHandlerResponse), StatusCodes.Status400BadRequest)]
     public async Task<IActionResult> SetResponsiblePerson([FromBody] SetResponsibleRequest request)
     {
-        await _userService.SetResponsiblePersonAsync(request.Id, request.CompanyId);
+        await _userService.SetResponsiblePersonAsync(request.Id, request.CompanyId, request.IsResponsible);
         return Ok();
     }
     
