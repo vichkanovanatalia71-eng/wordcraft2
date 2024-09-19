@@ -33,6 +33,7 @@ var app = builder.Build();
         app.UseSwaggerUI(c =>
             c.SwaggerEndpoint("/swagger/v1/swagger.json", $"WordCraft {builder.Environment.EnvironmentName}"));
     }
+    app.UseCors("AllowSpecificEndpoint");
     app.UseCors("Dev");
     app.UseMiddleware<ErrorHandlerMiddleware>();
     app.UseHttpsRedirection();
