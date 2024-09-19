@@ -25,7 +25,7 @@ public class PlansController : ControllerBaseExtended
     /// <returns>A list of plan value and name pairs.</returns>
     /// <response code="200">OK - The list of plans was retrieved successfully.</response>
     [HttpGet]
-    [EnableCors("AllowSpecificEndpoint")]
+    //[EnableCors("AllowSpecificEndpoint")]
     [ProducesResponseType(typeof(List<ValueNameModel>), StatusCodes.Status200OK)]
     public async Task<IActionResult> GetPlansList()
     {
