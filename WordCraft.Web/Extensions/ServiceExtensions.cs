@@ -120,9 +120,18 @@ public static class ServiceExtensions
                 
                 options.AddPolicy("AllowSpecificEndpoint", policy =>
                 {
-                    policy.AllowAnyOrigin()
-                        .AllowAnyMethod()
-                        .AllowAnyHeader();
+                    policy.WithMethods("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS")
+                        .WithHeaders(
+                            HeaderNames.Accept,
+                            HeaderNames.ContentType,
+                            HeaderNames.Authorization,
+                            HeaderNames.Baggage,
+                            "sentry-trace")
+                        .AllowCredentials()
+                        .SetIsOriginAllowed(origin =>
+                        {
+                            return true;
+                        });
                 });
             }
         );
