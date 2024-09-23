@@ -143,6 +143,8 @@ public static class ServiceExtensions
         service.Configure<MailSettings>(mailSettingsSection);
         var authSettingsSection = configuration.GetSection(AuthOptions.SectionName);
         service.Configure<AuthOptions>(authSettingsSection);
+        var rabbitMqSection = configuration.GetSection(RabbitMqOptions.SectionName);
+        service.Configure<RabbitMqOptions>(rabbitMqSection);
     }
     
     public static void ConfigureAutomapper(this IServiceCollection service)
