@@ -81,6 +81,26 @@ env:
       secretKeyRef:
         name: streamiooptions
         key: secret
+  - name: RabbitMqOptions__HostName
+    valueFrom:
+      secretKeyRef:
+        name: rabbitmq-options
+        key: HostName
+  - name: RabbitMqOptions__UserName
+    valueFrom:
+      secretKeyRef:
+        name: rabbitmq-options
+        key: UserName
+  - name: RabbitMqOptions__Password
+    valueFrom:
+      secretKeyRef:
+        name: rabbitmq-options
+        key: Password
+  - name: RabbitMqOptions__Port
+    valueFrom:
+      secretKeyRef:
+        name: rabbitmq-options
+        key: Port
 
 resources:
   limits:
