@@ -11,6 +11,7 @@ using WordCraft.Data.Access.Repositories.WorkSchedules;
 using WordCraft.Mailer.Services;
 using WordCraft.Notifications.Services;
 using WordCraft.Orders.Services;
+using WordCraft.RabbitMq.Services;
 using WordCraft.UserPlans.Services;
 using WordCraft.Storage.Services;
 using WordCraft.StreamIo.Services;
@@ -37,6 +38,7 @@ public static class DIExtensions
         service.AddTransient<IPlanService, PlanService>();
         service.AddTransient<ITranslatorService, TranslatorService>();
         service.AddTransient<ICallHistoryService, CallHistoryService>();
+        service.AddTransient<IRabbitMqService, RabbitMqService>();
         service.AddTransient<INotificationService, NotificationService>();
         
         // Repositories
