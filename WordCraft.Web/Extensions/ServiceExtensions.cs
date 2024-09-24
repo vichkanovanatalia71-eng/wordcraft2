@@ -11,6 +11,7 @@ using WordCraft.Automapper.Profiles;
 using WordCraft.Constants;
 using WordCraft.Constants.Enums;
 using WordCraft.Extensions;
+using WordCraft.Notifications.Consumer;
 using WordCraft.StreamIo;
 
 namespace WordCraft.Web.Extensions;
@@ -185,6 +186,11 @@ public static class ServiceExtensions
         // Stream IO
         service.AddSingleton<IStreamChatService>(provider => 
             new StreamChatService(options.Key, options.Secret));
+    }
+
+    public static void SetConsumers(this IServiceCollection service)
+    {
+        service.AddHostedService<RabbitMqListener>();
     }
     
     private static bool ValidateHost(string origin, string baseDomain)

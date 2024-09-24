@@ -32,13 +32,13 @@ public class RabbitMqService : IRabbitMqService
         };
     }
     
-    public async Task SendMessage(object obj, string messageId, TimeSpan delay)
+    public async Task SendMessage(object obj, TimeSpan delay, string? messageId = null)
     {
         var message = JsonSerializer.Serialize(obj);
-        await SendMessage(message, messageId, delay);
+        await SendMessage(message, delay, messageId);
     }
 
-    public async Task SendMessage(string message, string messageId, TimeSpan delay)
+    public async Task SendMessage(string message, TimeSpan delay, string? messageId = null)
     {
         using var connection = await _connectionFactory.CreateConnectionAsync();
         using var channel = await connection.CreateChannelAsync();

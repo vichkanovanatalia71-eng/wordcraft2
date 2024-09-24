@@ -6,6 +6,6 @@ public interface IRabbitMqService
 {
     Task<List<RabbitMqQueue>?> GetQueuesAsync();
     Task ClearDelayQueueAsync();
-    Task SendMessage(string message, string messageId, TimeSpan delay);
-    Task SendMessage(object obj, string messageId, TimeSpan delay);
+    Task SendMessage(string message, TimeSpan delay, string? messageId = null);
+    Task SendMessage(object obj, TimeSpan delay, string? messageId = null);
 }

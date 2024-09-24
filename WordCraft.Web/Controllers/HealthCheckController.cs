@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using WordCraft.Models.RabbitMq;
 using WordCraft.RabbitMq.Services;
 
 namespace WordCraft.Web.Controllers;
@@ -18,7 +19,13 @@ public class HealthCheckController : ControllerBase
     [Route("[Action]")]
     public async Task SSS()
     {
-        await _rabbitMqService.SendMessage("DA??", "", TimeSpan.FromSeconds(10));
+        var tst = new RabbitMqMessage()
+        {
+            SendToUsersList = null,
+            Message = "Yeeees?",
+            NotificationId = null
+        };
+        await _rabbitMqService.SendMessage(tst, TimeSpan.FromSeconds(10));
     }
     
     [HttpDelete]
