@@ -19,6 +19,8 @@ var builder = WebApplication.CreateBuilder(args);
     builder.Services.ConfigureAutomapper();
     builder.Services.ConfigureStorage(builder.Configuration);
     builder.Services.ConfigureStreamIo(builder.Configuration);
+    builder.Services.ConfigureQuartzInfrastructure();
+    builder.Services.SetConsumers();
 }
 
 

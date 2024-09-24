@@ -7,10 +7,13 @@ using Microsoft.Extensions.PlatformAbstractions;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.Net.Http.Headers;
 using Microsoft.OpenApi.Models;
+using Quartz;
 using WordCraft.Automapper.Profiles;
 using WordCraft.Constants;
 using WordCraft.Constants.Enums;
 using WordCraft.Extensions;
+using WordCraft.Quartz.Jobs;
+using WordCraft.Notifications.Consumer;
 using WordCraft.StreamIo;
 
 namespace WordCraft.Web.Extensions;
@@ -143,6 +146,8 @@ public static class ServiceExtensions
         service.Configure<MailSettings>(mailSettingsSection);
         var authSettingsSection = configuration.GetSection(AuthOptions.SectionName);
         service.Configure<AuthOptions>(authSettingsSection);
+        var rabbitMqSection = configuration.GetSection(RabbitMqOptions.SectionName);
+        service.Configure<RabbitMqOptions>(rabbitMqSection);
     }
     
     public static void ConfigureAutomapper(this IServiceCollection service)
@@ -154,6 +159,7 @@ public static class ServiceExtensions
         service.AddAutoMapper(typeof(TagsProfile));
         service.AddAutoMapper(typeof(PlanProfile));
         service.AddAutoMapper(typeof(CallsProfile));
+        service.AddAutoMapper(typeof(NotificationProfile));
     }
     
     public static void ConfigureStorage(this IServiceCollection service, IConfiguration configuration)
@@ -182,6 +188,23 @@ public static class ServiceExtensions
         // Stream IO
         service.AddSingleton<IStreamChatService>(provider => 
             new StreamChatService(options.Key, options.Secret));
+    }
+
+    [Obsolete("Obsolete")]
+    public static void ConfigureQuartzInfrastructure(this IServiceCollection service)
+    {
+        service.AddQuartz(options =>
+        {
+            options.UseMicrosoftDependencyInjectionJobFactory();
+        });
+
+        service.AddQuartzHostedService();
+        service.ConfigureOptions<TestCronJobSetup>();
+    }
+
+    public static void SetConsumers(this IServiceCollection service)
+    {
+        service.AddHostedService<RabbitMqListener>();
     }
     
     private static bool ValidateHost(string origin, string baseDomain)
