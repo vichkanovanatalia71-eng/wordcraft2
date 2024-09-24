@@ -6,6 +6,9 @@ namespace WordCraft.Notifications.Services;
 
 public interface INotificationService
 {
+    Task<NotificationDto> CreateNotificationAsync(NotificationDto notificationDto);
     Task<PaginatedList<NotificationDto>> GetNotificationListAsync(GetNotificationListRequest request);
-    Task<NotificationDto> GetNotificationByIdAsync(Guid notificationId);
+    Task<NotificationDto> GetNotificationByIdAsync(GetNotificationIdRequest request);
+    Task ArchiveNotificationAsync(GetNotificationIdRequest request);
+    Task<NotificationDto> UpdateNotificationAsync(NotificationDto notificationDto);
 }

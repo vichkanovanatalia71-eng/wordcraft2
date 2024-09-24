@@ -9,4 +9,5 @@ public interface INotificationRepository
     Task AddNotificationAsync(Notification notification);
 
     Task UpdateNotificationAsync(Notification notification);
+    Task RemoveNotificationAsync(Notification notification);
 }

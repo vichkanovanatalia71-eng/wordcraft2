@@ -33,4 +33,10 @@ public class NotificationRepository : INotificationRepository
         _context.Update(notification);
         await _context.SaveChangesAsync();
     }
+    
+    public async Task RemoveNotificationAsync(Notification notification)
+    {
+        _context.Remove(notification);
+        await _context.SaveChangesAsync();
+    }
 }
