@@ -58,6 +58,7 @@
       <ProjectReference Include="..\WordCraft.Models\WordCraft.Models.csproj" />
       <ProjectReference Include="..\WordCraft.Notifications\WordCraft.Notifications.csproj" />
       <ProjectReference Include="..\WordCraft.Orders\WordCraft.Orders.csproj" />
+      <ProjectReference Include="..\WordCraft.Quartz\WordCraft.Quartz.csproj" />
       <ProjectReference Include="..\WordCraft.RabbitMq\WordCraft.RabbitMq.csproj" />
       <ProjectReference Include="..\WordCraft.UserPlans\WordCraft.UserPlans.csproj" />
       <ProjectReference Include="..\WordCraft.Storage\WordCraft.Storage.csproj" />

@@ -50,6 +50,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "WordCraft.RabbitMq", "WordC
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "WordCraft.Notifications", "WordCraft.Notifications\WordCraft.Notifications.csproj", "{F0556F18-474B-40F0-8AE2-6C2687C05414}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "WordCraft.Quartz", "WordCraft.Quartz\WordCraft.Quartz.csproj", "{B1BFFB48-57FF-4AC1-A70B-2BDC4B2BDD9A}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -77,6 +79,7 @@ Global
 		{70A59F2E-0D27-4714-8D91-821B01F2D1FC} = {F718E74E-B9C8-4C4E-A51E-0D972C928B80}
 		{C38EF7C3-CC7C-4F83-850D-F0F6B076458F} = {C6979EAA-2141-455D-9FE8-E0C2C07A660E}
 		{F0556F18-474B-40F0-8AE2-6C2687C05414} = {F718E74E-B9C8-4C4E-A51E-0D972C928B80}
+		{B1BFFB48-57FF-4AC1-A70B-2BDC4B2BDD9A} = {C6979EAA-2141-455D-9FE8-E0C2C07A660E}
 	EndGlobalSection
 	GlobalSection(ProjectConfigurationPlatforms) = postSolution
 		{C82033BA-3E77-4DEE-89C1-4C35C7A9A631}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
@@ -163,5 +166,9 @@ Global
 		{F0556F18-474B-40F0-8AE2-6C2687C05414}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{F0556F18-474B-40F0-8AE2-6C2687C05414}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{F0556F18-474B-40F0-8AE2-6C2687C05414}.Release|Any CPU.Build.0 = Release|Any CPU
+		{B1BFFB48-57FF-4AC1-A70B-2BDC4B2BDD9A}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{B1BFFB48-57FF-4AC1-A70B-2BDC4B2BDD9A}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{B1BFFB48-57FF-4AC1-A70B-2BDC4B2BDD9A}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{B1BFFB48-57FF-4AC1-A70B-2BDC4B2BDD9A}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 EndGlobal

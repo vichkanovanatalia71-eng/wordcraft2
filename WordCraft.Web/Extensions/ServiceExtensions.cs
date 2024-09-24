@@ -7,10 +7,12 @@ using Microsoft.Extensions.PlatformAbstractions;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.Net.Http.Headers;
 using Microsoft.OpenApi.Models;
+using Quartz;
 using WordCraft.Automapper.Profiles;
 using WordCraft.Constants;
 using WordCraft.Constants.Enums;
 using WordCraft.Extensions;
+using WordCraft.Quartz.Jobs;
 using WordCraft.StreamIo;
 
 namespace WordCraft.Web.Extensions;
@@ -185,6 +187,18 @@ public static class ServiceExtensions
         // Stream IO
         service.AddSingleton<IStreamChatService>(provider => 
             new StreamChatService(options.Key, options.Secret));
+    }
+
+    [Obsolete("Obsolete")]
+    public static void ConfigureQuartzInfrastructure(this IServiceCollection service)
+    {
+        service.AddQuartz(options =>
+        {
+            options.UseMicrosoftDependencyInjectionJobFactory();
+        });
+
+        service.AddQuartzHostedService();
+        service.ConfigureOptions<TestCronJobSetup>();
     }
     
     private static bool ValidateHost(string origin, string baseDomain)
