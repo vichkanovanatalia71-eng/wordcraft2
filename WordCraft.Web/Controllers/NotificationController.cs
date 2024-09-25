@@ -62,7 +62,7 @@ public class NotificationController : ControllerBaseExtended
     /// <summary>
     /// Gets a notification by id.
     /// </summary>
-    /// <param name="notificationId">The Identification of notification.</param>
+    /// <param name="request">The Identification of notification.</param>
     /// <returns>A notification data.</returns>
     /// <response code="200">OK - The notification was retrieved successfully.</response>
     /// <remarks>

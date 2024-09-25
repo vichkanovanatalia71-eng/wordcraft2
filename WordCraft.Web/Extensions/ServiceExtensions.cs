@@ -13,6 +13,7 @@ using WordCraft.Constants;
 using WordCraft.Constants.Enums;
 using WordCraft.Extensions;
 using WordCraft.Quartz.Jobs;
+using WordCraft.Notifications.Consumer;
 using WordCraft.StreamIo;
 
 namespace WordCraft.Web.Extensions;
@@ -195,6 +196,11 @@ public static class ServiceExtensions
 
         service.AddQuartzHostedService();
         service.ConfigureOptions<TestCronJobSetup>();
+    }
+
+    public static void SetConsumers(this IServiceCollection service)
+    {
+        service.AddHostedService<RabbitMqListener>();
     }
     
     private static bool ValidateHost(string origin, string baseDomain)
