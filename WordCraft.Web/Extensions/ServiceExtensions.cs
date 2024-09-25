@@ -189,13 +189,9 @@ public static class ServiceExtensions
             new StreamChatService(options.Key, options.Secret));
     }
 
-    [Obsolete("Obsolete")]
     public static void ConfigureQuartzInfrastructure(this IServiceCollection service)
     {
-        service.AddQuartz(options =>
-        {
-            options.UseMicrosoftDependencyInjectionJobFactory();
-        });
+        service.AddQuartz();
 
         service.AddQuartzHostedService();
         service.ConfigureOptions<TestCronJobSetup>();
