@@ -76,7 +76,12 @@ public class CheckTodayNotificationsJob : IJob
                 NotificationId = notification.Id
             };
             
-            await _rabbitMqService.SendMessage(notificationMessageObj, notification.SendTime.ToTimeSpan());
+            var utcSendTime = DateTime.UtcNow.Date
+                .AddHours(notification.SendTime.Hour)
+                .AddMinutes(notification.SendTime.Minute)
+                .AddSeconds(notification.SendTime.Second);
+            
+            await _rabbitMqService.SendMessage(notificationMessageObj, utcSendTime - DateTime.UtcNow);
         }
     }
 }

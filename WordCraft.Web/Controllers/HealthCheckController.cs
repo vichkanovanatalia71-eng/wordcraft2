@@ -112,8 +112,13 @@ public class HealthCheckController : ControllerBase
                 Message = notification.Message,
                 NotificationId = notification.Id
             };
+
+            var utcSendTime = DateTime.UtcNow.Date
+                .AddHours(notification.SendTime.Hour)
+                .AddMinutes(notification.SendTime.Minute)
+                .AddSeconds(notification.SendTime.Second);
             
-            await _rabbitMqService.SendMessage(notificationMessageObj, notification.SendTime.ToTimeSpan());
+            await _rabbitMqService.SendMessage(notificationMessageObj, utcSendTime - DateTime.UtcNow);
         }
         
         return Ok(notifications);
