@@ -8,6 +8,7 @@ using WordCraft.Data.Access.Repositories.Tags;
 using WordCraft.Data.Access.Repositories.UserPlans;
 using WordCraft.Data.Access.Repositories.Users;
 using WordCraft.Data.Access.Repositories.WorkSchedules;
+using WordCraft.Firebase.Services;
 using WordCraft.Mailer.Services;
 using WordCraft.Notifications.Services;
 using WordCraft.Orders.Services;
@@ -40,6 +41,7 @@ public static class DIExtensions
         service.AddTransient<ICallHistoryService, CallHistoryService>();
         service.AddTransient<IRabbitMqService, RabbitMqService>();
         service.AddTransient<INotificationService, NotificationService>();
+        service.AddTransient<IFirebaseService, FirebaseService>();
         
         // Repositories
         service.AddTransient<IUserRepository, UserRepository>();
