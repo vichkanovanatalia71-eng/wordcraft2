@@ -11,6 +11,7 @@
       <ProjectReference Include="..\WordCraft.Data.Access\WordCraft.Data.Access.csproj" />
       <ProjectReference Include="..\WordCraft.Extensions\WordCraft.Extensions.csproj" />
       <ProjectReference Include="..\WordCraft.Models\WordCraft.Models.csproj" />
+      <ProjectReference Include="..\WordCraft.RabbitMq\WordCraft.RabbitMq.csproj" />
     </ItemGroup>
 
 

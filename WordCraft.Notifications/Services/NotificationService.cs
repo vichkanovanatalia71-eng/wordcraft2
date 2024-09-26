@@ -1,12 +1,15 @@
 ﻿using System.Linq.Expressions;
 using AutoMapper;
 using Microsoft.EntityFrameworkCore;
+using WordCraft.Constants;
 using WordCraft.Data.Access.Repositories.Notifications;
 using WordCraft.Data.Models.Notifications;
 using WordCraft.Exceptions.Exceptions;
 using WordCraft.Extensions.Pagination;
 using WordCraft.Models.Notification;
 using WordCraft.Models.Notification.Dto;
+using WordCraft.Models.RabbitMq;
+using WordCraft.RabbitMq.Services;
 
 namespace WordCraft.Notifications.Services;
 
@@ -14,11 +17,13 @@ public class NotificationService : INotificationService
 {
     private readonly INotificationRepository _notificationRepository;
     private readonly IMapper _mapper;
+    private readonly IRabbitMqService _rabbitMqService;
 
-    public NotificationService(INotificationRepository notificationRepository, IMapper mapper)
+    public NotificationService(INotificationRepository notificationRepository, IMapper mapper, IRabbitMqService rabbitMqService)
     {
         _notificationRepository = notificationRepository;
         _mapper = mapper;
+        _rabbitMqService = rabbitMqService;
     }
 
     public async Task<NotificationDto> CreateNotificationAsync(NotificationDto notificationDto)
@@ -28,6 +33,17 @@ public class NotificationService : INotificationService
             
         var createdNotification = await _notificationRepository.GetNotificationById(notification.Id).FirstOrDefaultAsync();
         var createdNotificationDto = _mapper.Map<NotificationDto>(createdNotification);
+        
+        
+        if (notification.StartDate < CronJobStartAt.EndOfDay() && notification.SendTime.ToTimeSpan() > DateTime.UtcNow.TimeOfDay)
+        {
+            var rabbitMessage = new RabbitMqMessage()
+            {
+                Message = notification.Message,
+                NotificationId = notification.Id
+            };
+            await _rabbitMqService.SendMessage(rabbitMessage, notification.SendTime.ToTimeSpan() - DateTime.UtcNow.TimeOfDay);
+        }
         
         return createdNotificationDto;
     }
@@ -123,6 +139,16 @@ public class NotificationService : INotificationService
 
         await _notificationRepository.RemoveNotificationAsync(notification);
         await _notificationRepository.AddNotificationAsync(newNotification);
+        
+        if (notification.StartDate < CronJobStartAt.EndOfDay() && newNotification.SendTime.ToTimeSpan() > DateTime.UtcNow.TimeOfDay)
+        {
+            var rabbitMessage = new RabbitMqMessage()
+            {
+                Message = newNotification.Message,
+                NotificationId = newNotification.Id
+            };
+            await _rabbitMqService.SendMessage(rabbitMessage, newNotification.SendTime.ToTimeSpan() - DateTime.UtcNow.TimeOfDay);
+        }
             
         var createdNotification = await _notificationRepository.GetNotificationById(newNotification.Id).FirstOrDefaultAsync();
         var createdNotificationDto = _mapper.Map<NotificationDto>(createdNotification);
