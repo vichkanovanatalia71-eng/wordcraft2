@@ -195,7 +195,7 @@ public static class ServiceExtensions
         service.AddQuartz();
 
         service.AddQuartzHostedService();
-        service.ConfigureOptions<TestCronJobSetup>();
+        service.ConfigureOptions<CheckTodayNotificationsJobSetup>();
     }
 
     public static void SetConsumers(this IServiceCollection service)
