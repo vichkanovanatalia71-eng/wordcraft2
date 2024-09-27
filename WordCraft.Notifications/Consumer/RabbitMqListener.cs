@@ -1,4 +1,5 @@
 ﻿using System.Text;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
 using Newtonsoft.Json;
@@ -6,7 +7,7 @@ using RabbitMQ.Client;
 using RabbitMQ.Client.Events;
 using WordCraft.Constants;
 using WordCraft.Models.RabbitMq;
-//using WordCraft.Notifications.Services;
+using WordCraft.Notifications.Services;
 
 namespace WordCraft.Notifications.Consumer;
 
@@ -17,9 +18,9 @@ public class RabbitMqListener : BackgroundService, IDisposable
     private IChannel _channel;
     private readonly RabbitMqOptions _rabbitMqOptions;
     private readonly ConnectionFactory _connectionFactory;
-    //private readonly INotificationService _notificationService;
+    private readonly IServiceScopeFactory _scopeFactory;
     
-    public RabbitMqListener(IOptions<RabbitMqOptions> rabbitMqOptions/*, INotificationService notificationService*/)
+    public RabbitMqListener(IOptions<RabbitMqOptions> rabbitMqOptions, IServiceScopeFactory scopeFactory)
     {
         _rabbitMqOptions = rabbitMqOptions.Value;
         _connectionFactory = new ConnectionFactory
@@ -35,7 +36,7 @@ public class RabbitMqListener : BackgroundService, IDisposable
                 ServerName = _rabbitMqOptions.HostName
             }
         };
-        //_notificationService = notificationService;
+        _scopeFactory = scopeFactory;
     }
 
     public override async Task StartAsync(CancellationToken cancellationToken)
@@ -65,7 +66,13 @@ public class RabbitMqListener : BackgroundService, IDisposable
             
             // Console.WriteLine(" [x] Received {0} at {1}", content, DateTime.Now);
 
-            //if (objectContent != null) await _notificationService.SendMessageAsync(objectContent);
+            using (var scope = _scopeFactory.CreateScope())
+            {
+                var notificationService = scope.ServiceProvider.GetRequiredService<INotificationService>();
+                
+                // Process the message using the notification service
+                await ProcessMessageAsync(objectContent, notificationService);
+            }
 
             await _channel.BasicAckAsync(ea.DeliveryTag, false, stoppingToken);
         };
@@ -75,6 +82,10 @@ public class RabbitMqListener : BackgroundService, IDisposable
         return Task.CompletedTask;
     }
     
+    private async Task ProcessMessageAsync(RabbitMqMessage rabbitMessage, INotificationService notificationService)
+    {
+        await notificationService.SendMessageAsync(rabbitMessage);
+    }
     public override async Task StopAsync(CancellationToken cancellationToken)
     {
         await _channel.CloseAsync(cancellationToken: cancellationToken);
