@@ -35,6 +35,7 @@ public class RabbitMqListener : BackgroundService, IDisposable
                 ServerName = _rabbitMqOptions.HostName
             }
         };
+        _notificationService = notificationService;
     }
 
     public override async Task StartAsync(CancellationToken cancellationToken)
