@@ -148,6 +148,8 @@ public static class ServiceExtensions
         service.Configure<AuthOptions>(authSettingsSection);
         var rabbitMqSection = configuration.GetSection(RabbitMqOptions.SectionName);
         service.Configure<RabbitMqOptions>(rabbitMqSection);
+        var firebaseSection = configuration.GetSection(FirebaseOptions.SectionName);
+        service.Configure<FirebaseOptions>(firebaseSection);
     }
     
     public static void ConfigureAutomapper(this IServiceCollection service)
@@ -190,16 +192,12 @@ public static class ServiceExtensions
             new StreamChatService(options.Key, options.Secret));
     }
 
-    [Obsolete("Obsolete")]
     public static void ConfigureQuartzInfrastructure(this IServiceCollection service)
     {
-        service.AddQuartz(options =>
-        {
-            options.UseMicrosoftDependencyInjectionJobFactory();
-        });
+        service.AddQuartz();
 
         service.AddQuartzHostedService();
-        service.ConfigureOptions<TestCronJobSetup>();
+        service.ConfigureOptions<CheckTodayNotificationsJobSetup>();
     }
 
     public static void SetConsumers(this IServiceCollection service)

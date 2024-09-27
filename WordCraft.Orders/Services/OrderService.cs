@@ -1,5 +1,6 @@
 ﻿using AutoMapper;
 using Microsoft.EntityFrameworkCore;
+using WordCraft.Constants;
 using WordCraft.Constants.Enums;
 using WordCraft.Data.Access.Repositories.Orders;
 using WordCraft.Data.Access.Repositories.Users;
@@ -8,6 +9,8 @@ using WordCraft.Exceptions.Exceptions;
 using WordCraft.Extensions.Pagination;
 using WordCraft.Models.Orders;
 using WordCraft.Models.Orders.Dto;
+using WordCraft.Models.RabbitMq;
+using WordCraft.RabbitMq.Services;
 
 namespace WordCraft.Orders.Services;
 
@@ -15,13 +18,15 @@ public class OrderService : IOrderService
 {
     private readonly IOrderRepository _orderRepository;
     private readonly IUserRepository _userRepository;
+    private readonly IRabbitMqService _rabbitMqService;
     private readonly IMapper _mapper;
     
-    public OrderService(IOrderRepository orderRepository, IUserRepository userRepository, IMapper mapper)
+    public OrderService(IOrderRepository orderRepository, IUserRepository userRepository, IMapper mapper, IRabbitMqService rabbitMqService)
     {
         _orderRepository = orderRepository;
         _userRepository = userRepository;
         _mapper = mapper;
+        _rabbitMqService = rabbitMqService;
     }
 
     public async Task<PaginatedList<OrderDto>> GetOrderListByUserIdAndRolesAsync(Guid userId, List<Roles>? rolesList, GetOrderListRequest request)
@@ -90,6 +95,17 @@ public class OrderService : IOrderService
         };
 
         await _orderRepository.AddOrderAsync(newOrder);
+        
+        if (newOrder.OrderDate < CronJobStartAt.EndOfDay() && (newOrder.OrderDate - DateTime.UtcNow).TotalMinutes > 5)
+        {
+            var rabbitMessage = new RabbitMqMessage()
+            {
+                Message = "Ваш дзвінок почнеться чере 5 хвилин.",
+                SendToUsersList = [newOrder.UserId, newOrder.TranslatorId]
+            };
+            await _rabbitMqService.SendMessage(rabbitMessage, (newOrder.OrderDate - DateTime.UtcNow).Add(TimeSpan.FromMinutes(-5)));
+        }
+            
         return _mapper.Map<OrderDto>(newOrder);
     }
 

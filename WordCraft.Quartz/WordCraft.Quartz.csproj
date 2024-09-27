@@ -15,6 +15,7 @@
 
 
     <ItemGroup>
+      <ProjectReference Include="..\WordCraft.Data.Access\WordCraft.Data.Access.csproj" />
       <ProjectReference Include="..\WordCraft.Mailer\WordCraft.Mailer.csproj" />
       <ProjectReference Include="..\WordCraft.RabbitMq\WordCraft.RabbitMq.csproj" />
     </ItemGroup>

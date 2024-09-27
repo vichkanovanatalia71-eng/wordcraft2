@@ -6,6 +6,7 @@ using RabbitMQ.Client;
 using RabbitMQ.Client.Events;
 using WordCraft.Constants;
 using WordCraft.Models.RabbitMq;
+using WordCraft.Notifications.Services;
 
 namespace WordCraft.Notifications.Consumer;
 
@@ -16,8 +17,9 @@ public class RabbitMqListener : BackgroundService, IDisposable
     private IChannel _channel;
     private readonly RabbitMqOptions _rabbitMqOptions;
     private readonly ConnectionFactory _connectionFactory;
+    private readonly INotificationService _notificationService;
     
-    public RabbitMqListener(IOptions<RabbitMqOptions> rabbitMqOptions)
+    public RabbitMqListener(IOptions<RabbitMqOptions> rabbitMqOptions, INotificationService notificationService)
     {
         _rabbitMqOptions = rabbitMqOptions.Value;
         _connectionFactory = new ConnectionFactory
@@ -61,8 +63,8 @@ public class RabbitMqListener : BackgroundService, IDisposable
             var objectContent = JsonConvert.DeserializeObject<RabbitMqMessage>(content);
             
             // Console.WriteLine(" [x] Received {0} at {1}", content, DateTime.Now);
-            
-            // run logic here!
+
+            if (objectContent != null) await _notificationService.SendMessageAsync(objectContent);
 
             await _channel.BasicAckAsync(ea.DeliveryTag, false, stoppingToken);
         };

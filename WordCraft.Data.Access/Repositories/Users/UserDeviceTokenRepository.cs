@@ -16,6 +16,16 @@ public class UserDeviceTokenRepository : IUserDeviceTokenRepository
     {
         return _context.UserDeviceTokens.Where(s => s.UserId == userId);
     }
+
+    public IQueryable<UserDeviceToken> GetAllUserDeviceTokenByUsers(List<Guid> userIds)
+    {
+        return _context.UserDeviceTokens.Where(s => userIds.Contains(s.UserId));
+    }
+
+    public IQueryable<UserDeviceToken> GetAllUserDeviceToken()
+    {
+        return _context.UserDeviceTokens;
+    }
     
     public async Task AddUserDeviceTokenAsync(UserDeviceToken userDeviceToken)
     {

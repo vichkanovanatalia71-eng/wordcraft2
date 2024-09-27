@@ -55,6 +55,7 @@
       <ProjectReference Include="..\WordCraft.Data\WordCraft.Data.csproj" />
       <ProjectReference Include="..\WordCraft.Exceptions\WordCraft.Exceptions.csproj" />
       <ProjectReference Include="..\WordCraft.Extensions\WordCraft.Extensions.csproj" />
+      <ProjectReference Include="..\WordCraft.Firebase\WordCraft.Firebase.csproj" />
       <ProjectReference Include="..\WordCraft.Models\WordCraft.Models.csproj" />
       <ProjectReference Include="..\WordCraft.Notifications\WordCraft.Notifications.csproj" />
       <ProjectReference Include="..\WordCraft.Orders\WordCraft.Orders.csproj" />

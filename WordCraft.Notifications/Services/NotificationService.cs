@@ -1,12 +1,17 @@
 ﻿using System.Linq.Expressions;
 using AutoMapper;
 using Microsoft.EntityFrameworkCore;
+using WordCraft.Constants;
 using WordCraft.Data.Access.Repositories.Notifications;
+using WordCraft.Data.Access.Repositories.Users;
 using WordCraft.Data.Models.Notifications;
 using WordCraft.Exceptions.Exceptions;
 using WordCraft.Extensions.Pagination;
+using WordCraft.Firebase.Services;
 using WordCraft.Models.Notification;
 using WordCraft.Models.Notification.Dto;
+using WordCraft.Models.RabbitMq;
+using WordCraft.RabbitMq.Services;
 
 namespace WordCraft.Notifications.Services;
 
@@ -14,11 +19,18 @@ public class NotificationService : INotificationService
 {
     private readonly INotificationRepository _notificationRepository;
     private readonly IMapper _mapper;
+    private readonly IRabbitMqService _rabbitMqService;
+    private readonly IUserDeviceTokenRepository _userDeviceTokenRepository;
+    private readonly IFirebaseService _firebaseService;
 
-    public NotificationService(INotificationRepository notificationRepository, IMapper mapper)
+    public NotificationService(INotificationRepository notificationRepository, IMapper mapper, IRabbitMqService rabbitMqService,
+        IUserDeviceTokenRepository userDeviceTokenRepository, IFirebaseService firebaseService)
     {
         _notificationRepository = notificationRepository;
         _mapper = mapper;
+        _rabbitMqService = rabbitMqService;
+        _userDeviceTokenRepository = userDeviceTokenRepository;
+        _firebaseService = firebaseService;
     }
 
     public async Task<NotificationDto> CreateNotificationAsync(NotificationDto notificationDto)
@@ -28,6 +40,17 @@ public class NotificationService : INotificationService
             
         var createdNotification = await _notificationRepository.GetNotificationById(notification.Id).FirstOrDefaultAsync();
         var createdNotificationDto = _mapper.Map<NotificationDto>(createdNotification);
+        
+        
+        if (notification.StartDate < CronJobStartAt.EndOfDay() && notification.SendTime.ToTimeSpan() > DateTime.UtcNow.TimeOfDay)
+        {
+            var rabbitMessage = new RabbitMqMessage()
+            {
+                Message = notification.Message,
+                NotificationId = notification.Id
+            };
+            await _rabbitMqService.SendMessage(rabbitMessage, notification.SendTime.ToTimeSpan() - DateTime.UtcNow.TimeOfDay);
+        }
         
         return createdNotificationDto;
     }
@@ -123,10 +146,53 @@ public class NotificationService : INotificationService
 
         await _notificationRepository.RemoveNotificationAsync(notification);
         await _notificationRepository.AddNotificationAsync(newNotification);
+        
+        if (notification.StartDate < CronJobStartAt.EndOfDay() && newNotification.SendTime.ToTimeSpan() > DateTime.UtcNow.TimeOfDay)
+        {
+            var rabbitMessage = new RabbitMqMessage()
+            {
+                Message = newNotification.Message,
+                NotificationId = newNotification.Id
+            };
+            await _rabbitMqService.SendMessage(rabbitMessage, newNotification.SendTime.ToTimeSpan() - DateTime.UtcNow.TimeOfDay);
+        }
             
         var createdNotification = await _notificationRepository.GetNotificationById(newNotification.Id).FirstOrDefaultAsync();
         var createdNotificationDto = _mapper.Map<NotificationDto>(createdNotification);
         
         return createdNotificationDto;
+    }
+
+    public async Task SendMessageAsync(RabbitMqMessage message)
+    {
+        var tokens = new List<string?>();
+        if (message.NotificationId != null)
+        {
+            var notification = await _notificationRepository.GetNotificationById((Guid)message.NotificationId).FirstOrDefaultAsync();
+            if (notification == null)
+            {
+                return;
+            }
+
+            tokens = await _userDeviceTokenRepository.GetAllUserDeviceToken()
+                .Where(s => s.Token != null)
+                .Select(s => s.Token)
+                .ToListAsync();
+            
+        }
+        else
+        {
+            if (message.SendToUsersList == null)
+            {
+                return;
+            }
+
+            tokens = await _userDeviceTokenRepository.GetAllUserDeviceTokenByUsers(message.SendToUsersList)
+                .Where(s => s.Token != null)
+                .Select(s => s.Token)
+                .ToListAsync();
+            
+        }
+        await _firebaseService.SendToFirebaseAsync(tokens!, message.Message);
     }
 }
