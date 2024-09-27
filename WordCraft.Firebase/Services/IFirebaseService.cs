@@ -2,5 +2,5 @@
 
 public interface IFirebaseService
 {
-    Task SendToFirebaseAsync(List<string> tokens, string message);
+    Task SendToFirebaseAsync(List<string> tokens, string body);
 }

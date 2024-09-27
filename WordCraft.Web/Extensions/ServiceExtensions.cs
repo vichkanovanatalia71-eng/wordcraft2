@@ -148,6 +148,8 @@ public static class ServiceExtensions
         service.Configure<AuthOptions>(authSettingsSection);
         var rabbitMqSection = configuration.GetSection(RabbitMqOptions.SectionName);
         service.Configure<RabbitMqOptions>(rabbitMqSection);
+        var firebaseSection = configuration.GetSection(FirebaseOptions.SectionName);
+        service.Configure<FirebaseOptions>(firebaseSection);
     }
     
     public static void ConfigureAutomapper(this IServiceCollection service)
