@@ -102,6 +102,11 @@ env:
       secretKeyRef:
         name: rabbitmqptions
         key: Port
+  - name: FirebaseOptions__ServiceAccountKey
+    valueFrom:
+      secretKeyRef:
+        name: firebaseoptions
+        key: ServiceAccountKey
 resources:
   limits:
     cpu: 500m
