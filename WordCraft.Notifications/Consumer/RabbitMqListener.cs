@@ -6,7 +6,7 @@ using RabbitMQ.Client;
 using RabbitMQ.Client.Events;
 using WordCraft.Constants;
 using WordCraft.Models.RabbitMq;
-using WordCraft.Notifications.Services;
+//using WordCraft.Notifications.Services;
 
 namespace WordCraft.Notifications.Consumer;
 
@@ -17,9 +17,9 @@ public class RabbitMqListener : BackgroundService, IDisposable
     private IChannel _channel;
     private readonly RabbitMqOptions _rabbitMqOptions;
     private readonly ConnectionFactory _connectionFactory;
-    private readonly INotificationService _notificationService;
+    //private readonly INotificationService _notificationService;
     
-    public RabbitMqListener(IOptions<RabbitMqOptions> rabbitMqOptions, INotificationService notificationService)
+    public RabbitMqListener(IOptions<RabbitMqOptions> rabbitMqOptions/*, INotificationService notificationService*/)
     {
         _rabbitMqOptions = rabbitMqOptions.Value;
         _connectionFactory = new ConnectionFactory
@@ -35,7 +35,7 @@ public class RabbitMqListener : BackgroundService, IDisposable
                 ServerName = _rabbitMqOptions.HostName
             }
         };
-        _notificationService = notificationService;
+        //_notificationService = notificationService;
     }
 
     public override async Task StartAsync(CancellationToken cancellationToken)
@@ -65,7 +65,7 @@ public class RabbitMqListener : BackgroundService, IDisposable
             
             // Console.WriteLine(" [x] Received {0} at {1}", content, DateTime.Now);
 
-            if (objectContent != null) await _notificationService.SendMessageAsync(objectContent);
+            //if (objectContent != null) await _notificationService.SendMessageAsync(objectContent);
 
             await _channel.BasicAckAsync(ea.DeliveryTag, false, stoppingToken);
         };
