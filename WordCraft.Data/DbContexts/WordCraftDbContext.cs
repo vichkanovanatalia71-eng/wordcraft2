@@ -1,8 +1,11 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using WordCraft.Data.DataSeeds;
+using WordCraft.Data.Models.Calls;
 using WordCraft.Data.Models.Companies;
 using WordCraft.Data.Models.Files;
+using WordCraft.Data.Models.Notifications;
 using WordCraft.Data.Models.Orders;
+using WordCraft.Data.Models.Plans;
 using WordCraft.Data.Models.Tags;
 using WordCraft.Data.Models.Users;
 using WordCraft.Data.Models.WorkSchedule;
@@ -22,6 +25,11 @@ public class WordCraftDbContext : DbContext
     public DbSet<CompanyWorkTime> CompanyWorkTimes { get; set; }
     public DbSet<WcTag> Tags { get; set; }
     public DbSet<CompanyTag> CompanyTags { get; set; }
+    public DbSet<UserDeviceToken> UserDeviceTokens { get; set; }
+    public DbSet<PlanRequest> PlanRequests { get; set; }
+    public DbSet<TranslatorHistory> TranslatorHistories { get; set; }
+    public DbSet<CallHistory> CallHistories { get; set; }
+    public DbSet<Notification> Notification { get; set; }
     
     public WordCraftDbContext(DbContextOptions<WordCraftDbContext> options) : base(options)
     {

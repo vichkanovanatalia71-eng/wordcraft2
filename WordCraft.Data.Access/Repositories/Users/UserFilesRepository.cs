@@ -14,7 +14,7 @@ public class UserFilesRepository : IUserFilesRepository
     
     public async Task AddUserFileAsync(UserFile userFile)
     {
-        _context.Update(userFile);
+        _context.Add(userFile);
         await _context.SaveChangesAsync();
     }
 }

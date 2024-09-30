@@ -19,6 +19,10 @@ public class CompanyUserConfiguration : IEntityTypeConfiguration<CompanyUser>
         builder.Property(cu => cu.CompanyId)
             .IsRequired();
 
+        builder.Property(cu => cu.IsResponsible)
+            .HasDefaultValue(false)
+            .IsRequired();
+
         builder.HasOne(cu => cu.User)
             .WithMany(u => u.CompanyUsers)
             .HasForeignKey(cu => cu.UserId);

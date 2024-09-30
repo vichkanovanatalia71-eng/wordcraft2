@@ -9,6 +9,7 @@
     <ItemGroup>
       <ProjectReference Include="..\WordCraft.Data.Access\WordCraft.Data.Access.csproj" />
       <ProjectReference Include="..\WordCraft.Exceptions\WordCraft.Exceptions.csproj" />
+      <ProjectReference Include="..\WordCraft.Extensions\WordCraft.Extensions.csproj" />
     </ItemGroup>
 
 </Project>

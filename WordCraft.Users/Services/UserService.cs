@@ -1,16 +1,20 @@
 ﻿using AutoMapper;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.Tokens;
 using WordCraft.Auth.Security;
 using WordCraft.Constants.Enums;
 using WordCraft.Data.Access.Repositories.Companies;
 using WordCraft.Data.Access.Repositories.Tags;
+using WordCraft.Data.Access.Repositories.UserPlans;
 using WordCraft.Data.Access.Repositories.Users;
 using WordCraft.Data.Access.Repositories.WorkSchedules;
 using WordCraft.Data.Models.Companies;
+using WordCraft.Data.Models.Plans;
 using WordCraft.Data.Models.Tags;
 using WordCraft.Data.Models.Users;
 using WordCraft.Data.Models.WorkSchedule;
 using WordCraft.Exceptions.Exceptions;
+using WordCraft.Extensions;
 using WordCraft.Extensions.Pagination;
 using WordCraft.Extensions.QrCodeGenerator;
 using WordCraft.Mailer.Services;
@@ -18,6 +22,7 @@ using WordCraft.Models.Admin;
 using WordCraft.Models.Company;
 using WordCraft.Models.Mailer;
 using WordCraft.Models.Pagination;
+using WordCraft.Models.UserPlans;
 using WordCraft.Models.Users.Dto;
 using WordCraft.Models.UsersWorkSchedule;
 using WordCraft.Users.Helpers;
@@ -34,10 +39,12 @@ public class UserService : IUserService
     private readonly IMapper _mapper;
     private readonly IMailerService _mailerService;
     private readonly ITagRepository _tagRepository;
+    private readonly IPlanRequestRepository _planRequestRepository;
     
     public UserService(IUserRepository userRepository, IMapper mapper, IUserRoleRepository userRoleRepository,
         IUserWorkScheduleRepository userWorkScheduleRepository, IMailerService mailerService,
-        ICompanyRepository companyRepository, ICompanyUserRepository companyUserRepository, ITagRepository tagRepository)
+        ICompanyRepository companyRepository, ICompanyUserRepository companyUserRepository, ITagRepository tagRepository,
+        IPlanRequestRepository planRequestRepository)
     {
         _userRepository = userRepository;
         _userRoleRepository = userRoleRepository;
@@ -47,6 +54,7 @@ public class UserService : IUserService
         _companyRepository = companyRepository;
         _companyUserRepository = companyUserRepository;
         _tagRepository = tagRepository;
+        _planRequestRepository = planRequestRepository;
     }
 
     public async Task UpdateUserAvatarAsync(string url, Guid userGuid)
@@ -61,15 +69,22 @@ public class UserService : IUserService
         await _userRepository.UpdateUserAsync(user);
     }
 
-    public async Task<UserDto> GetUserByGuidAsync(Guid id)
+    public async Task<ExtendedUserDto> GetUserByGuidAsync(Guid id)
     {
         var user = await _userRepository.GetUserByGuidAsync(id);
         if (user == null)
         {
             throw new BadRequestException("Wrong user id");
         }
+        
+        var mappedUser = _mapper.Map<ExtendedUserDto>(user);
+        var userCompanies = await _companyUserRepository.GetCompanyUserAsync()
+            .Where(s => s.UserId == user.Id)
+            .ToListAsync();
 
-        return _mapper.Map<UserDto>(user);
+        mappedUser.Companies = userCompanies.Select(compUser => _mapper.Map<UserCompanyDto>(compUser.Company)).ToList();
+
+        return mappedUser;
     }
 
     public async Task<TranslatorDto> AddTranslatorAsync(AddTranslatorRequest request)
@@ -296,6 +311,31 @@ public class UserService : IUserService
         return await GetCompanyByGuidAsync(user.Id);
     }
 
+    public async Task UpdateClientPlanAsync(UpdatePlanRequest request)
+    {
+        if (request.PlanId != null)
+        {
+            var planIds = EnumExtension.GetIntEnumIds<Plans>();
+            if (request.PlanId != null && !planIds.Contains((int)request.PlanId))
+            {
+                throw new BadRequestException("Wrong plan id", "9004");
+            }
+        }
+
+        var user = await _userRepository.GetUserByGuidAsync(request.ClientId);
+        if (user == null)
+        {
+            throw new BadRequestException("Wrong user id", "9005");
+        }
+
+        user.PlanId = request.PlanId;
+        user.ContractNumber = request.ContractNumber;
+        user.ContractStartAt = request.ContractStartAt;
+        user.ContractFinishAt = request.ContractFinishAt;
+        
+        await _userRepository.UpdateUserAsync(user);
+    }
+
     public async Task ResendCompanyPasswordAndQr(ResendCompanyPasswordAndQrRequest request)
     {
         var company = await _companyRepository.GetAllCompanyDataByGuidAsync(request.Id);
@@ -385,6 +425,22 @@ public class UserService : IUserService
         Console.WriteLine(res);
     }
 
+    public async Task SetResponsiblePersonAsync(Guid userId, Guid companyOwnerId, bool isResponsible)
+    {
+        var userCompany = await _companyUserRepository.GetCompanyUserAsync()
+            .Where(s => s.UserId == userId && s.Company.Owner.Id == companyOwnerId)
+            .FirstOrDefaultAsync();
+
+        if (userCompany == null)
+        {
+            throw new BadRequestException("Wrong user id", "9015");
+        }
+        
+        userCompany.IsResponsible = isResponsible;
+        await _companyUserRepository.UpdateCompanyUserAsync(userCompany);
+    }
+    
+
     public async Task<TranslatorDto> GetTranslatorByGuidAsync(Guid id)
     {
         var user = await _userRepository.GetUserWithAllDataByGuidAsync(id);
@@ -403,32 +459,131 @@ public class UserService : IUserService
     
     public async Task<PaginatedList<TranslatorDto>> GetTranslatorsListAsync(PaginatedListSearchRequest request)
     {
-        var users = await GetUserListByRoleAsync(request, Roles.Translator);
+        var users = await GetUserListByRoleAsync(request, new List<Roles> { Roles.Translator });
         return await GetTranslatorListAsync(users, request);
     }
     
     public async Task<PaginatedList<ClientDto>> GetClientListAsync(PaginatedListSearchRequest request)
     {
-        var users =  await GetUserListByRoleAsync(request, Roles.User);
+        var users =  await GetUserListByRoleAsync(request, new List<Roles> { Roles.User });
         return await GetClientListAsync(users, request);
+    }
+    
+    public async Task<PaginatedList<UserPlanDto>> GetPlansListAsync(PaginatedListSearchRequest request)
+    {
+        var users =  await GetUserListByRoleAsync(request, new List<Roles> { Roles.User, Roles.Company });
+        return await GetPlansListAsync(users, request);
+    }
+
+    public async Task<PaginatedList<UserPlanModel>> GetPlanRequestsListAsync(PaginatedListSearchRequest request)
+    {
+        var requests = _planRequestRepository.GetAllPlanRequests()
+            .Where(u => u.UserName.ToLower().Contains(request.SearchString.ToLower()));
+        var users =  await GetUserListByRoleAsync(request, new List<Roles> { Roles.User, Roles.Company });
+        var res = requests.GroupJoin(users, r => r.Email, u => u.Email, (req, usr) => new { req, usr })
+            .SelectMany(
+                x => x.usr.DefaultIfEmpty(),
+                (x, usr) => new UserPlanModel()
+                {
+                    OldPlanId = usr != null ? usr.PlanId : (byte?)null,
+                    NewPlanId = x.req.PlanId,
+                    AvatarUrl = usr != null ? usr.AvatarUrl : null,
+                    DirectorPosition = x.req.DirectorPosition,
+                    IBAN = x.req.IBAN,
+                    Edrpou = x.req.Edrpou,
+                    Name = x.req.Name,
+                    Email = x.req.Email,
+                    UserId = usr != null ? usr.Id : null,
+                    RequestId = x.req.Id,
+                    Phone = x.req.Phone,
+                    UserName = x.req.UserName,
+                    CreatedAt = x.req.CreatedAt,
+                    OldPlan = usr != null && usr.PlanId.HasValue ? EnumExtension.GetEnumDescription((Plans)usr.PlanId.Value) : null,
+                    NewPlan = EnumExtension.GetEnumDescription((Plans)x.req.PlanId)
+                }
+            );
+        
+        if (request.OrderDirection.Equals("DESC", StringComparison.CurrentCultureIgnoreCase))
+        {
+            res = res
+                .OrderBy(s => s.UserId)
+                .ThenByDescending(u => u.UserName);
+        }
+        else if (request.OrderDirection.Equals("ASC", StringComparison.CurrentCultureIgnoreCase))
+        {
+            res = res
+                .OrderBy(s => s.UserId)
+                .ThenBy(u => u.UserName);
+        }
+        
+        if (request.SearchString.IsNullOrEmpty() && request.OrderDirection.IsNullOrEmpty())
+        {
+            res = res.OrderByDescending(s => s.CreatedAt);
+        }
+        
+        return await res.ToPaginatedListAsync(request.PageIndex, request.PageSize);
     }
     
     public async Task<PaginatedList<AdminDto>> GetAdminListAsync(PaginatedListSearchRequest request)
     {
-        var users =  await GetUserListByRoleAsync(request, Roles.Admin);
+        var users =  await GetUserListByRoleAsync(request, new List<Roles> { Roles.Admin });
         return await GetAdminListAsync(users, request);
+    }
+
+    private async Task<PaginatedList<UserPlanDto>> GetPlansListAsync(IQueryable<User> users, PaginatedListSearchRequest request)
+    {
+        List<int> planIds = EnumExtension.GetIntEnumIds<Plans>();
+        users = users.Where(s => s.PlanId != null && planIds.Contains((int)s.PlanId));
+        if (request.SearchString.IsNullOrEmpty() && request.OrderDirection.IsNullOrEmpty())
+        {
+            users = users.OrderByDescending(s => s.CreatedAt);
+        }
+        var userPlanList = await users.ToPaginatedListAsync(request.PageIndex, request.PageSize);
+
+        var userPlanListDto = _mapper.Map<PaginatedList<UserPlanDto>>(userPlanList);
+        foreach (var client in userPlanListDto.Items.ToList())
+        {
+            client.IsCompany = users.Any(u => u.Id == client.Id && u.UserRoles.Any(ur => ur.RoleId == (int)Roles.Company));
+            
+            var planEnum = (Plans)client.PlanId!;
+            var plan = EnumExtension.GetEnumDescription(planEnum);
+            if (plan == null)
+            {
+                userPlanListDto.Items.Remove(client);
+            }
+            else
+            {
+                client.Plan = plan;
+            }
+        }
+
+        return userPlanListDto;
     }
     
     public async Task<PaginatedList<WorkerDto>> GetWorkersListAsync(CompanyWorkersSearchRequest request)
     {
-        var companyWorkers = await _companyUserRepository
-            .GetCompanyUserAsync()
-            .Where(s => s.Company.Owner.Id == request.CompanyId)
-            .Select(s => s.UserId)
-            .ToListAsync();
-        var users =  await GetUserListByRoleAsync(request);
-        users = users.Where(s => companyWorkers.Contains(s.Id));
-        return await GetWorkerListAsync(users, request);
+        request.SearchString ??= "";
+        var users = _companyUserRepository.GetCompanyUserAsync()
+            .Where(u => u.User.Disabled == false
+                        && u.Company.Owner.Id == request.CompanyId
+                        && u.User.UserName.ToLower().Contains(request.SearchString.ToLower()));
+        
+        if (request.OrderDirection.Equals("DESC", StringComparison.CurrentCultureIgnoreCase))
+        {
+            users = users.OrderByDescending(u => u.User.UserName);
+        }
+        else if (request.OrderDirection.Equals("ASC", StringComparison.CurrentCultureIgnoreCase))
+        {
+            users = users.OrderBy(u => u.User.UserName);
+        }
+
+        users = users.OrderByDescending(u => u.IsResponsible);
+        
+        var userList = await users.ToPaginatedListAsync(request.PageIndex, request.PageSize);
+        
+        var clientListDto = _mapper.Map<PaginatedList<WorkerDto>>(userList);
+        
+        return clientListDto;
     }
 
     public async Task<PaginatedList<CompanyDto>> GetCompanyListAsync(PaginatedListSearchRequest request)
@@ -451,6 +606,28 @@ public class UserService : IUserService
         var companyList = await company.ToPaginatedListAsync(request.PageIndex, request.PageSize);
         
         var companyListDto = _mapper.Map<PaginatedList<CompanyDto>>(companyList);
+        
+        foreach (var companyItem in companyListDto.Items)
+        {
+            if (companyItem.PlanId != null)
+            {
+                var planEnum = (Plans)companyItem.PlanId!;
+                var plan = EnumExtension.GetEnumDescription(planEnum);
+                if (plan == null)
+                {
+                    companyItem.Plan = "Без тарифу";
+                    companyItem.PlanId = null;
+                }
+                else
+                {
+                    companyItem.Plan = plan;
+                }
+            }
+            else
+            {
+                companyItem.Plan = "Без тарифу";
+            }
+        }
         
         return companyListDto;
     }
@@ -566,35 +743,30 @@ public class UserService : IUserService
         return $"+380{areaCode}{centralOfficeCode}{lineNumber}";
     }
 
-    private async Task<IQueryable<User>> GetUserListByRoleAsync(PaginatedListSearchRequest request, Roles? role = null)
+    private async Task<IQueryable<User>> GetUserListByRoleAsync(PaginatedListSearchRequest request, List<Roles>? roles = null)
     {
         request.SearchString ??= "";
-        IQueryable<User> users;
-        if (role == null)
+        IQueryable<User> users = _userRepository.GetAllUsersWithAllDataAsync()
+            .Where(u => u.Disabled == false && u.UserName.ToLower().Contains(request.SearchString.ToLower()));
+
+        if (roles != null && roles.Count != 0)
         {
-            users = _userRepository.GetAllUsersWithAllDataAsync()
-                .Where(u => u.Disabled == false
-                            && u.UserName.ToLower().Contains(request.SearchString.ToLower()));
+            var roleIds = roles.Select(r => (int)r).ToList();
+            users = users.Where(u => u.UserRoles.Any(ur => roleIds.Contains(ur.RoleId)));
         }
-        else
-        {
-            users = _userRepository.GetAllUsersWithAllDataAsync()
-                .Where(u => u.Disabled == false
-                            && u.UserName.ToLower().Contains(request.SearchString.ToLower())
-                            && u.UserRoles.Any(ur => ur.RoleId == (int)role));
-        }
-        
+
         if (request.OrderDirection.Equals("DESC", StringComparison.CurrentCultureIgnoreCase))
         {
             users = users.OrderByDescending(u => u.UserName);
         }
-        if (request.OrderDirection.Equals("ASC", StringComparison.CurrentCultureIgnoreCase))
+        else if (request.OrderDirection.Equals("ASC", StringComparison.CurrentCultureIgnoreCase))
         {
             users = users.OrderBy(u => u.UserName);
         }
 
         return users;
     }
+
 
     private async Task<PaginatedList<TranslatorDto>> GetTranslatorListAsync(IQueryable<User> users, PaginatedListSearchRequest request)
     {
@@ -617,24 +789,27 @@ public class UserService : IUserService
         var userList = await users.ToPaginatedListAsync(request.PageIndex, request.PageSize);
         
         var clientListDto = _mapper.Map<PaginatedList<ClientDto>>(userList);
-        var plans = new List<string>
-        {
-            "Базовий", "Розширений", "Підписка", "Переклад заходу", "Консультація"
-        };
         foreach (var client in clientListDto.Items)
         {
-            var random = new Random();
-            client.Plan = plans[random.Next(plans.Count)];
+            if (client.PlanId != null)
+            {
+                var planEnum = (Plans)client.PlanId!;
+                var plan = EnumExtension.GetEnumDescription(planEnum);
+                if (plan == null)
+                {
+                    client.Plan = "Без тарифу";
+                    client.PlanId = null;
+                }
+                else
+                {
+                    client.Plan = plan;
+                }
+            }
+            else
+            {
+                client.Plan = "Без тарифу";
+            }
         }
-        
-        return clientListDto;
-    }
-
-    private async Task<PaginatedList<WorkerDto>> GetWorkerListAsync(IQueryable<User> users, PaginatedListSearchRequest request)
-    {
-        var userList = await users.ToPaginatedListAsync(request.PageIndex, request.PageSize);
-        
-        var clientListDto = _mapper.Map<PaginatedList<WorkerDto>>(userList);
         
         return clientListDto;
     }

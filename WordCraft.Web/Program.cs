@@ -19,6 +19,8 @@ var builder = WebApplication.CreateBuilder(args);
     builder.Services.ConfigureAutomapper();
     builder.Services.ConfigureStorage(builder.Configuration);
     builder.Services.ConfigureStreamIo(builder.Configuration);
+    builder.Services.ConfigureQuartzInfrastructure();
+    builder.Services.SetConsumers();
 }
 
 
@@ -33,6 +35,7 @@ var app = builder.Build();
         app.UseSwaggerUI(c =>
             c.SwaggerEndpoint("/swagger/v1/swagger.json", $"WordCraft {builder.Environment.EnvironmentName}"));
     }
+    app.UseCors("AllowSpecificEndpoint");
     app.UseCors("Dev");
     app.UseMiddleware<ErrorHandlerMiddleware>();
     app.UseHttpsRedirection();

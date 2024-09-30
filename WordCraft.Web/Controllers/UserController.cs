@@ -33,7 +33,7 @@ public class UserController : ControllerBaseExtended
     /// </remarks>
     [HttpGet]
     [Authorize]
-    [ProducesResponseType(typeof(UserDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ExtendedUserDto), StatusCodes.Status200OK)]
     public async Task<IActionResult> Me()
     {
         var userGuid = GetCurrentUserGuid();

@@ -43,4 +43,9 @@ public class OrderRepository : IOrderRepository
         _context.Update(order);
         await _context.SaveChangesAsync();
     }
+    public async Task UpdateOrdersAsync(List<Order> orders)
+    {
+        _context.UpdateRange(orders);
+        await _context.SaveChangesAsync();
+    }
 }

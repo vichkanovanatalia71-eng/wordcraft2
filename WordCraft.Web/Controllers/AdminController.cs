@@ -2,14 +2,19 @@
 using Microsoft.AspNetCore.Mvc;
 using WordCraft.Companies.Services;
 using WordCraft.Constants.Enums;
+using WordCraft.Data.Models.Plans;
 using WordCraft.Extensions;
 using WordCraft.Extensions.Pagination;
 using WordCraft.Models;
 using WordCraft.Models.Admin;
+using WordCraft.Models.Calls.Dto;
 using WordCraft.Models.Company;
 using WordCraft.Models.Pagination;
+using WordCraft.Models.UserPlans;
 using WordCraft.Models.Users.Dto;
 using WordCraft.Models.UsersWorkSchedule;
+using WordCraft.StreamIo.Services;
+using WordCraft.UserPlans.Services;
 using WordCraft.Users.Services;
 
 namespace WordCraft.Web.Controllers;
@@ -22,12 +27,17 @@ public class AdminController : ControllerBaseExtended
     private readonly IUserService _userService;
     private readonly IUserWorkScheduleService _userWorkScheduleService;
     private readonly ICompanyService _companyService;
+    private readonly IPlanService _planService;
+    private readonly ICallHistoryService _callHistoryService;
     
-    public AdminController(IUserService userService, IUserWorkScheduleService userWorkScheduleService, ICompanyService companyService)
+    public AdminController(IUserService userService, IUserWorkScheduleService userWorkScheduleService, ICompanyService companyService,
+        IPlanService planService, ICallHistoryService callHistoryService)
     {
         _userService = userService;
         _userWorkScheduleService = userWorkScheduleService;
         _companyService = companyService;
+        _planService = planService;
+        _callHistoryService = callHistoryService;
     }
 
     /// <summary>
@@ -47,6 +57,44 @@ public class AdminController : ControllerBaseExtended
     {
         var translatorsList = await _userService.GetTranslatorsListAsync(request);
         return Ok(translatorsList);
+    }
+    
+    /// <summary>
+    /// Gets a paginated list of user plans.
+    /// </summary>
+    /// <param name="request">The search criteria for filtering user plans.</param>
+    /// <returns>A paginated list of user plan data.</returns>
+    /// <response code="200">OK - The list of user plans was retrieved successfully.</response>
+    /// <remarks>
+    /// Requires SuperAdmin or Admin role.
+    /// </remarks>
+    [HttpPost]
+    [Route("[Action]")]
+    [Authorize(Roles = nameof(Roles.SuperAdmin) + "," + nameof(Roles.Admin))]
+    [ProducesResponseType(typeof(PaginatedList<UserPlanDto>), StatusCodes.Status200OK)]
+    public async Task<IActionResult> GetClientsPlansList([FromBody] PaginatedListSearchRequest request)
+    {
+        var clientPlanList = await _userService.GetPlansListAsync(request);
+        return Ok(clientPlanList);
+    }
+    
+    /// <summary>
+    /// Gets a paginated list of client plan requests.
+    /// </summary>
+    /// <param name="request">The search criteria for filtering plan requests.</param>
+    /// <returns>A paginated list of user plan model data.</returns>
+    /// <response code="200">OK - The list of plan requests was retrieved successfully.</response>
+    /// <remarks>
+    /// Requires SuperAdmin or Admin role.
+    /// </remarks>
+    [HttpPost]
+    [Route("[Action]")]
+    [Authorize(Roles = nameof(Roles.SuperAdmin) + "," + nameof(Roles.Admin))]
+    [ProducesResponseType(typeof(PaginatedList<UserPlanModel>), StatusCodes.Status200OK)]
+    public async Task<IActionResult> GetClientsPlanRequestsList([FromBody] PaginatedListSearchRequest request)
+    {
+        var list = await _userService.GetPlanRequestsListAsync(request);
+        return Ok(list);
     }
 
     /// <summary>
@@ -123,6 +171,65 @@ public class AdminController : ControllerBaseExtended
     {
         var workerList = await _userService.GetWorkersListAsync(request);
         return Ok(workerList);
+    }
+    
+    /// <summary>
+    /// Sets the responsible person for a user.
+    /// </summary>
+    /// <param name="request">Contains the user ID and the company ID of the responsible person.</param>
+    /// <returns>No content (200) on success.</returns>
+    /// <response code="200">OK - The responsible person was set successfully.</response>
+    /// <response code="400">BadRequest - Invalid request data (e.g., user or company not found).</response>
+    /// <remarks>
+    /// Requires SuperAdmin or Admin role.
+    /// </remarks>
+    [HttpPatch]
+    [Route("[Action]")]
+    [Authorize(Roles = nameof(Roles.SuperAdmin) + "," + nameof(Roles.Admin))]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ErrorHandlerResponse), StatusCodes.Status400BadRequest)]
+    public async Task<IActionResult> SetResponsiblePerson([FromBody] SetResponsibleRequest request)
+    {
+        await _userService.SetResponsiblePersonAsync(request.Id, request.CompanyId, request.IsResponsible);
+        return Ok();
+    }
+    
+    /// <summary>
+    /// Gets a paginated list of call translation history.
+    /// </summary>
+    /// <param name="request">The search criteria for filtering call history.</param>
+    /// <returns>A paginated list of call history data.</returns>
+    /// <response code="200">OK - The list of call translation history was retrieved successfully.</response>
+    /// <remarks>
+    /// Requires SuperAdmin or Admin role. Order fields: client, translator, date
+    /// </remarks>
+    [HttpPost]
+    [Route("[Action]")]
+    [Authorize(Roles = nameof(Roles.SuperAdmin) + "," + nameof(Roles.Admin))]
+    [ProducesResponseType(typeof(PaginatedList<CallHistoryDto>), StatusCodes.Status200OK)]
+    public async Task<IActionResult> GetCallTranslationHistoryList([FromBody] PaginatedListCallHistoryRequest request)
+    {
+        var list = await _callHistoryService.GetCallTranslationHistoryListAsync(request);
+        return Ok(list);
+    }
+    
+    /// <summary>
+    /// Gets a paginated list of canceled call translations.
+    /// </summary>
+    /// <param name="request">The search criteria for filtering canceled translations.</param>
+    /// <returns>A paginated list of canceled translation data.</returns>
+    /// <response code="200">OK - The list of canceled call translations was retrieved successfully.</response>
+    /// <remarks>
+    /// Requires SuperAdmin or Admin role. Order fields: translator, date
+    /// </remarks>
+    [HttpPost]
+    [Route("[Action]")]
+    [Authorize(Roles = nameof(Roles.SuperAdmin) + "," + nameof(Roles.Admin))]
+    [ProducesResponseType(typeof(PaginatedList<CallCancellationDto>), StatusCodes.Status200OK)]
+    public async Task<IActionResult> GetCallTranslationCancellationList([FromBody] PaginatedListCallHistoryRequest request)
+    {
+        var list = await _callHistoryService.GetCanceledTranslationsAsync(request);
+        return Ok(list);
     }
 
     /// <summary>
@@ -279,6 +386,50 @@ public class AdminController : ControllerBaseExtended
     }
     
     /// <summary>
+    /// Updates a client's plan.
+    /// </summary>
+    /// <param name="request">Contains the client ID and the new plan ID.</param>
+    /// <returns>No content (200) on success.</returns>
+    /// <response code="200">OK - Client's plan updated successfully.</response>
+    /// <remarks>
+    /// Requires SuperAdmin or Admin role.
+    /// </remarks>
+    [HttpPatch]
+    [Route("[Action]")]
+    [Authorize(Roles = nameof(Roles.SuperAdmin) + "," + nameof(Roles.Admin))]
+    public async Task<IActionResult> UpdateClientPlan([FromBody] UpdatePlanRequest request)
+    {
+        await _userService.UpdateClientPlanAsync(request);
+        return Ok();
+    }
+    
+    /// <summary>
+    /// Removes a client's plan.
+    /// </summary>
+    /// <param name="clientId">The ID of the client.</param>
+    /// <returns>No content (200) on success.</returns>
+    /// <response code="200">OK - Client's plan removed successfully.</response>
+    /// <remarks>
+    /// Requires SuperAdmin or Admin role.
+    /// </remarks>
+    [HttpDelete]
+    [Route("[Action]")]
+    [Authorize(Roles = nameof(Roles.SuperAdmin) + "," + nameof(Roles.Admin))]
+    public async Task<IActionResult> RemoveClientPlan([FromQuery] Guid clientId)
+    {
+        var request = new UpdatePlanRequest()
+        {
+            PlanId = null,
+            ClientId = clientId,
+            ContractNumber = null,
+            ContractFinishAt = null,
+            ContractStartAt = null
+        };
+        await _userService.UpdateClientPlanAsync(request);
+        return Ok();
+    }
+    
+    /// <summary>
     /// Disables a translator by ID.
     /// </summary>
     /// <param name="translatorId">The unique identifier of the translator to disable.</param>
@@ -347,6 +498,24 @@ public class AdminController : ControllerBaseExtended
     public async Task<IActionResult> RemoveAdmin([FromQuery] Guid adminId)
     {
         await _userService.DisableAdminAsync(adminId);
+        return Ok();
+    }
+    
+    /// <summary>
+    /// Removes a plan request.
+    /// </summary>
+    /// <param name="requestPlanId">The ID of the plan request to remove.</param>
+    /// <returns>No content (200) on success.</returns>
+    /// <response code="200">OK - The plan request was removed successfully.</response>
+    /// <remarks>
+    /// Requires SuperAdmin or Admin role.
+    /// </remarks>
+    [HttpDelete]
+    [Route("[Action]")]
+    [Authorize(Roles = nameof(Roles.SuperAdmin) + "," + nameof(Roles.Admin))]
+    public async Task<IActionResult> RemovePlanRequest([FromQuery] Guid requestPlanId)
+    {
+        await _planService.RemovePlanRequestAsync(requestPlanId);
         return Ok();
     }
     
@@ -426,5 +595,4 @@ public class AdminController : ControllerBaseExtended
         await _userService.ResendCompanyPasswordAndQr(request);
         return Ok();
     }
-    
 }

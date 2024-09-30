@@ -16,6 +16,7 @@ public class CompanyUserRepository : ICompanyUserRepository
     public IQueryable<CompanyUser> GetCompanyUserAsync()
     {
         return _context.CompanyUsers
+            .Include(c => c.User)
             .Include(c => c.Company)
             .ThenInclude(c => c.Owner);
     }

@@ -49,6 +49,10 @@ public class CompanyConfiguration : IEntityTypeConfiguration<Company>
         builder.Property(c => c.InviteToken)
             .IsRequired()
             .HasDefaultValueSql("gen_random_uuid()");
+
+        builder.Property(c => c.CallToken)
+            .IsRequired()
+            .HasDefaultValueSql("gen_random_uuid()");
         
         builder.HasMany(c => c.CompanyWorkTimes)
             .WithOne(cwt => cwt.Company)

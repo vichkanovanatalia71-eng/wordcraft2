@@ -7,10 +7,13 @@ using Microsoft.Extensions.PlatformAbstractions;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.Net.Http.Headers;
 using Microsoft.OpenApi.Models;
+using Quartz;
 using WordCraft.Automapper.Profiles;
 using WordCraft.Constants;
 using WordCraft.Constants.Enums;
 using WordCraft.Extensions;
+using WordCraft.Quartz.Jobs;
+using WordCraft.Notifications.Consumer;
 using WordCraft.StreamIo;
 
 namespace WordCraft.Web.Extensions;
@@ -88,32 +91,52 @@ public static class ServiceExtensions
         var environment = EnvironmentExtension.MapEnvironmentNameToEnum(environmentName);
         
         service.AddCors(options =>
-            options.AddPolicy("Dev", builder =>
             {
-                // Allow multiple methods
-                builder.WithMethods("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS")
-                    .WithHeaders(
-                        HeaderNames.Accept,
-                        HeaderNames.ContentType,
-                        HeaderNames.Authorization,
-                        HeaderNames.Baggage,
-                        "sentry-trace")
-                    .AllowCredentials()
-                    .SetIsOriginAllowed(origin =>
-                    {
-                        if (environment is EnvironmentNames.Dev)
+                options.AddPolicy("Dev", builder =>
+                {
+                    // Allow multiple methods
+                    builder.WithMethods("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS")
+                        .WithHeaders(
+                            HeaderNames.Accept,
+                            HeaderNames.ContentType,
+                            HeaderNames.Authorization,
+                            HeaderNames.Baggage,
+                            "sentry-trace")
+                        .AllowCredentials()
+                        .SetIsOriginAllowed(origin =>
                         {
-                            if (origin.Contains("web-dev.word-craft.surdo.org.ua")) return true;
-                            if (origin.Contains("web-staging.word-craft.surdo.org.ua")) return true;
-                        }
-                        if (string.IsNullOrWhiteSpace(origin)) return false;
-                        // Allow testing for Local environment
-                        if (environment is EnvironmentNames.Local || (environment is EnvironmentNames.Dev && origin.StartsWith("https://localhost")))
+                            if (environment is EnvironmentNames.Dev)
+                            {
+                                if (origin.Contains("web-dev.word-craft.surdo.org.ua")) return true;
+                                if (origin.Contains("web-staging.word-craft.surdo.org.ua")) return true;
+                            }
+
+                            if (string.IsNullOrWhiteSpace(origin)) return false;
+                            // Allow testing for Local environment
+                            if (environment is EnvironmentNames.Local || (environment is EnvironmentNames.Dev &&
+                                                                          origin.StartsWith("https://localhost")))
+                                return true;
+                            // Check if it's correct for Dev, Stage and Prod environments
+                            return ValidateHost(origin, authOptions!.BaseDomain);
+                        });
+                });
+                
+                options.AddPolicy("AllowSpecificEndpoint", policy =>
+                {
+                    policy.WithMethods("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS")
+                        .WithHeaders(
+                            HeaderNames.Accept,
+                            HeaderNames.ContentType,
+                            HeaderNames.Authorization,
+                            HeaderNames.Baggage,
+                            "sentry-trace")
+                        .AllowCredentials()
+                        .SetIsOriginAllowed(origin =>
+                        {
                             return true;
-                        // Check if it's correct for Dev, Stage and Prod environments
-                        return ValidateHost(origin, authOptions!.BaseDomain);
-                    });
-            })
+                        });
+                });
+            }
         );
     }
     
@@ -123,6 +146,10 @@ public static class ServiceExtensions
         service.Configure<MailSettings>(mailSettingsSection);
         var authSettingsSection = configuration.GetSection(AuthOptions.SectionName);
         service.Configure<AuthOptions>(authSettingsSection);
+        var rabbitMqSection = configuration.GetSection(RabbitMqOptions.SectionName);
+        service.Configure<RabbitMqOptions>(rabbitMqSection);
+        var firebaseSection = configuration.GetSection(FirebaseOptions.SectionName);
+        service.Configure<FirebaseOptions>(firebaseSection);
     }
     
     public static void ConfigureAutomapper(this IServiceCollection service)
@@ -132,6 +159,9 @@ public static class ServiceExtensions
         service.AddAutoMapper(typeof(OrderProfile));
         service.AddAutoMapper(typeof(CompanyProfile));
         service.AddAutoMapper(typeof(TagsProfile));
+        service.AddAutoMapper(typeof(PlanProfile));
+        service.AddAutoMapper(typeof(CallsProfile));
+        service.AddAutoMapper(typeof(NotificationProfile));
     }
     
     public static void ConfigureStorage(this IServiceCollection service, IConfiguration configuration)
@@ -160,6 +190,19 @@ public static class ServiceExtensions
         // Stream IO
         service.AddSingleton<IStreamChatService>(provider => 
             new StreamChatService(options.Key, options.Secret));
+    }
+
+    public static void ConfigureQuartzInfrastructure(this IServiceCollection service)
+    {
+        service.AddQuartz();
+
+        service.AddQuartzHostedService();
+        service.ConfigureOptions<CheckTodayNotificationsJobSetup>();
+    }
+
+    public static void SetConsumers(this IServiceCollection service)
+    {
+        service.AddHostedService<RabbitMqListener>();
     }
     
     private static bool ValidateHost(string origin, string baseDomain)

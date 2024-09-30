@@ -16,4 +16,9 @@
     </PropertyGroup>
 
 
+
+    <ItemGroup>
+      <ProjectReference Include="..\WordCraft.Constants\WordCraft.Constants.csproj" />
+    </ItemGroup>
+
 </Project>

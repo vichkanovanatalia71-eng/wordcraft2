@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using WordCraft.Companies.Services;
 using WordCraft.Constants.Enums;
 using WordCraft.Extensions;
 using WordCraft.Models;
@@ -13,12 +14,14 @@ namespace WordCraft.Web.Controllers;
 public class FileController : ControllerBaseExtended
 {
     private readonly IUserFilesService _userFilesService;
+    private readonly ICompanyService _companyService;
     private readonly IUserService _userService;
     
-    public FileController(IUserFilesService userFilesService, IUserService userService)
+    public FileController(IUserFilesService userFilesService, IUserService userService, ICompanyService companyService)
     {
         _userFilesService = userFilesService;
         _userService = userService;
+        _companyService = companyService;
     }
     
     /// <summary>
@@ -84,5 +87,13 @@ public class FileController : ControllerBaseExtended
             Message = $"{uploadedFileResponse.FileType} has being successfully uploaded.",
             Url = uploadedFileResponse.Key
         };
+    }
+
+    [HttpGet]
+    [Authorize(Roles = nameof(Roles.SuperAdmin) + "," + nameof(Roles.Admin))]
+    public async Task<IActionResult> GetResponsiblePersonQrCode(int companyId)
+    {
+        var qrBytes = await _companyService.GetQrCodeForCompanyAsync(companyId);
+        return File(qrBytes, "image/png");
     }
 }

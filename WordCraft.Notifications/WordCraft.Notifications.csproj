@@ -1,0 +1,24 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <TargetFramework>net8.0</TargetFramework>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <Nullable>enable</Nullable>
+    </PropertyGroup>
+
+
+    <ItemGroup>
+      <ProjectReference Include="..\WordCraft.Data.Access\WordCraft.Data.Access.csproj" />
+      <ProjectReference Include="..\WordCraft.Extensions\WordCraft.Extensions.csproj" />
+      <ProjectReference Include="..\WordCraft.Firebase\WordCraft.Firebase.csproj" />
+      <ProjectReference Include="..\WordCraft.Models\WordCraft.Models.csproj" />
+      <ProjectReference Include="..\WordCraft.RabbitMq\WordCraft.RabbitMq.csproj" />
+    </ItemGroup>
+
+
+    <ItemGroup>
+      <PackageReference Include="AutoMapper" Version="12.0.1" />
+      <PackageReference Include="RabbitMQ.Client" Version="7.0.0-rc.11" />
+    </ItemGroup>
+
+</Project>
