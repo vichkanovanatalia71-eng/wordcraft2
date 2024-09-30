@@ -43,8 +43,10 @@ public class RabbitMqService : IRabbitMqService
         using var connection = await _connectionFactory.CreateConnectionAsync();
         using var channel = await connection.CreateChannelAsync();
         
+        var time = DateTime.UtcNow.Add(delay).ToString("HH:mm:ss");
+        
         const string mainQueueName = RabbitMqQueueNames.MainQueueName;
-        var delayQueueName = $"{RabbitMqQueueNames.DelayQueueName}{delay.TotalSeconds}";
+        var delayQueueName = $"{RabbitMqQueueNames.DelayQueueName}{time}";
         var delayQueueArgs = new Dictionary<string, object>
         {
             { "x-dead-letter-exchange", "" },

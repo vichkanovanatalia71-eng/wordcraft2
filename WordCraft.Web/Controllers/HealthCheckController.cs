@@ -23,7 +23,7 @@ public class HealthCheckController : ControllerBase
         _orderRepository = orderRepository;
     }
     
-    [HttpGet]
+    /*[HttpGet]
     [Route("[Action]")]
     public async Task SSS()
     {
@@ -42,7 +42,7 @@ public class HealthCheckController : ControllerBase
     {
         
         await _rabbitMqService.ClearDelayQueueAsync();
-    }
+    }*/
     
     [HttpGet]
     public string Get()
@@ -57,7 +57,7 @@ public class HealthCheckController : ControllerBase
         return "It is alive and authorized";
     }
     
-    [HttpGet("[action]")]
+    /*[HttpGet("[action]")]
     [Authorize]
     public async Task<IActionResult> GetTodayNotifications()
     {
@@ -122,5 +122,5 @@ public class HealthCheckController : ControllerBase
         }
         
         return Ok(notifications);
-    }
+    }*/
 }

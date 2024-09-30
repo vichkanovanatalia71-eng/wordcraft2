@@ -1,5 +1,6 @@
 ﻿using AutoMapper;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.Tokens;
 using WordCraft.Auth.Security;
 using WordCraft.Constants.Enums;
 using WordCraft.Data.Access.Repositories.Companies;
@@ -496,6 +497,7 @@ public class UserService : IUserService
                     RequestId = x.req.Id,
                     Phone = x.req.Phone,
                     UserName = x.req.UserName,
+                    CreatedAt = x.req.CreatedAt,
                     OldPlan = usr != null && usr.PlanId.HasValue ? EnumExtension.GetEnumDescription((Plans)usr.PlanId.Value) : null,
                     NewPlan = EnumExtension.GetEnumDescription((Plans)x.req.PlanId)
                 }
@@ -514,6 +516,11 @@ public class UserService : IUserService
                 .ThenBy(u => u.UserName);
         }
         
+        if (request.SearchString.IsNullOrEmpty() && request.OrderDirection.IsNullOrEmpty())
+        {
+            res = res.OrderByDescending(s => s.CreatedAt);
+        }
+        
         return await res.ToPaginatedListAsync(request.PageIndex, request.PageSize);
     }
     
@@ -527,6 +534,10 @@ public class UserService : IUserService
     {
         List<int> planIds = EnumExtension.GetIntEnumIds<Plans>();
         users = users.Where(s => s.PlanId != null && planIds.Contains((int)s.PlanId));
+        if (request.SearchString.IsNullOrEmpty() && request.OrderDirection.IsNullOrEmpty())
+        {
+            users = users.OrderByDescending(s => s.CreatedAt);
+        }
         var userPlanList = await users.ToPaginatedListAsync(request.PageIndex, request.PageSize);
 
         var userPlanListDto = _mapper.Map<PaginatedList<UserPlanDto>>(userPlanList);

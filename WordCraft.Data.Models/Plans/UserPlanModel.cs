@@ -16,4 +16,5 @@ public class UserPlanModel
     public byte? NewPlanId { get; set; }
     public string? OldPlan { get; set; }
     public string? NewPlan { get; set; }
+    public DateTime CreatedAt { get; set; }
 }
