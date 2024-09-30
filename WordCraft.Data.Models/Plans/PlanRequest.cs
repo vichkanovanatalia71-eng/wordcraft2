@@ -11,4 +11,5 @@ public class PlanRequest
     public string DirectorPosition { get; set; }
     public string IBAN { get; set; }
     public byte PlanId { get; set; }
+    public DateTime CreatedAt { get; set; }
 }

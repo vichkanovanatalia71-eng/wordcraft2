@@ -29,6 +29,11 @@ public class PlanRequestConfiguration : IEntityTypeConfiguration<PlanRequest>
         builder.Property(pr => pr.Name)
             .IsRequired()
             .HasMaxLength(256);
+        
+        builder
+            .Property(u => u.CreatedAt)
+            .IsRequired()
+            .HasDefaultValueSql("current_timestamp");
 
         builder.Property(pr => pr.Edrpou)
             .IsRequired()

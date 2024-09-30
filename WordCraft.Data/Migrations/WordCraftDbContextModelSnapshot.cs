@@ -332,6 +332,11 @@ namespace WordCraft.Data.Migrations
                         .HasColumnType("uuid")
                         .HasDefaultValueSql("gen_random_uuid()");
 
+                    b.Property<DateTime>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasDefaultValueSql("current_timestamp");
+
                     b.Property<string>("DirectorPosition")
                         .IsRequired()
                         .HasMaxLength(50)

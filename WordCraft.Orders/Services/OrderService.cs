@@ -100,7 +100,7 @@ public class OrderService : IOrderService
         {
             var rabbitMessage = new RabbitMqMessage()
             {
-                Message = "Ваш дзвінок почнеться чере 5 хвилин.",
+                Message = "Ваш дзвінок почнеться через 5 хвилин.",
                 SendToUsersList = [newOrder.UserId, newOrder.TranslatorId]
             };
             await _rabbitMqService.SendMessage(rabbitMessage, (newOrder.OrderDate - DateTime.UtcNow).Add(TimeSpan.FromMinutes(-5)));
