@@ -64,10 +64,23 @@ public class NotificationService : INotificationService
             query = query.Where(n => n.TypeId == request.NotificationType);
         }
 
+        var currentTime = DateTime.UtcNow.TimeOfDay;
         query = request.IsFinished switch
         {
-            true => query.Where(n => n.EndDate != null && n.EndDate <= DateTime.UtcNow),
-            false => query.Where(n => n.EndDate == null || n.EndDate >= DateTime.UtcNow),
+            true => query.Where(n => 
+                (!n.IsRecurring && (n.StartDate.Date < DateTime.UtcNow.Date ||
+                                    (n.StartDate.Date == DateTime.UtcNow.Date &&
+                                     n.SendTime.ToTimeSpan() < currentTime))) 
+                || (n.IsRecurring && n.EndDate != null && (n.EndDate < DateTime.UtcNow ||
+                                                            n.EndDate.Value.Date == DateTime.UtcNow.Date &&
+                                                            n.SendTime.ToTimeSpan() < currentTime))),
+            false => query.Where(n =>
+                (!n.IsRecurring && (n.StartDate.Date > DateTime.UtcNow.Date ||
+                                    (n.StartDate.Date == DateTime.UtcNow.Date &&
+                                     n.SendTime.ToTimeSpan() > currentTime))) 
+                || (n.IsRecurring && (n.EndDate == null || n.EndDate > DateTime.UtcNow ||
+                                                            (n.EndDate.Value.Date == DateTime.UtcNow.Date &&
+                                                             n.SendTime.ToTimeSpan() > currentTime)))),
             _ => query
         };
         
