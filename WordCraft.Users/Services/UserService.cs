@@ -543,8 +543,6 @@ public class UserService : IUserService
         var userPlanListDto = _mapper.Map<PaginatedList<UserPlanDto>>(userPlanList);
         foreach (var client in userPlanListDto.Items.ToList())
         {
-            client.IsCompany = users.Any(u => u.Id == client.Id && u.UserRoles.Any(ur => ur.RoleId == (int)Roles.Company));
-            
             var planEnum = (Plans)client.PlanId!;
             var plan = EnumExtension.GetEnumDescription(planEnum);
             if (plan == null)
@@ -747,7 +745,7 @@ public class UserService : IUserService
     {
         request.SearchString ??= "";
         IQueryable<User> users = _userRepository.GetAllUsersWithAllDataAsync()
-            .Where(u => u.Disabled == false && u.UserName.ToLower().Contains(request.SearchString.ToLower()));
+            .Where(u => u.Disabled == false && (u.UserName.ToLower().Contains(request.SearchString.ToLower()) || u.Company.Name.ToLower().Contains(request.SearchString.ToLower())));
 
         if (roles != null && roles.Count != 0)
         {

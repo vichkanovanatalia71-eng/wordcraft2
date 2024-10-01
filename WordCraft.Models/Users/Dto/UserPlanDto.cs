@@ -8,4 +8,5 @@ public class UserPlanDto
     public string Plan { get; set; }
     public byte? PlanId { get; set; }
     public bool IsCompany { get; set; }
+    public string CompanyName { get; set; }
 }
