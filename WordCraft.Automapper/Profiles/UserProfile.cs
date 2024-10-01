@@ -25,7 +25,9 @@ public class UserProfile : Profile
             .ForMember(dest => dest.Phone, src => src.MapFrom(x => x.User.Phone))
             .ForMember(dest => dest.AvatarUrl, src => src.MapFrom(x => x.User.AvatarUrl))
             .ReverseMap();
-        CreateMap<User, UserPlanDto>();
+        CreateMap<User, UserPlanDto>()
+            .ForMember(dest => dest.IsCompany, src => src.MapFrom(x => x.Company != null))
+            .ForMember(dest => dest.CompanyName, src => src.MapFrom(x => x.Company.Name));
         CreateMap<User, UserDto>();
         CreateMap<User, ExtendedUserDto>();
         CreateMap<User, UpdateUserRequest>().ReverseMap();
