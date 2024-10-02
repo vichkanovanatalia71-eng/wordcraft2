@@ -87,7 +87,7 @@ public class UserService : IUserService
         return mappedUser;
     }
 
-    public async Task<TranslatorDto> AddTranslatorAsync(AddTranslatorRequest request)
+    public async Task<TranslatorDto> AddTranslatorAsync(AddTranslatorRequest request, int offset)
     {
         /*const int maxAmountOfWorkDays = 200;
         // check for datetime
@@ -136,7 +136,7 @@ public class UserService : IUserService
         await _userWorkScheduleRepository.AddUserWorkSchedulesAsync(schedulesList);*/
         
         // return new translatorDto
-        return await GetTranslatorByGuidAsync(newUser.Id);
+        return await GetTranslatorByGuidAsync(newUser.Id, offset);
     }
 
     public async Task<AdminDto> AddAdminAsync(AddAdminRequest request)
@@ -238,7 +238,7 @@ public class UserService : IUserService
         return companyDto;
     }
 
-    public async Task<TranslatorDto> UpdateTranslatorAsync(UpdateTranslatorRequest request)
+    public async Task<TranslatorDto> UpdateTranslatorAsync(UpdateTranslatorRequest request, int offset)
     {
         var user = await _userRepository.GetUserByGuidAsync(request.UserData.Id);
         if (user == null)
@@ -248,7 +248,7 @@ public class UserService : IUserService
 
         user = user.GetUpdatedUser(_mapper.Map<User>(request.UserData));
         await _userRepository.UpdateUserAsync(user);
-        return await GetTranslatorByGuidAsync(user.Id);
+        return await GetTranslatorByGuidAsync(user.Id, offset);
     }
 
     public async Task<CompanyDto> UpdateCompanyAsync(UpdateCompanyRequest request)
@@ -441,7 +441,7 @@ public class UserService : IUserService
     }
     
 
-    public async Task<TranslatorDto> GetTranslatorByGuidAsync(Guid id)
+    public async Task<TranslatorDto> GetTranslatorByGuidAsync(Guid id, int offset)
     {
         var user = await _userRepository.GetUserWithAllDataByGuidAsync(id);
         
@@ -451,16 +451,16 @@ public class UserService : IUserService
         }
         var translatorDto = _mapper.Map<TranslatorDto>(user);
       
-        var weeklySchedule = GetWeeklyWorkSchedule(translatorDto.UserWorkSchedule);
+        var weeklySchedule = GetWeeklyWorkSchedule(translatorDto.UserWorkSchedule, offset);
         translatorDto.WeeklyWorkSchedule = weeklySchedule;
 
         return translatorDto;
     }
     
-    public async Task<PaginatedList<TranslatorDto>> GetTranslatorsListAsync(PaginatedListSearchRequest request)
+    public async Task<PaginatedList<TranslatorDto>> GetTranslatorsListAsync(PaginatedListSearchRequest request, int offset)
     {
         var users = await GetUserListByRoleAsync(request, new List<Roles> { Roles.Translator });
-        return await GetTranslatorListAsync(users, request);
+        return await GetTranslatorListAsync(users, request, offset);
     }
     
     public async Task<PaginatedList<ClientDto>> GetClientListAsync(PaginatedListSearchRequest request)
@@ -750,6 +750,12 @@ public class UserService : IUserService
         if (roles != null && roles.Count != 0)
         {
             var roleIds = roles.Select(r => (int)r).ToList();
+            
+            if (roles.Contains(Roles.User))
+            {
+                users = users.Where(u => !u.CompanyUsers.Any());
+            }
+            
             users = users.Where(u => u.UserRoles.Any(ur => roleIds.Contains(ur.RoleId)));
         }
 
@@ -766,14 +772,14 @@ public class UserService : IUserService
     }
 
 
-    private async Task<PaginatedList<TranslatorDto>> GetTranslatorListAsync(IQueryable<User> users, PaginatedListSearchRequest request)
+    private async Task<PaginatedList<TranslatorDto>> GetTranslatorListAsync(IQueryable<User> users, PaginatedListSearchRequest request, int offset)
     {
         var userList = await users.ToPaginatedListAsync(request.PageIndex, request.PageSize);
         
         var translatorListDto = _mapper.Map<PaginatedList<TranslatorDto>>(userList);
         foreach (var translator in translatorListDto.Items)
         {
-            var weeklySchedule = GetWeeklyWorkSchedule(translator.UserWorkSchedule);
+            var weeklySchedule = GetWeeklyWorkSchedule(translator.UserWorkSchedule, offset);
             translator.WeeklyWorkSchedule = weeklySchedule;
         }
         
@@ -821,18 +827,18 @@ public class UserService : IUserService
         return adminListDto;
     }
     
-    private WeeklyWorkScheduleDto GetWeeklyWorkSchedule(List<UserWorkScheduleDto> schedules)
+    private WeeklyWorkScheduleDto GetWeeklyWorkSchedule(List<UserWorkScheduleDto> schedules, int timeOffset)
     {
         var weeklyWorkSchedule = new WeeklyWorkScheduleDto();
         var now = DateTime.UtcNow;
         var nowWithTimeZero = new DateTime(now.Year, now.Month, now.Day, 0, 0, 0, DateTimeKind.Utc);
         var nextWeek = nowWithTimeZero.AddDays(7);
 
-        var next7DaysSchedules = schedules.Where(s => s.StartAt >= nowWithTimeZero && s.StartAt <= nextWeek);
+        var next7DaysSchedules = schedules.Where(s => s.StartAt.AddHours(timeOffset) >= nowWithTimeZero && s.StartAt.AddHours(timeOffset) <= nextWeek);
 
         foreach (var schedule in next7DaysSchedules)
         {
-            switch (schedule.StartAt.DayOfWeek)
+            switch (schedule.StartAt.AddHours(timeOffset).DayOfWeek)
             {
                 case DayOfWeek.Sunday:
                     weeklyWorkSchedule.Sun.Add(_mapper.Map<UserWorkScheduleDto>(schedule));
