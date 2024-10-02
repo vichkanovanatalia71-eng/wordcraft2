@@ -67,12 +67,14 @@ public class OrderService : IOrderService
         const int orderDurationInMinutes = 15;
         var endTime = request.OrderDate.AddMinutes(15);
         var availableUsers = await _userRepository.GetAvailableTranslatorsAsync(request.OrderDate, endTime, orderDurationInMinutes, (int)Roles.Translator)
+            .Where(u => u.Disabled == false)
             .Select(s => s.Id)
             .ToListAsync();
         
         if (availableUsers.Count == 0)
         {
             availableUsers = await _userRepository.GetAllUsersByRoleAsync((int)Roles.Translator)
+                .Where(u => u.Disabled == false)
                 .Select(s => s.Id)
                 .ToListAsync();
         }

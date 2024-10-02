@@ -15,10 +15,6 @@
     </PropertyGroup>
 
     <ItemGroup>
-      <Folder Include="EmailTemplates\" />
-    </ItemGroup>
-
-    <ItemGroup>
       <ProjectReference Include="..\WordCraft.Constants\WordCraft.Constants.csproj" />
       <ProjectReference Include="..\WordCraft.Models\WordCraft.Models.csproj" />
     </ItemGroup>

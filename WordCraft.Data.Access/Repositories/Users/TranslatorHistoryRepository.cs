@@ -27,6 +27,7 @@ public class TranslatorHistoryRepository : ITranslatorHistoryRepository
     public async Task<List<Guid>> GetCurrentlyWorkingUsersAsync()
     {
         var latestStatuses = await _context.TranslatorHistories
+            .Where(d => d.User.Disabled == false)
             .GroupBy(th => th.UserId)
             .Select(g => new
             {

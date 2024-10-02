@@ -6,12 +6,13 @@ using WordCraft.Constants;
 using WordCraft.Data.Models.Users;
 using WordCraft.Models.Mailer;
 using System.Text;
+using WordCraft.Mailer.EmailTemplates;
 
 namespace WordCraft.Auth.Services;
 
 public partial class AuthService : IAuthService
 {
-    private async Task ResendOtpAsync(User user, string? email = null)
+    private async Task ResendOtpAsync(User user, TemplateType template, string? email = null)
     {
         user.Otp = await GetOtpCodeAsync();
         user.OtpExpiredAt = DateTime.UtcNow.AddHours(1);
@@ -23,7 +24,7 @@ public partial class AuthService : IAuthService
             emailToSend = email;
         }
         
-        Task.Run(() => SendOtpToEmailAsync(emailToSend, user.Otp));
+        Task.Run(() => SendOtpToEmailAsync(emailToSend, user.Otp, template));
 
         await _userRepository.UpdateUserAsync(user);
     }
@@ -99,13 +100,13 @@ public partial class AuthService : IAuthService
         await _userRoleRepository.AssignRoleToUserAsync(userRole);
     }
 
-    private async Task SendOtpToEmailAsync(string email, string code)
+    private async Task SendOtpToEmailAsync(string email, string code, TemplateType templateType)
     {
         var res = await _mailerService.SendEmailAsync(new SendEmailModel()
         {
             MailTo = email,
-            Subject = "Your one time password",
-            Body = $"<h2>{code}</h2>"
+            Subject = Templates.GetOtpTemplateSubject(templateType),
+            Body = Templates.GetEmailTemplate(code, templateType)
         });
         
         Console.WriteLine(res);
