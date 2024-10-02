@@ -46,7 +46,7 @@ public class RabbitMqService : IRabbitMqService
         var time = DateTime.UtcNow.Add(delay).ToString("HH:mm:ss");
         
         const string mainQueueName = RabbitMqQueueNames.MainQueueName;
-        var delayQueueName = $"{RabbitMqQueueNames.DelayQueueName}{time}";
+        var delayQueueName = $"{RabbitMqQueueNames.DelayQueueName}{time}_{delay.TotalMinutes}";
         var delayQueueArgs = new Dictionary<string, object>
         {
             { "x-dead-letter-exchange", "" },
