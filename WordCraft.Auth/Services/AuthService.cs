@@ -8,6 +8,7 @@ using WordCraft.Constants.Enums;
 using WordCraft.Data.Access.Repositories.Users;
 using WordCraft.Data.Models.Users;
 using WordCraft.Exceptions.Exceptions;
+using WordCraft.Mailer.EmailTemplates;
 using WordCraft.Mailer.Services;
 using WordCraft.Models.Auth;
 using WordCraft.Models.Users;
@@ -82,7 +83,7 @@ public partial class AuthService : IAuthService
         
         await CreateUserAsync(newUser);
         // send otp email
-        Task.Run(() => SendOtpToEmailAsync(newUser.Email, newUser.Otp));
+        Task.Run(() => SendOtpToEmailAsync(newUser.Email, newUser.Otp, TemplateType.SignUpTemplate));
         return newUser;
     }
 
@@ -94,7 +95,7 @@ public partial class AuthService : IAuthService
             user.Otp = await GetOtpCodeAsync();
             user.OtpExpiredAt = DateTime.UtcNow.AddHours(1);
             
-            Task.Run(() => SendOtpToEmailAsync(user.Email, user.Otp));
+            Task.Run(() => SendOtpToEmailAsync(user.Email, user.Otp, TemplateType.ResetPasswordTemplate));
 
             await _userRepository.UpdateUserAsync(user);
         }
@@ -163,7 +164,7 @@ public partial class AuthService : IAuthService
             user.Otp = await GetOtpCodeAsync();
             user.OtpExpiredAt = DateTime.UtcNow.AddHours(1);
             
-            Task.Run(() => SendOtpToEmailAsync(email, user.Otp));
+            Task.Run(() => SendOtpToEmailAsync(email, user.Otp, TemplateType.EmailUpdateTemplate));
 
             await _userRepository.UpdateUserAsync(user);
         }
@@ -177,7 +178,7 @@ public partial class AuthService : IAuthService
             throw new BadRequestException("Wrong user");
         }
 
-        await ResendOtpAsync(user, email);
+        await ResendOtpAsync(user, TemplateType.EmailUpdateTemplate, email);
     }
 
     public async Task UpdateEmailAsync(Guid userId, ConfirmEmailRequest confirmEmailRequest)
@@ -236,7 +237,7 @@ public partial class AuthService : IAuthService
             throw new BadRequestException("Email already confirmed");
         }
 
-        await ResendOtpAsync(user);
+        await ResendOtpAsync(user, TemplateType.SignUpTemplate);
     }
 
     public async Task ResendPasswordResetAsync(ResendPasswordResetRequest request)
@@ -247,7 +248,7 @@ public partial class AuthService : IAuthService
             throw new BadRequestException("Wrong user");
         }
 
-        await ResendOtpAsync(user);
+        await ResendOtpAsync(user, TemplateType.ResetPasswordTemplate);
     }
     
     public async Task<RefreshTokenModel> RefreshToken(RefreshTokenModel model)

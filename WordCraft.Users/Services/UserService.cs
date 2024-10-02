@@ -17,6 +17,7 @@ using WordCraft.Exceptions.Exceptions;
 using WordCraft.Extensions;
 using WordCraft.Extensions.Pagination;
 using WordCraft.Extensions.QrCodeGenerator;
+using WordCraft.Mailer.EmailTemplates;
 using WordCraft.Mailer.Services;
 using WordCraft.Models.Admin;
 using WordCraft.Models.Company;
@@ -214,7 +215,7 @@ public class UserService : IUserService
         
         // send password via email
         var text = $"CompanyId={newCompany.Id}&InviteToken={newCompany.InviteToken}";
-        Task.Run(() => SendPasswordWithQrCodeToEmailAsync(request.UserData.Email, password, text));
+        Task.Run(() => SendPasswordWithQrCodeToEmailAsync(request.UserData.Email, password, request.UserData.UserName, text));
 
         // add company times
         var listOfTimes = _mapper.Map<List<CompanyWorkTime>>(request.WorkTime);
@@ -349,7 +350,7 @@ public class UserService : IUserService
         await _companyRepository.UpdateCompanyAsync(company);
         
         var text = $"CompanyId={company.Id}&InviteToken={company.InviteToken}";
-        Task.Run(() => SendPasswordWithQrCodeToEmailAsync(company.Owner.Email, password, text));
+        Task.Run(() => SendPasswordWithQrCodeToEmailAsync(company.Owner.Email, password, company.Owner.UserName, text));
     }
 
     public async Task DisableTranslatorAsync(Guid translatorId)
@@ -404,20 +405,20 @@ public class UserService : IUserService
         var res = await _mailerService.SendEmailAsync(new SendEmailModel()
         {
             MailTo = email,
-            Subject = "Your new password",
-            Body = $"<h3>Пароль: {password}</h3>"
+            Subject = Templates.GetOtpTemplateSubject(TemplateType.NewPasswordTemplate),
+            Body = Templates.GetEmailTemplate(password, TemplateType.NewPasswordTemplate)
         });
         
         Console.WriteLine(res);
     }
     
-    private async Task SendPasswordWithQrCodeToEmailAsync(string email, string password, string qrCodeString)
+    private async Task SendPasswordWithQrCodeToEmailAsync(string email, string password, string username, string qrCodeString)
     {
         var emailModel = new SendEmailModel()
         {
             MailTo = email,
-            Subject = "Your new password",
-            Body = $"<h3>Пароль: {password}</h3><h4>{qrCodeString}</h4>"
+            Subject = Templates.GetOtpTemplateSubject(TemplateType.NewCompanyTemplate),
+            Body = Templates.GetNewCompanyTemplate(username, email, password)
         };
         var qrCodeBytes = QrCodeGenerator.GenerateQrCode(qrCodeString);
         var res = await _mailerService.SendEmailAsync(emailModel, qrCodeBytes);
