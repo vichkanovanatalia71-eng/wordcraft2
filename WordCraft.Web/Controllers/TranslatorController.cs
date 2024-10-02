@@ -23,6 +23,7 @@ public class TranslatorController : ControllerBaseExtended
     /// <summary>
     /// Gets the current status of the authenticated translator.
     /// </summary>
+    /// <param name="offset">Timezone offset.</param>
     /// <returns>The translator's current status.</returns>
     /// <response code="200">OK - The translator's current status was retrieved successfully.</response>
     /// <response code="400">BadRequest - An error occurred while retrieving the status.</response>
@@ -33,10 +34,10 @@ public class TranslatorController : ControllerBaseExtended
     [Authorize(Roles = nameof(Roles.Translator))]
     [ProducesResponseType(typeof(TranslatorStatus),StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ErrorHandlerResponse), StatusCodes.Status400BadRequest)]
-    public async Task<IActionResult> GetCurrentStatus()
+    public async Task<IActionResult> GetCurrentStatus([FromQuery] int offset = 3)
     {
         var userId = this.GetCurrentUserGuid();
-        var status = await _translatorService.GetCurrentTranslatorHistoryAsync(userId);
+        var status = await _translatorService.GetCurrentTranslatorHistoryAsync(userId, offset);
         return Ok(status);
     }
 
