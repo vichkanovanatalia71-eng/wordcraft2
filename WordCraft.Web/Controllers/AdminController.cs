@@ -44,6 +44,7 @@ public class AdminController : ControllerBaseExtended
     /// Gets a paginated list of translators based on search criteria.
     /// </summary>
     /// <param name="request">The search criteria for filtering translators.</param>
+    /// <param name="offset">Timezone offset.</param>
     /// <returns>A paginated list of translator data.</returns>
     /// <response code="200">OK - The list of translators was retrieved successfully.</response>
     /// <remarks>
@@ -53,9 +54,9 @@ public class AdminController : ControllerBaseExtended
     [Route("[Action]")]
     [Authorize(Roles = nameof(Roles.SuperAdmin) + "," + nameof(Roles.Admin))]
     [ProducesResponseType(typeof(PaginatedList<TranslatorDto>), StatusCodes.Status200OK)]
-    public async Task<IActionResult> GetTranslatorsList([FromBody] PaginatedListSearchRequest request)
+    public async Task<IActionResult> GetTranslatorsList([FromBody] PaginatedListSearchRequest request, [FromQuery] int offset = 3)
     {
-        var translatorsList = await _userService.GetTranslatorsListAsync(request);
+        var translatorsList = await _userService.GetTranslatorsListAsync(request, offset);
         return Ok(translatorsList);
     }
     
@@ -333,6 +334,7 @@ public class AdminController : ControllerBaseExtended
     /// Adds a new translator to the system.
     /// </summary>
     /// <param name="request">The details of the new translator.</param>
+    /// <param name="offset">Timezone offset.</param>
     /// <returns>The newly created translator data.</returns>
     /// <response code="200">OK - The translator was added successfully.</response>
     /// <response code="400">BadRequest - The request data is invalid.</response>
@@ -342,9 +344,9 @@ public class AdminController : ControllerBaseExtended
     [HttpPut]
     [Route("[Action]")]
     [Authorize(Roles = nameof(Roles.SuperAdmin) + "," + nameof(Roles.Admin))]
-    public async Task<IActionResult> AddTranslator([FromBody] AddTranslatorRequest request)
+    public async Task<IActionResult> AddTranslator([FromBody] AddTranslatorRequest request, [FromQuery] int offset = 3)
     {
-        var newTranslator = await _userService.AddTranslatorAsync(request);
+        var newTranslator = await _userService.AddTranslatorAsync(request, offset);
         return Ok(newTranslator);
     }
     
@@ -352,6 +354,7 @@ public class AdminController : ControllerBaseExtended
     /// Updates an existing translator's information.
     /// </summary>
     /// <param name="request">The updated details of the translator.</param>
+    /// <param name="offset">Timezone offset.</param>
     /// <returns>The updated translator data.</returns>
     /// <response code="200">OK - The translator was updated successfully.</response>
     /// <response code="400">BadRequest - The request data is invalid.</response>
@@ -361,9 +364,9 @@ public class AdminController : ControllerBaseExtended
     [HttpPatch]
     [Route("[Action]")]
     [Authorize(Roles = nameof(Roles.SuperAdmin) + "," + nameof(Roles.Admin))]
-    public async Task<IActionResult> UpdateTranslator([FromBody] UpdateTranslatorRequest request)
+    public async Task<IActionResult> UpdateTranslator([FromBody] UpdateTranslatorRequest request, [FromQuery] int offset = 3)
     {
-        var newTranslator = await _userService.UpdateTranslatorAsync(request);
+        var newTranslator = await _userService.UpdateTranslatorAsync(request, offset);
         return Ok(newTranslator);
     }
     

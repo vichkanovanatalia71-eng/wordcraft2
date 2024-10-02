@@ -26,7 +26,7 @@ public class TranslatorService : ITranslatorService
         _mapper = mapper;
     }
 
-    public async Task<TranslatorStatus> GetCurrentTranslatorHistoryAsync(Guid userId)
+    public async Task<TranslatorStatus> GetCurrentTranslatorHistoryAsync(Guid userId, int offset)
     {
         var user = await _userRepository.GetUserWithAllDataByGuidAsync(userId);
         
@@ -49,8 +49,8 @@ public class TranslatorService : ITranslatorService
         var nowNextDay = nowWithTimeZero.AddDays(1);
 
         var workTime = await _userWorkScheduleRepository.GetUserWorkScheduleByUserIdAsync(userId)
-            .Where(s => s.StartAt > nowWithTimeZero && s.StartAt < nowNextDay)
-            .Where(s => s.FinishAt > nowWithTimeZero && s.FinishAt < nowNextDay)
+            .Where(s => s.StartAt.AddHours(offset) > nowWithTimeZero && s.StartAt.AddHours(offset) < nowNextDay)
+            .Where(s => s.FinishAt.AddHours(offset) > nowWithTimeZero && s.FinishAt.AddHours(offset) < nowNextDay)
             .ToListAsync();
         
         response.WorkSchedule = _mapper.Map<List<UserWorkScheduleDto>>(workTime);
