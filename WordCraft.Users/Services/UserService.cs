@@ -789,7 +789,7 @@ public class UserService : IUserService
 
     private async Task<PaginatedList<ClientDto>> GetClientListAsync(IQueryable<User> users, PaginatedListSearchRequest request)
     {
-        users = users.Where(s => s.UserRoles.Count < 2);
+        users = users.Where(s => s.UserRoles.Count < 2 && s.CompanyUsers.Count == 0);
         
         var userList = await users.ToPaginatedListAsync(request.PageIndex, request.PageSize);
         

@@ -14,6 +14,8 @@ public class CallHistoryDto
 
     [JsonIgnore]
     public byte StatusId { get; set; }
+    [JsonIgnore]
+    public int? OrderId { get; set; }
     public string FinishedBy { get; set; }
     public TimeSpan? CallDuration { get; set; }
     
