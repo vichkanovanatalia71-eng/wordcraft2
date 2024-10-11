@@ -29,6 +29,9 @@ public class UserRepository : IUserRepository
         return _context.Users
             .Include(u => u.UserRoles)
             .ThenInclude(ur => ur.Roles)
+            .Include(u => u.CompanyUsers)
+            .ThenInclude(u => u.Company)
+            .ThenInclude(u => u.Owner)
             .Include(u => u.Company)
             .Include(r => r.UserWorkSchedule);
     }

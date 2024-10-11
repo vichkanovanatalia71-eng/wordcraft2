@@ -104,7 +104,7 @@ public class CallHistoryService : ICallHistoryService
             (int)CallStatuses.Finished, (int)CallStatuses.FinishedByRequester, (int)CallStatuses.FinishedByReceiver
         };
         var query = _callsRepository.GetAllCallHistories()
-            .Where(s => finishedStatuses.Contains(s.StatusId) && s.OrderId != null);
+            .Where(s => finishedStatuses.Contains(s.StatusId));
         
         request.SearchString ??= "";
         query = query
@@ -148,10 +148,18 @@ public class CallHistoryService : ICallHistoryService
             }
             else if (item.Translator.Id == item.ReceiverId && item.StatusId == (int)CallStatuses.FinishedByReceiver)
             {
+                if (item.OrderId == null)
+                {
+                    item.FinishedBy = "Клієнт";
+                }
                 item.FinishedBy = "Перекладач";
             }
             else if (item.Translator.Id == item.RequesterId && item.StatusId == (int)CallStatuses.FinishedByRequester)
             {
+                if (item.OrderId == null)
+                {
+                    item.FinishedBy = "Клієнт";
+                }
                 item.FinishedBy = "Перекладач";
             }
             else
