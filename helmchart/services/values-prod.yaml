@@ -42,6 +42,11 @@ env:
       secretKeyRef:
         name: mailsettings-secret
         key: MailSettings__Mail
+  - name: MailSettings__MailFrom
+    valueFrom:
+      secretKeyRef:
+        name: mailsettings-secret
+        key: MailSettings__MailFrom
   - name: MailSettings__Password
     valueFrom:
       secretKeyRef:
