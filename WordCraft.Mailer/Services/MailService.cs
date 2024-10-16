@@ -25,7 +25,7 @@ public class MailService : IMailerService
         try
         {
             var email = new MimeMessage();
-            email.From.Add(MailboxAddress.Parse(_mailSettings.Mail));
+            email.From.Add(MailboxAddress.Parse(_mailSettings.MailFrom));
             email.To.Add(MailboxAddress.Parse(emailDetails.MailTo));
             email.Subject = emailDetails.Subject;
 
