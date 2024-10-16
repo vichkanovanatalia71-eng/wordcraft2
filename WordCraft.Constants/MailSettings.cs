@@ -21,9 +21,14 @@ public class MailSettings
     public int Port { get; set; }
     
     /// <summary>
-    /// Gets or sets the email address that will be used to send emails.
+    /// Login email.
     /// </summary>
     public string Mail { get; set; }
+    
+    /// <summary>
+    /// Gets or sets the email address that will be used to send emails.
+    /// </summary>
+    public string MailFrom { get; set; }
     
     /// <summary>
     /// Gets or sets the password for the email account.
