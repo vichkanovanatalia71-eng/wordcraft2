@@ -30,12 +30,12 @@ public static class ControllerUtil
         var userId = controllerBase.User.Claims.Where(c => c.Type == ClaimTypes.Sid).Select(c => c.Value).SingleOrDefault();
         if (userId == null)
         {
-            throw new BadRequestException("Wrong user. Try relogin");
+            throw new BadRequestException("Не вірний користувач");
         }
         var stringGuidIsCorrect = Guid.TryParse(userId, out var userGuid);
         if (!stringGuidIsCorrect)
         {
-            throw new BadRequestException("Wrong user id");
+            throw new BadRequestException("Не вірний userId");
         }
 
         return userGuid;

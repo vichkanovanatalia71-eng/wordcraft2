@@ -55,12 +55,12 @@ public class OrderService : IOrderService
     {
         if (rolesList!.Contains(Roles.Translator))
         {
-            throw new BadRequestException("Translator can't create orders");
+            throw new BadRequestException("Перекладачі не можуть створювати заявки");
         }
         var user = await _userRepository.GetUserByGuidAsync(userId);
         if (user == null)
         {
-            throw new BadRequestException("Wrong user");
+            throw new BadRequestException("Не вірний користувач");
         }
         
         
@@ -81,7 +81,7 @@ public class OrderService : IOrderService
 
         if (availableUsers.Count == 0)
         {
-            throw new BadRequestException("There are no translators yet");
+            throw new BadRequestException("Перекладачі поки що відсутні");
         }
 
         var random = new Random();
@@ -116,18 +116,18 @@ public class OrderService : IOrderService
         var user = await _userRepository.GetUserByGuidAsync(userId);
         if (user == null)
         {
-            throw new BadRequestException("Wrong user", "9014");
+            throw new BadRequestException("Не вірний користувач", "9014");
         }
 
         var order = await _orderRepository.GetOrderById(orderId).FirstOrDefaultAsync();
         if (order == null)
         {
-            throw new BadRequestException("Wrong order","9013");
+            throw new BadRequestException("Не вірна заявка","9013");
         }
 
         if (order.TranslatorId != userId && order.UserId != userId)
         {
-            throw new BadRequestException("Wrong order", "9012");
+            throw new BadRequestException("Не вірна заявка", "9012");
         }
 
         order.IsManuallyArchived = true;

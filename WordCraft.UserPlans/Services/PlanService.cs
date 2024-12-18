@@ -24,7 +24,7 @@ public class PlanService : IPlanService
         var planIds = EnumExtension.GetIntEnumIds<Plans>();
         if (planRequest.PlanId != null && !planIds.Contains((int)planRequest.PlanId))
         {
-            throw new BadRequestException("Wrong plan id", "9006");
+            throw new BadRequestException("Не вірний planId", "9006");
         }
         
         var newPlanRequest = _mapper.Map<PlanRequest>(planRequest);
@@ -36,7 +36,7 @@ public class PlanService : IPlanService
         var plan = await _planRequestRepository.GetPlanRequestByIdAsync(requestPlanId);
         if (plan == null)
         {
-            throw new BadRequestException("RequestPlanId not found", "9007");
+            throw new BadRequestException("Не знайдено RequestPlanId", "9007");
         }
 
         await _planRequestRepository.RemovePlanRequestAsync(plan);

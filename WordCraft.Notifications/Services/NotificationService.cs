@@ -119,7 +119,7 @@ public class NotificationService : INotificationService
 
         if (notification == null)
         {
-            throw new BadRequestException("Wrong notification id", "9020");
+            throw new BadRequestException("Не вірний notificationId", "9020");
         }
 
         return _mapper.Map<NotificationDto>(notification);
@@ -131,7 +131,7 @@ public class NotificationService : INotificationService
 
         if (notification == null)
         {
-            throw new BadRequestException("Wrong notification id", "9021");
+            throw new BadRequestException("Не вірний notificationId", "9021");
         }
 
         notification.IsArchived = true;
@@ -143,14 +143,14 @@ public class NotificationService : INotificationService
     {
         if (notificationDto.Id == null)
         {
-            throw new BadRequestException("Notification id could not be null", "9022");
+            throw new BadRequestException("NotificationId не може бути null", "9022");
         }
             
         var notification = await _notificationRepository.GetNotificationById((Guid)notificationDto.Id).FirstOrDefaultAsync();
 
         if (notification == null)
         {
-            throw new BadRequestException("Wrong notification id", "9023");
+            throw new BadRequestException("Не вірний notificationId", "9023");
         }
 
         notificationDto.Id = null;

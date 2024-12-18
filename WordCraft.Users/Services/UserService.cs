@@ -63,7 +63,7 @@ public class UserService : IUserService
         var user = await _userRepository.GetUserByGuidAsync(userGuid);
         if (user == null)
         {
-            throw new BadRequestException("Wrong user");
+            throw new BadRequestException("Не вірний користувач");
         }
 
         user.AvatarUrl = url;
@@ -75,7 +75,7 @@ public class UserService : IUserService
         var user = await _userRepository.GetUserByGuidAsync(id);
         if (user == null)
         {
-            throw new BadRequestException("Wrong user id");
+            throw new BadRequestException("Не вірний userId");
         }
         
         var mappedUser = _mapper.Map<ExtendedUserDto>(user);
@@ -106,7 +106,7 @@ public class UserService : IUserService
         var user = await _userRepository.GetUserByEmailAsync(request.UserData.Email);
         if (user != null)
         {
-            throw new BadRequestException("User already exists");
+            throw new BadRequestException("Користувач уже існує");
         }
 
         // generate password
@@ -145,7 +145,7 @@ public class UserService : IUserService
         var user = await _userRepository.GetUserByEmailAsync(request.Email);
         if (user != null)
         {
-            throw new BadRequestException("User already exists");
+            throw new BadRequestException("Користувач уже існує");
         }
 
         // generate password
@@ -177,12 +177,12 @@ public class UserService : IUserService
         var user = await _userRepository.GetUserByEmailAsync(request.UserData.Email);
         if (user != null)
         {
-            throw new BadRequestException("User already exists");
+            throw new BadRequestException("Користувач уже існує");
         }
         // check if tag ids are correct
         if (!await AreAllTagIdsRealAsync(request.TagIds))
         {
-            throw new BadRequestException("Wrong tag ids", "9002");
+            throw new BadRequestException("Не вірні ідентифікатори тегів", "9002");
         }
         
         var password = PasswordGenerator.GeneratePassword();
@@ -244,7 +244,7 @@ public class UserService : IUserService
         var user = await _userRepository.GetUserByGuidAsync(request.UserData.Id);
         if (user == null)
         {
-            throw new BadRequestException("Wrong translator id");
+            throw new BadRequestException("Не вірний translatorId");
         }
 
         user = user.GetUpdatedUser(_mapper.Map<User>(request.UserData));
@@ -257,18 +257,18 @@ public class UserService : IUserService
         var user = await _userRepository.GetUserByGuidAsync(request.UserData.Id);
         if (user == null || user.Disabled)
         {
-            throw new BadRequestException("Wrong company id");
+            throw new BadRequestException("Не вірний companyId");
         }
         
         var company = await _companyRepository.GetAllCompanyDataByGuidAsync(request.UserData.Id);
         if (company == null)
         {
-            throw new BadRequestException("User has no company");
+            throw new BadRequestException("У користувача немає компаній");
         }
         
         if (!await AreAllTagIdsRealAsync(request.TagIds))
         {
-            throw new BadRequestException("Wrong tag ids", "9003");
+            throw new BadRequestException("Не вірні ідентифікатори тегів", "9003");
         }
 
         if (user.Email != request.UserData.Email)
@@ -276,7 +276,7 @@ public class UserService : IUserService
             var userToCheck = await _userRepository.GetUserByEmailAsync(request.UserData.Email);
             if (userToCheck != null)
             {
-                throw new BadRequestException("User with this email already exists");
+                throw new BadRequestException("Користувач із таким імейло уже існує");
             }
         }
         
@@ -319,14 +319,14 @@ public class UserService : IUserService
             var planIds = EnumExtension.GetIntEnumIds<Plans>();
             if (request.PlanId != null && !planIds.Contains((int)request.PlanId))
             {
-                throw new BadRequestException("Wrong plan id", "9004");
+                throw new BadRequestException("Не вірний planId", "9004");
             }
         }
 
         var user = await _userRepository.GetUserByGuidAsync(request.ClientId);
         if (user == null)
         {
-            throw new BadRequestException("Wrong user id", "9005");
+            throw new BadRequestException("Не вірний userId", "9005");
         }
 
         user.PlanId = request.PlanId;
@@ -342,7 +342,7 @@ public class UserService : IUserService
         var company = await _companyRepository.GetAllCompanyDataByGuidAsync(request.Id);
         if (company == null || company.Owner.Disabled)
         {
-            throw new BadRequestException("Wrong company Id");
+            throw new BadRequestException("Не вірний companyId");
         }
         
         var password = PasswordGenerator.GeneratePassword();
@@ -378,7 +378,7 @@ public class UserService : IUserService
         var user = await _userRepository.GetUserWithAllDataByGuidAsync(userId);
         if (user == null || user.UserRoles.Select(s => s.Roles).All(r => r.Id != (int)userRole))
         {
-            throw new BadRequestException("Wrong user id");
+            throw new BadRequestException("Не вірний userId");
         }
 
         user.Disabled = true;
@@ -434,7 +434,7 @@ public class UserService : IUserService
 
         if (userCompany == null)
         {
-            throw new BadRequestException("Wrong user id", "9015");
+            throw new BadRequestException("Не вірний userId", "9015");
         }
         
         userCompany.IsResponsible = isResponsible;
@@ -448,7 +448,7 @@ public class UserService : IUserService
         
         if (user == null || user.UserRoles.Select(s => s.Roles).All(r => r.Id != (int)Roles.Translator))
         {
-            throw new BadRequestException("Wrong user id");
+            throw new BadRequestException("Не вірний userId");
         }
         var translatorDto = _mapper.Map<TranslatorDto>(user);
       
@@ -636,7 +636,7 @@ public class UserService : IUserService
         var company = await _companyRepository.GetAllCompanyDataByGuidAsync(id);
         if (company == null || company.Owner.Disabled)
         {
-            throw new BadRequestException("Wrong company Id");
+            throw new BadRequestException("Не вірний companyId");
         }
 
         return _mapper.Map<CompanyDto>(company);
@@ -892,7 +892,7 @@ public class UserService : IUserService
 
         if (duplicateDays.Count != 0)
         {
-            throw new BadRequestException($"Duplicate days found: {string.Join(", ", duplicateDays)}");
+            throw new BadRequestException($"Знайдено дублікати днів: {string.Join(", ", duplicateDays)}");
         }
     }
 }

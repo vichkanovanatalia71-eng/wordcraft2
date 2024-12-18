@@ -26,18 +26,18 @@ public class CompanyService : ICompanyService
         var user = await _userRepository.GetUserByGuidAsync(userId);
         if (user == null)
         {
-            throw new BadRequestException("Wrong user");
+            throw new BadRequestException("Не вірний користувач");
         }
 
         var company = await _companyRepository.GetCompanyByIdAsync(companyId);
         if (company == null)
         {
-            throw new BadRequestException("Wrong company id");
+            throw new BadRequestException("Не вірний companyId");
         }
 
         if (company.InviteToken != inviteKey)
         {
-            throw new BadRequestException("Wrong invite key");
+            throw new BadRequestException("Не вірний ключ запрошення");
         }
 
         var userCompany = await _companyUserRepository
@@ -47,7 +47,7 @@ public class CompanyService : ICompanyService
 
         if (userCompany != null)
         {
-            throw new BadRequestException("User already assigned to this company");
+            throw new BadRequestException("Користувач уже прикріплений до цієї компанії");
         }
 
         var newUserCompany = new CompanyUser()
@@ -72,7 +72,7 @@ public class CompanyService : ICompanyService
         }
         else
         {
-            throw new BadRequestException("Wrong data to remove");
+            throw new BadRequestException("Не вірні дані для видалення");
         }
     }
 
@@ -81,12 +81,12 @@ public class CompanyService : ICompanyService
         var company = await _companyRepository.GetCompanyByIdAsync(request.CompanyId);
         if (company == null)
         {
-            throw new BadRequestException("Wrong company id", "9017");
+            throw new BadRequestException("Не вірний companyId", "9017");
         }
 
         if (company.CallToken != request.CallToken)
         {
-            throw new BadRequestException("Wrong call key", "9016");
+            throw new BadRequestException("Не вірний ключ дзвінка", "9016");
         }
         
         var companyUsers = await _companyUserRepository.GetCompanyUserAsync()
@@ -101,7 +101,7 @@ public class CompanyService : ICompanyService
         var company = await _companyRepository.GetCompanyByIdAsync(companyId);
         if (company == null)
         {
-            throw new BadRequestException("Wrong company id", "9019");
+            throw new BadRequestException("Не вірний companyId", "9019");
         }
         var text = $"CompanyId={companyId}&CallToken={company.CallToken}";
         var qrCodeBytes = QrCodeGenerator.GenerateQrCode(text);
