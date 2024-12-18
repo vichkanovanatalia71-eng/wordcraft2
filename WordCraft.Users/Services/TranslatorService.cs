@@ -32,7 +32,7 @@ public class TranslatorService : ITranslatorService
         
         if (user == null || user.UserRoles.Select(s => s.Roles).All(r => r.Id != (int)Roles.Translator))
         {
-            throw new BadRequestException("User should be translator", "9008");
+            throw new BadRequestException("Користувач має бути перекладачем", "9008");
         }
 
         var response = new TranslatorStatus();
@@ -63,7 +63,7 @@ public class TranslatorService : ITranslatorService
         
         if (user == null || user.UserRoles.Select(s => s.Roles).All(r => r.Id != (int)Roles.Translator))
         {
-            throw new BadRequestException("User should be translator", "9009");
+            throw new BadRequestException("Користувач має бути перекладачем", "9009");
         }
 
         var newStatus = new TranslatorHistory()

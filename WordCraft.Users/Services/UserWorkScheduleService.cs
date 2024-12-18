@@ -33,7 +33,7 @@ public class UserWorkScheduleService : IUserWorkScheduleService
         var userWorkSchedule = await _userWorkScheduleRepository.GetUserWorkScheduleByIdAsync(id).FirstOrDefaultAsync();
         if (userWorkSchedule == null)
         {
-            throw new BadRequestException("Wrong schedule id");
+            throw new BadRequestException("Не вірний scheduleId");
         }
 
         await _userWorkScheduleRepository.RemoveUserWorkScheduleAsync(userWorkSchedule);
@@ -43,13 +43,13 @@ public class UserWorkScheduleService : IUserWorkScheduleService
     {
         if (request.StartAt > request.FinishAt)
         {
-            throw new BadRequestException("Start date can't be bigger or equal to finish date");
+            throw new BadRequestException("Дата початку не може бути більшою або дорівнювати даті завершення.");
         }
 
         var schedule = await _userWorkScheduleRepository.GetUserWorkScheduleByIdAsync(request.Id).FirstOrDefaultAsync();
         if (schedule == null)
         {
-            throw new BadRequestException("Wrong user id");
+            throw new BadRequestException("Не вірний userId");
         }
 
         schedule.FinishAt = request.FinishAt;
@@ -62,13 +62,13 @@ public class UserWorkScheduleService : IUserWorkScheduleService
     {
         if (request.StartAt > request.FinishAt)
         {
-            throw new BadRequestException("Start date can't be bigger or equal to finish date");
+            throw new BadRequestException("Дата початку не може бути більшою або дорівнювати даті завершення.");
         }
 
         var user = await _userRepository.GetUserByGuidAsync(request.UserId);
         if (user == null)
         {
-            throw new BadRequestException("Wrong user id");
+            throw new BadRequestException("Не вірний userId");
         }
 
         var newSchedule = new UserWorkSchedule()
