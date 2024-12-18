@@ -24,12 +24,12 @@ public class OrderPlanRequestValidator : AbstractValidator<OrderPlanRequest>
         
         RuleFor(x => x.Email)
             .NotEmpty()
-            .WithMessage("Email is required.")
+            .WithMessage("Електронна пошта є обов'язковою.")
             .EmailAddress()
-            .WithMessage("Email is incorrect.")
+            .WithMessage("Електронна пошта введена некоректно.")
             .Length(5, 255)
-            .WithMessage("Email length must be between 5 and 50 characters.")
-            .Matches(@"^(?!.*(\.\.|-{2,}))[A-Za-z0-9\.\-+]+@[A-Za-z0-9\.\-]+\.[A-Za-z]{2,}$")
-            .WithMessage("Email is incorrect.");
+            .WithMessage("Довжина електронної пошти має бути від 5 до 50 символів.")
+            .Matches(@"^(?!.*(\.\.|-{2,}))[A-Za-z0-9._\-+]+@[A-Za-z0-9._\-]+\.[A-Za-z]{2,}$")
+            .WithMessage("Електронна пошта введена некоректно.");
     }
 }

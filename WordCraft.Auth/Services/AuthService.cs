@@ -40,7 +40,7 @@ public partial class AuthService : IAuthService
         var user = await _userRepository.GetAllUsersWithAllDataAsync().Where(u => u.Email == request.Email && u.Disabled == false).FirstOrDefaultAsync();
         if (user?.Password == null || !HashPasswordGenerator.VerifyHash(user.Password, request.Password))
         {
-            throw new BadRequestException("Invalid email or password");
+            throw new BadRequestException("Не вірний імейл чи пароль");
         }
 
         if (user.CompanyUsers.Any(u => u.Company.Owner.ContractFinishAt < DateTime.UtcNow))
@@ -68,7 +68,7 @@ public partial class AuthService : IAuthService
         var user = await _userRepository.GetUserByEmailAsync(signUpUserRequest.Email);
         if (user != null)
         {
-            throw new BadRequestException("User already exists");
+            throw new BadRequestException("Такий користувач уже існує");
         }
 
         var otpCode = await GetOtpCodeAsync();
@@ -111,7 +111,7 @@ public partial class AuthService : IAuthService
         var user = await _userRepository.GetUserByEmailAsync(request.Email);
         if (user == null || request.Otp != user.Otp || !(user.OtpExpiredAt > DateTime.UtcNow))
         {
-            throw new BadRequestException("Wrong code or code expired");
+            throw new BadRequestException("Не вірний код або час дії коду сплинув");
         }
 
         user.Password = HashPasswordGenerator.GenerateHash(request.Password);
@@ -124,7 +124,7 @@ public partial class AuthService : IAuthService
         var user = await _userRepository.GetUserByEmailAsync(request.Email);
         if (user == null || request.Otp != user.Otp || !(user.OtpExpiredAt > DateTime.UtcNow))
         {
-            throw new BadRequestException("Wrong code or code expired");
+            throw new BadRequestException("Не вірний код або час дії коду сплинув");
         }
     }
 
@@ -133,11 +133,11 @@ public partial class AuthService : IAuthService
         var user = await _userRepository.GetUserByEmailAsync(confirmEmailRequest.Email);
         if (user == null || confirmEmailRequest.Otp != user.Otp || !(user.OtpExpiredAt > DateTime.UtcNow))
         {
-            throw new BadRequestException("Wrong code or code expired");
+            throw new BadRequestException("Не вірний код або час дії коду сплинув");
         }
         if (user.EmailConfirmed)
         {
-            throw new BadRequestException("Email already confirmed");
+            throw new BadRequestException("Електронна пошта уже підтверджена");
         }
 
         user.EmailConfirmed = true;
@@ -150,7 +150,7 @@ public partial class AuthService : IAuthService
         var user = await _userRepository.GetUserByGuidAsync(userId);
         if (user == null)
         {
-            throw new BadRequestException("Wrong user");
+            throw new BadRequestException("Не вірний користувач");
         }
 
         user.UserName = request.UserName;
@@ -180,7 +180,7 @@ public partial class AuthService : IAuthService
         var user = await _userRepository.GetUserByGuidAsync(userId);
         if (user == null)
         {
-            throw new BadRequestException("Wrong user");
+            throw new BadRequestException("Не вірний користувач");
         }
 
         await ResendOtpAsync(user, TemplateType.EmailUpdateTemplate, email);
@@ -200,7 +200,7 @@ public partial class AuthService : IAuthService
         }
         else
         {
-            throw new BadRequestException("Wrong user email or OTP");
+            throw new BadRequestException("Не вірний імейл чи код підтвердження");
         }
     }
 
@@ -209,11 +209,11 @@ public partial class AuthService : IAuthService
         var user = await _userRepository.GetUserByGuidAsync(userId);
         if (user == null)
         {
-            throw new BadRequestException("Wrong user");
+            throw new BadRequestException("Не вірний користувач");
         }
         if (!HashPasswordGenerator.VerifyHash(user.Password, passwordRequest.OldPassword))
         {
-            throw new BadRequestException("Invalid password");
+            throw new BadRequestException("Не вірний пароль");
         }
 
         user.Password = HashPasswordGenerator.GenerateHash(passwordRequest.NewPassword);
@@ -235,11 +235,11 @@ public partial class AuthService : IAuthService
         var user = await _userRepository.GetUserByEmailAsync(request.Email);
         if (user == null)
         {
-            throw new BadRequestException("Wrong user");
+            throw new BadRequestException("Не вірний користувач");
         }
         if (user.EmailConfirmed)
         {
-            throw new BadRequestException("Email already confirmed");
+            throw new BadRequestException("Електронна пошта уже підтверджена");
         }
 
         await ResendOtpAsync(user, TemplateType.SignUpTemplate);
@@ -250,7 +250,7 @@ public partial class AuthService : IAuthService
         var user = await _userRepository.GetUserByEmailAsync(request.Email);
         if (user == null)
         {
-            throw new BadRequestException("Wrong user");
+            throw new BadRequestException("Не вірний користувач");
         }
 
         await ResendOtpAsync(user, TemplateType.ResetPasswordTemplate);
@@ -265,7 +265,7 @@ public partial class AuthService : IAuthService
         var user = await _userRepository.GetAllUsersWithAllDataAsync().Where(u => u.Email == email && u.Disabled == false).FirstOrDefaultAsync();
         if (user == null)
         {
-            throw new BadRequestException("Wrong token");
+            throw new BadRequestException("Не вірний токен");
         }
 
         if (user.CompanyUsers.Any(u => u.Company.Owner.ContractFinishAt < DateTime.UtcNow))
@@ -275,7 +275,7 @@ public partial class AuthService : IAuthService
         
         if (user.RefreshToken != null && user.RefreshToken != model.RefreshToken)
         {
-            throw new BadRequestException("Wrong refresh token or refresh token expired");
+            throw new BadRequestException("Не вірний токен або час його дії сплинув");
         }
 
         var response = new RefreshTokenModel()

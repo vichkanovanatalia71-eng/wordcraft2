@@ -25,7 +25,7 @@ public class TagService : ITagService
             .FirstOrDefaultAsync();
         if (tag != null)
         {
-            throw new BadRequestException("This tag already exist", "9001");
+            throw new BadRequestException("Цей тег уже існує", "9001");
         }
 
         var newTag = new WcTag()

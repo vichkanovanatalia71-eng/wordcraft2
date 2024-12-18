@@ -15,7 +15,7 @@ public static class PasswordGenerator
 
         if (minLength < 8 || maxLength > 20 || minLength > maxLength)
         {
-            throw new ArgumentException("Password length must be between 8 and 20 characters.");
+            throw new ArgumentException("Довжина пароля має бути від 8 до 20 символів.");
         }
 
         var password = new StringBuilder();

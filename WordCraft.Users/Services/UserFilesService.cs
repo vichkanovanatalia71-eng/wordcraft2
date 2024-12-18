@@ -46,7 +46,7 @@ public class UserFilesService : IUserFilesService
         // check if user exists
         var user = await _userRepository.GetUserByGuidAsync(userId);
         if (user == null)
-            throw new BadRequestException("Wrong user");
+            throw new BadRequestException("Не вірний користувач");
 
         // Generate file key
         var key = FileHelper.GenerateFileKey(userId, contentType, fileType);

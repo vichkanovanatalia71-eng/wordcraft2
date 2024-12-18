@@ -180,7 +180,7 @@ public class CallHistoryService : ICallHistoryService
 
         if (call != null)
         {
-            throw new BadRequestException("call already started", "9011");
+            throw new BadRequestException("Дзвінок уже розпочато", "9011");
         }
         
         var callHistory = new CallHistory()
@@ -204,7 +204,7 @@ public class CallHistoryService : ICallHistoryService
 
         if (callHistory == null)
         {
-            throw new BadRequestException("Wrong unique id", "9010");
+            throw new BadRequestException("Не вірний uniqueId", "9010");
         }
 
         switch (request.StatusId)

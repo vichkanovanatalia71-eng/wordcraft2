@@ -9,14 +9,14 @@ public class ResetPasswordValidator : AbstractValidator<ResetPasswordRequest>
     {
         RuleFor(x => x.Password)
             .NotEmpty()
-            .WithMessage("Password is required.")
+            .WithMessage("Пароль є обов'язковим.")
             .Length(8, 50)
-            .WithMessage("Password length must be between 8 and 50 characters.")
+            .WithMessage("Довжина пароля має бути від 8 до 50 символів.")
             .Matches("[A-Za-z]+")
-            .WithMessage("Password must contain one or more letters.")
+            .WithMessage("Пароль має містити одну або більше літер.")
             .Matches(@"\d")
-            .WithMessage("Password must contain one or more digits.")
+            .WithMessage("Пароль має містити одну або більше цифр.")
             .Matches("^[^£# “”]*$")
-            .WithMessage("Password must not contain the following characters £ # “” or spaces.");
+            .WithMessage("Пароль не повинен містити наступні символи: £, #, “” або пробіли.");
     }
 }

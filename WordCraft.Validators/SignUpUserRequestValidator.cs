@@ -10,40 +10,40 @@ public class SignUpUserRequestValidator : AbstractValidator<SignUpUserRequest>
     {
         RuleFor(x => x.UserName)
             .NotEmpty()
-            .WithMessage("UserName is required.")
+            .WithMessage("Ім'я користувача є обов'язковим.")
             .Length(1, 256)
-            .WithMessage("UserName name length must be between 1 and 256 characters.")
+            .WithMessage("Довжина імені користувача має бути від 1 до 256 символів.")
             .Matches(@"^[^\d]*$")
-            .WithMessage("UserName cannot contain digits.")
+            .WithMessage("Ім'я користувача не може містити цифр.")
             .Matches("^[^\"\"!@$%^&*(){}:;<>,.?/+_=|~\\\\]*$")
-            .WithMessage("UserName cannot contain characters instead of ',-` and whitespace.");
-    
+            .WithMessage("Ім'я користувача не може містити символи, окрім ',-` та пробілів.");
+        
         RuleFor(x => x.Email)
             .NotEmpty()
-            .WithMessage("Email is required.")
+            .WithMessage("Електронна пошта є обов'язковою.")
             .EmailAddress()
-            .WithMessage("Email is incorrect.")
+            .WithMessage("Електронна пошта введена некоректно.")
             .Length(5, 255)
-            .WithMessage("Email length must be between 5 and 50 characters.")
-            .Matches(@"^(?!.*(\.\.|-{2,}))[A-Za-z0-9\.\-+]+@[A-Za-z0-9\.\-]+\.[A-Za-z]{2,}$")
-            .WithMessage("Email is incorrect.");
+            .WithMessage("Довжина електронної пошти має бути від 5 до 50 символів.")
+            .Matches(@"^(?!.*(\.\.|-{2,}))[A-Za-z0-9._\-+]+@[A-Za-z0-9._\-]+\.[A-Za-z]{2,}$")
+            .WithMessage("Електронна пошта введена некоректно.");
 
         RuleFor(x => x.Password)
             .NotEmpty()
-            .WithMessage("Password is required.")
+            .WithMessage("Пароль є обов'язковим.")
             .Length(8, 50)
-            .WithMessage("Password length must be between 8 and 50 characters.")
+            .WithMessage("Довжина пароля має бути від 8 до 50 символів.")
             .Matches("[A-Za-z]+")
-            .WithMessage("Password must contain one or more letters.")
+            .WithMessage("Пароль має містити одну або більше літер.")
             .Matches(@"\d")
-            .WithMessage("Password must contain one or more digits.")
+            .WithMessage("Пароль має містити одну або більше цифр.")
             .Matches("^[^£# “”]*$")
-            .WithMessage("Password must not contain the following characters £ # “” or spaces.");
+            .WithMessage("Пароль не повинен містити наступні символи: £, #, “” або пробіли.");
 
         RuleFor(x => x.Phone)
             .NotEmpty()
-            .WithMessage("Phone number is required")
+            .WithMessage("Номер телефону є обов'язковим.")
             .Matches(@"^[\+]?[(]?[0-9]{3}[)]?[-\s\.]?[0-9]{3}[-\s\.]?[0-9]{4,6}$")
-            .WithMessage("Phone number is incorrect");
+            .WithMessage("Номер телефону введено некоректно.");
     }
 }
