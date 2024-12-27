@@ -42,7 +42,9 @@ public class UserRepository : IUserRepository
             .Where(u => u.UserRoles.Any(ur => ur.RoleId == roleId) &&
                         !_context.Orders.Any(o => o.TranslatorId == u.Id &&
                                                   ((o.OrderDate >= orderDate && o.OrderDate < endTime) ||
-                                                   (orderDate >= o.OrderDate && orderDate < o.OrderDate.AddMinutes(orderTime)))));
+                                                   (orderDate >= o.OrderDate && orderDate < o.OrderDate.AddMinutes(orderTime)))) &&
+                        u.UserWorkSchedule.Any(schedule =>
+                            schedule.StartAt <= orderDate && schedule.FinishAt >= endTime));
     }
     
     public IQueryable<User> GetAllUsersByRoleAsync(int roleId)
