@@ -185,6 +185,7 @@ public class UserService : IUserService
             throw new BadRequestException("Не вірні ідентифікатори тегів", "9002");
         }
         
+        request.ContractNumber ??= "";
         var password = PasswordGenerator.GeneratePassword();
         var newUser = new User()
         {
@@ -193,7 +194,8 @@ public class UserService : IUserService
             AvatarUrl = request.UserData.AvatarUrl,
             Password = HashPasswordGenerator.GenerateHash(password),
             EmailConfirmed = true,
-            Phone = request.UserData.Phone
+            Phone = request.UserData.Phone,
+            ContractNumber = request.ContractNumber
         };
         
         // create user
@@ -215,7 +217,7 @@ public class UserService : IUserService
         
         // send password via email
         var text = $"CompanyId={newCompany.Id}&InviteToken={newCompany.InviteToken}";
-        Task.Run(() => SendPasswordWithQrCodeToEmailAsync(request.UserData.Email, password, request.UserData.UserName, text));
+        Task.Run(() => SendPasswordWithQrCodeToEmailAsync(request.UserData.Email, password, newUser.ContractNumber, request.UserData.UserName, text));
 
         // add company times
         var listOfTimes = _mapper.Map<List<CompanyWorkTime>>(request.WorkTime);
@@ -350,7 +352,7 @@ public class UserService : IUserService
         await _companyRepository.UpdateCompanyAsync(company);
         
         var text = $"CompanyId={company.Id}&InviteToken={company.InviteToken}";
-        Task.Run(() => SendPasswordWithQrCodeToEmailAsync(company.Owner.Email, password, company.Owner.UserName, text));
+        Task.Run(() => SendPasswordWithQrCodeToEmailAsync(company.Owner.Email, password, company.Owner.ContractNumber, company.Owner.UserName, text));
     }
 
     public async Task DisableTranslatorAsync(Guid translatorId)
@@ -412,13 +414,13 @@ public class UserService : IUserService
         Console.WriteLine(res);
     }
     
-    private async Task SendPasswordWithQrCodeToEmailAsync(string email, string password, string username, string qrCodeString)
+    private async Task SendPasswordWithQrCodeToEmailAsync(string email, string password, string contractNumber, string username, string qrCodeString)
     {
         var emailModel = new SendEmailModel()
         {
             MailTo = email,
-            Subject = Templates.GetOtpTemplateSubject(TemplateType.NewCompanyTemplate),
-            Body = Templates.GetNewCompanyTemplate(username, email, password)
+            Subject = Templates.GetOtpTemplateSubject(TemplateType.NewCompanyTemplate, contractNumber),
+            Body = Templates.GetNewCompanyTemplate(username, email, password, contractNumber)
         };
         var qrCodeBytes = QrCodeGenerator.GenerateQrCode(qrCodeString);
         var res = await _mailerService.SendEmailAsync(emailModel, qrCodeBytes);

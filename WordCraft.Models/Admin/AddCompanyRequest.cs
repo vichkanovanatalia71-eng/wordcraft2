@@ -12,4 +12,5 @@ public class AddCompanyRequest
     public string DirectorPosition { get; set; }
     public string IBAN { get; set; }
     public string Website { get; set; }
+    public string? ContractNumber { get; set; } = "";
 }
