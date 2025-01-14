@@ -226,92 +226,131 @@ public static class Templates
 ";
     private const string NewPasswordTemplateSubject = @"Новий пароль в WordCraft 🔑";
     
-    private const string NewCompanyTemplateSubject = @"Договір про надання послуг перекладу жестової мови підписано.";
+    private const string NewCompanyTemplateSubject = @"Доступ до застосунку WordCraft згідно Договору надання послуг перекладу жестової мови №{{contractNumber}}";
     private const string NewCompanyTemplate = @"<!DOCTYPE html>
 <html lang=""uk"">
 <head>
-    <meta charset=""UTF-8"">
-    <meta name=""viewport"" content=""width=device-width, initial-scale=1.0"">
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            background-color: #f4f4f9;
-            margin: 0;
-            padding: 0;
-        }
-        .container {
-            max-width: 600px;
-            margin: 20px auto;
-            background-color: #ffffff;
-            padding: 20px;
-            border-radius: 10px;
-            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-        }
-        h1 {
-            color: #333333;
-            text-align: center;
-        }
-        .highlight {
-            font-weight: bold;
-            color: #28A745;
-        }
-        .message {
-            font-size: 16px;
-            color: #555555;
-            margin-bottom: 20px;
-        }
-        .code {
-            font-size: 24px;
-            font-weight: bold;
-            color: #FF5733;
-            text-align: center;
-            margin: 20px 0;
-        }
-        .footer {
-            font-size: 14px;
-            color: #888888;
-            text-align: center;
-        }
-        .contact-info {
-            font-size: 14px;
-            color: #555555;
-            margin-top: 20px;
-            text-align: center;
-        }
-    </style>
+  <meta charset=""UTF-8"">
+  <meta name=""viewport"" content=""width=device-width, initial-scale=1.0"">
+  <title>Лист доступу до мобільного додатку WordCraft</title>
+  <style>
+      body {
+        line-height: 1.15;
+        margin: 0;
+        padding: 0 20px;
+      }
+      
+      .header {
+        text-align: center;
+        margin: 20px 0;
+      }
+
+      .content {
+        max-width: 800px;
+        margin: auto;
+      }
+
+      a {
+        color: blue;
+        text-decoration: none;
+      }
+
+      a:hover {
+        text-decoration: underline;
+      }
+
+      .image-container {
+        text-align: center;
+        margin-top: 20px;
+      }
+
+      table {
+        margin: auto;
+        border-collapse: collapse;
+        font-size: 10px;
+      }
+
+      td {
+        text-align: center;
+      }
+  </style>
 </head>
 <body>
-    <div class=""container"">
-        <h1>ВІТАЄМО З ПОЧАТКОМ ПАРТНЕРСТВА!</h1>
-        <p class=""message"">Шановний(а) <strong>{{userName}}</strong>, раді повідомити про успішне підписання Договору про надання послуг перекладу жестової мови. Тепер ми готові забезпечити вас якісними послугами через наш мобільний додаток.</p>
-        <p class=""message"">Ви маєте можливість отримувати послуги перекладу жестової мови ще зручніше та ефективніше. Для цього вам необхідно завантажити наш мобільний додаток, який надає такі можливості:</p>
-        <ul class=""message"">
-            <li>Миттєва та ефективна комунікація з нашими досвідченими перекладачами жестової мови;</li>
-            <li>Замовлення або планування перекладу одним дотиком – швидко та без зайвих турбот;</li>
-            <li>Гарантована конфіденційність всіх дзвінків завдяки захисту двостороннім шифруванням останнього покоління;</li>
-            <li>Внутрішня відеомережа для комунікації між колегами всередині організацій, що забезпечує надійний і безпечний зв'язок;</li>
-            <li>Зручний доступ до наших менеджерів для зв'язку та консультацій.</li>
-        </ul>
-        <p class=""message"">Акаунт, зареєстрований на дану електронну адресу <strong>{{email}}</strong>, призначений для керівника закладу, якому надано статус керівника компанії. Ви маєте можливість переглядати підключених працівників та видаляти звільнених співробітників.</p>
-        
-        <h2 class=""highlight"">Ваш пароль:</h2>
-        <div class=""code"">{{password}}</div>
 
-        <p class=""message"">Зверніть увагу: QR-код, який ви отримали, є унікальним та призначений виключно для вашої організації. Якщо ви скануєте QR-код, але на вашому мобільному пристрої ще не встановлено наш додаток, ви автоматично перейдете на сторінку для його завантаження. Після встановлення додатку вам потрібно буде ще раз сканувати QR-код, щоб приєднатися до вашої організації. Якщо додаток вже встановлено, сканування коду відразу доєднає вас до вашої організації та надасть доступ до всіх можливостей додатку.</p>
-        
-        <p class=""message"">Просимо забезпечити обов'язкове приєднання всіх працівників вашої організації до додатку через даний QR-код. Це гарантує, що всі співробітники матимуть доступ до наших послуг. Просимо не допускати розповсюдження даного коду третім особам, щоб зберегти конфіденційність і безпеку вашої організації.</p>
-        
-        <p class=""message"">Для завантаження додатку або приєднання до вашої організації, будь ласка, відскануйте доданий QR-код.</p>
+<div class=""image-container"">
+  <table>
+    <tr>
+      <td><img src=""https://sos-bg-sof-1.exo.io/word-craft-bucket-prod/reserved/image004.png"" alt=""WordCraft Logo""></td>
+      <td><img src=""https://sos-bg-sof-1.exo.io/word-craft-bucket-prod/reserved/image002.png"" alt=""Telegram-bot QR Code""></td>
+      <td><img src=""https://sos-bg-sof-1.exo.io/word-craft-bucket-prod/reserved/image001.png"" alt=""Download App QR Code""></td>
+      <td><img src=""https://sos-bg-sof-1.exo.io/word-craft-bucket-prod/reserved/image003.png"" alt=""Наші QR Code""></td>
+    </tr>
+    <tr>
+      <td></td>
+      <td><strong><i>Telegram-бот</i></strong></td>
+      <td><strong><i>Завантажити додаток</i></strong></td>
+      <td><strong><i>Наші контакти</i></strong></td>
+    </tr>
+  </table>
+</div>
 
-        <p class=""message"">Сподіваємося на плідну співпрацю та готові забезпечити високий рівень сервісу.</p>
+<img src=""https://sos-bg-sof-1.exo.io/word-craft-bucket-prod/reserved/image005.png"" width=""100%"">
 
-        <p class=""footer"">З повагою, команда WordCraft!</p>
+<div class=""header"">
+  <p>ВІТАЄМО З ПОЧАТКОМ НАШОГО ПАРТНЕРСТВА!</p>
+</div>
 
-        <div class=""contact-info"">
-            <p>У разі додаткових питань, звертайтеся:</p>
-            <p>Електронна скринька: <strong>surdo.translater@gmail.com</strong><br>Телефон: <strong>+380 (50) 540 54 11</strong></p>
-        </div>
-    </div>
+<div class=""content"">
+  <p style=""text-indent: 2em;"">Шановний(а) {{userName}}, ми раді повідомити, що згідно з підписаним Договором про надання послуг перекладу жестової мови №{{contractNumber}}, 
+    ви отримуєте доступ до нашого мобільного додатку <a href=""https://pglt.me/sCRJBPYNVK"" target=""_blank"">WordCraft</a>.
+    Цей додаток створений для максимальної зручності та ефективності у використанні наших послуг.
+  </p>
+
+  <p><strong>Що ви отримуєте з нашим додатком?</strong></p>
+  <ul>
+    <li>Миттєвий доступ до професійних перекладачів жестової мови.</li>
+    <li>Зручне замовлення або планування перекладу всього в кілька дотиків.</li>
+    <li>Гарантовану конфіденційність завдяки сучасному двосторонньому шифруванню.</li>
+    <li>Простий зв’язок із нашими менеджерами для консультацій.</li>
+  </ul>
+
+  <p><strong>Як отримати доступ до додатку?</strong></p>
+  <ol>
+    <li><strong>Завантажте додаток</strong> <a href=""https://pglt.me/sCRJBPYNVK"" target=""_blank"">WordCraft</a>, 
+      відкривши <a href=""https://pglt.me/sCRJBPYNVK"" target=""_blank"">посилання</a> <i><u>(або відсканувавши QR-код вище)</i></u>.
+    </li>
+    <li><strong>Зареєструйтеся у додатку</strong>, використовуючи ваші облікові дані.</li>
+    <li><strong>Відскануйте QR-код через додаток </strong><i><u>(який розміщений к вкладенні до даного листа)</i></u>:
+      <ul>
+        <li>Відкрийте додаток WordCraft.</li>
+        <li>Перейдіть у <strong>Налаштування</strong>.</li>
+        <li>Оберіть опцію сканування QR-коду та наведіть камеру на ваш унікальний код <i><u>(який розміщений к вкладенні до даного листа)</i></u>.</li>
+      </ul>
+    </li>
+  </ol>
+  <p>Після цього ви автоматично приєднаєтеся до вашої організації та отримаєте доступ до всіх можливостей додатку.</p>
+
+  <p style=""text-indent: 2em;""><span style=""color: red;""><strong>Важливо:</strong></span> QR-код є унікальним і створений виключно для вашої організації. 
+    Просимо не передавати його стороннім особам, щоб гарантувати конфіденційність і безпеку.
+  </p>
+
+  <p style=""text-indent: 2em;""><strong>Рекомендація:</strong><br/>
+    <span style=""margin-left: 2em;"">Ми рекомендуємо, щоб усі працівники вашої організації доєдналися до мобільного додатку 
+      <a href=""https://pglt.me/sCRJBPYNVK"" target=""_blank"">WordCraft</a> та використовували його функціонал у будь-який час і з будь-якого місця. Це забезпечить 
+      ефективну комунікацію, зручний доступ до послуг та підвищить загальну продуктивність вашої команди.
+    </span>
+  </p>
+
+  <p style=""text-indent: 2em;"">Цим листом ми офіційно надаємо доступ до мобільного додатку WordCraft відповідно до умов нашого договору. 
+    Ми впевнені, що додаток зробить ваш досвід співпраці з нами ще зручнішим і продуктивнішим.
+  </p>
+
+  <p>Дякуємо, що обрали нас, і сподіваємося на плідну співпрацю!</p>
+
+  <p>З найкращими побажаннями,<br><strong>Команда <a href=""https://pglt.me/sCRJBPYNVK"" target=""_blank"">WordCraft</a></strong> 💙💛</p>
+  <p>Ваш пароль: {{password}} </p>
+</div>
+
 </body>
 </html>
 ";
@@ -329,16 +368,16 @@ public static class Templates
         }
     }
 
-    public static string GetNewCompanyTemplate(string userName, string email, string password)
+    public static string GetNewCompanyTemplate(string userName, string email, string password, string contractNumber)
     {
         var template = NewCompanyTemplate.Replace("{{userName}}", userName);
         template = template.Replace("{{email}}", email);
         template = template.Replace("{{password}}", password);
-        
+        template = template.Replace("{{contractNumber}}", contractNumber);
         return template;
     }
 
-    public static string GetOtpTemplateSubject(TemplateType templateType)
+    public static string GetOtpTemplateSubject(TemplateType templateType, string? contractNumber = "")
     {
         switch (templateType)
         {
@@ -346,7 +385,7 @@ public static class Templates
             case TemplateType.ResetPasswordTemplate : return ResetPasswordTemplateSubject; break;
             case TemplateType.SignUpTemplate : return SignUpTemplateSubject; break;
             case TemplateType.NewPasswordTemplate : return NewPasswordTemplateSubject; break;
-            case TemplateType.NewCompanyTemplate : return NewCompanyTemplateSubject; break;
+            case TemplateType.NewCompanyTemplate : return NewCompanyTemplateSubject.Replace("{{contractNumber}}", contractNumber); break;
             default: return null;
         }
     }
