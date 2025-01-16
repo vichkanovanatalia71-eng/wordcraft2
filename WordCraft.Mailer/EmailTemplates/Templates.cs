@@ -280,7 +280,7 @@ public static class Templates
 <div class=""image-container"">
   <table>
     <tr>
-      <td><img src=""https://sos-bg-sof-1.exo.io/word-craft-bucket-prod/reserved/image004.png"" alt=""WordCraft Logo""></td>
+      <td><a href=""https://www.surdo.org.ua""><img src=""https://sos-bg-sof-1.exo.io/word-craft-bucket-prod/reserved/image004.png"" alt=""WordCraft Logo""></a></td>
       <td><img src=""https://sos-bg-sof-1.exo.io/word-craft-bucket-prod/reserved/image002.png"" alt=""Telegram-bot QR Code""></td>
       <td><img src=""https://sos-bg-sof-1.exo.io/word-craft-bucket-prod/reserved/image001.png"" alt=""Download App QR Code""></td>
       <td><img src=""https://sos-bg-sof-1.exo.io/word-craft-bucket-prod/reserved/image003.png"" alt=""Наші QR Code""></td>
@@ -347,7 +347,7 @@ public static class Templates
 
   <p>Дякуємо, що обрали нас, і сподіваємося на плідну співпрацю!</p>
 
-  <p>З найкращими побажаннями,<br><strong>Команда <a href=""https://pglt.me/sCRJBPYNVK"" target=""_blank"">WordCraft</a></strong> 💙💛</p>
+  <p>З найкращими побажаннями,<br><strong>Команда <a href=""https://www.surdo.org.ua"" target=""_blank"">WordCraft</a></strong> 💙💛</p>
 </div>
 
 </body>
