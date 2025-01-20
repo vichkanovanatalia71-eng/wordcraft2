@@ -216,7 +216,7 @@ public class UserService : IUserService
         await _companyRepository.AddCompanyAsync(newCompany);
         
         // send password via email
-        var text = $"CompanyId={newCompany.Id}&InviteToken={newCompany.InviteToken}";
+        var text = $"{QrCodeGenerator.QrPrefix}CompanyId={newCompany.Id}&InviteToken={newCompany.InviteToken}";
         Task.Run(() => SendPasswordWithQrCodeToEmailAsync(request.UserData.Email, password, newUser.ContractNumber, request.UserData.UserName, text));
 
         // add company times
@@ -351,7 +351,7 @@ public class UserService : IUserService
         company.Owner.Password = HashPasswordGenerator.GenerateHash(password);
         await _companyRepository.UpdateCompanyAsync(company);
         
-        var text = $"CompanyId={company.Id}&InviteToken={company.InviteToken}";
+        var text = $"{QrCodeGenerator.QrPrefix}CompanyId={company.Id}&InviteToken={company.InviteToken}";
         Task.Run(() => SendPasswordWithQrCodeToEmailAsync(company.Owner.Email, password, company.Owner.ContractNumber, company.Owner.UserName, text));
     }
 
