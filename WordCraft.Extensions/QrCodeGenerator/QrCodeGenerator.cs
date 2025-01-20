@@ -4,6 +4,7 @@ namespace WordCraft.Extensions.QrCodeGenerator;
 
 public static class QrCodeGenerator
 {
+    public static readonly string QrPrefix = "https://web-staging.word-craft.surdo.org.ua?";
     public static byte[] GenerateQrCode(string text)
     {
         using var qrGenerator = new QRCodeGenerator();

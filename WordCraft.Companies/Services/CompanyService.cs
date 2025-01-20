@@ -103,7 +103,7 @@ public class CompanyService : ICompanyService
         {
             throw new BadRequestException("Не вірний companyId", "9019");
         }
-        var text = $"CompanyId={companyId}&CallToken={company.CallToken}";
+        var text = $"{QrCodeGenerator.QrPrefix}CompanyId={companyId}&CallToken={company.CallToken}";
         var qrCodeBytes = QrCodeGenerator.GenerateQrCode(text);
         return qrCodeBytes;
     }
