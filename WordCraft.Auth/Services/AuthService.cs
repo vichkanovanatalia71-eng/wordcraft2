@@ -43,7 +43,7 @@ public partial class AuthService : IAuthService
             throw new BadRequestException("Не вірний імейл чи пароль");
         }
 
-        if (user.CompanyUsers.Any(u => u.Company.Owner.ContractFinishAt < DateTime.UtcNow || u.Company.Owner.Disabled == false))
+        if (user.CompanyUsers.Any(u => u.Company.Owner.ContractFinishAt < DateTime.UtcNow && u.Company.Owner.Disabled == false))
         {
             throw new BadRequestException("Дія договору закінчилась, зверніться до свого адміністратора");
         }
@@ -268,7 +268,7 @@ public partial class AuthService : IAuthService
             throw new BadRequestException("Не вірний токен");
         }
 
-        if (user.CompanyUsers.Any(u => u.Company.Owner.ContractFinishAt < DateTime.UtcNow || u.Company.Owner.Disabled == false))
+        if (user.CompanyUsers.Any(u => u.Company.Owner.ContractFinishAt < DateTime.UtcNow && u.Company.Owner.Disabled == false))
         {
             throw new BadRequestException("Дія договору закінчилась, зверніться до свого адміністратора");
         }
