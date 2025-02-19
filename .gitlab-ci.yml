@@ -3,7 +3,6 @@ variables:
   DEFAULT_REGION: bg-sof-1
   PROJECT_REGISTRY: terrasoftware
   APP_NAME: word-craft-backend
-  DOCKER_HOST: tcp://docker:2375
   RELEASE_NAME: backend
 
 build-and-publish:
