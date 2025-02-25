@@ -32,7 +32,7 @@ public class RabbitMqListener : BackgroundService, IDisposable
             VirtualHost = "/",
             Ssl = new SslOption()
             {
-                Enabled = true,
+                Enabled = false,
                 ServerName = _rabbitMqOptions.HostName
             }
         };

@@ -26,7 +26,7 @@ public class RabbitMqService : IRabbitMqService
             VirtualHost = "/",
             Ssl = new SslOption()
             {
-                Enabled = true,
+                Enabled = false,
                 ServerName = _rabbitMqOptions.HostName
             }
         };
