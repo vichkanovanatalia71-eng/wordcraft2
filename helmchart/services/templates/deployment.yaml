@@ -32,12 +32,12 @@ spec:
         readinessProbe:
           tcpSocket:
             port:  {{ .Values.backend.service.http }}
-          initialDelaySeconds: 60
+          initialDelaySeconds: 90
           periodSeconds: 40
         livenessProbe:
           tcpSocket:
             port:  {{ .Values.backend.service.http }}
-          initialDelaySeconds: 60
+          initialDelaySeconds: 90
           periodSeconds: 20
         env:
             {{- range .Values.env }}
