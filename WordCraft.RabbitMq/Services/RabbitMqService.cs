@@ -1,4 +1,4 @@
-﻿using System.Net.Http.Headers;
+using System.Net.Http.Headers;
 using System.Text;
 using Microsoft.Extensions.Options;
 using Newtonsoft.Json;
@@ -26,7 +26,7 @@ public class RabbitMqService : IRabbitMqService
             VirtualHost = "/",
             Ssl = new SslOption()
             {
-                Enabled = true,
+                Enabled = false,
                 ServerName = _rabbitMqOptions.HostName
             }
         };
