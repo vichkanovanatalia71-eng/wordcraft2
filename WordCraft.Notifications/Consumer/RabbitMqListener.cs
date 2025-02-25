@@ -1,4 +1,4 @@
-﻿using System.Text;
+using System.Text;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
@@ -32,7 +32,7 @@ public class RabbitMqListener : BackgroundService, IDisposable
             VirtualHost = "/",
             Ssl = new SslOption()
             {
-                Enabled = true,
+                Enabled = false,
                 ServerName = _rabbitMqOptions.HostName
             }
         };
