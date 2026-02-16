@@ -4,6 +4,7 @@ using WordCraft.Companies.Services;
 using WordCraft.Extensions;
 using WordCraft.Models;
 using WordCraft.Models.Company;
+using WordCraft.Models.Users.Dto;
 
 namespace WordCraft.Web.Controllers;
 
@@ -16,6 +17,26 @@ public class CompanyController : ControllerBaseExtended
     public CompanyController(ICompanyService companyService)
     {
         _companyService = companyService;
+    }
+
+    /// <summary>
+    /// Gets company data by company ID.
+    /// </summary>
+    /// <param name="companyId">The unique identifier of the company.</param>
+    /// <returns>The company data.</returns>
+    /// <response code="200">OK - The company data was retrieved successfully.</response>
+    /// <response code="400">BadRequest - Company not found or disabled.</response>
+    /// <remarks>
+    /// Requires any authenticated user role.
+    /// </remarks>
+    [HttpGet]
+    [Authorize]
+    [ProducesResponseType(typeof(CompanyDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ErrorHandlerResponse), StatusCodes.Status400BadRequest)]
+    public async Task<IActionResult> GetCompanyData([FromQuery] int companyId)
+    {
+        var company = await _companyService.GetCompanyDataByIdAsync(companyId);
+        return Ok(company);
     }
 
     /// <summary>
